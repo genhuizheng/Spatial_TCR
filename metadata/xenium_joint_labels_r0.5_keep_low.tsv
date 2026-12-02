@@ -1,0 +1,41 @@
+# Hand labels for the joint Leiden clusters at resolution 0.5 (job 1187208,
+# outputs/xenium_validation/20261201_202434_1187208/clusters/r0.5), mapped to the lineage groups of
+# McCord et al. Fig. 4K (T cell, B cell, Myeloid cell, Endothelial, Fibroblast, Tumor 1/2, Epithelial 1/2;
+# no granulocyte cluster was found). Basis = top genes and marker scores in cluster_summary.tsv.
+# Plasma cells are put with B cells and dendritic cells with myeloid cells (no such clusters in the paper).
+# Sensitivity copy of xenium_joint_labels_r0.5.tsv: cluster 1 (median 19 counts) kept as group low_counts.
+cluster	label
+0	B
+1	low_counts
+2	Myeloid
+3	Fibroblast
+4	Epithelial 2
+5	B
+6	T
+7	Tumor 1
+8	Endothelial
+9	Tumor 2
+10	Myeloid
+11	Tumor 2
+12	Tumor 2
+13	Epithelial 1
+14	Epithelial 2
+15	Tumor 2
+16	Tumor 2
+17	Tumor 2
+18	exclude
+19	exclude
+20	exclude
+21	exclude
+22	exclude
+23	exclude
+24	exclude
+25	exclude
+26	exclude
+27	exclude
+28	exclude
+29	exclude
+30	exclude
+31	exclude
+32	exclude
+33	exclude
