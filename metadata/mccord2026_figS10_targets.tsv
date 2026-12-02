@@ -1,0 +1,16 @@
+# McCord et al. 2026 Sci Immunol (PMC13138865), Supplementary Table 3 sheet "Fig. S10" (source data), panel E:
+# per patient, the number of patient-matched / mismatched TCR probes plotted and how many have relative
+# enrichment 1 in the T cell cluster (TCR frequency per cluster normalized to the probe's maximum).
+# Selection (legend of Fig. S10G): count > 5 and relative enrichment = 1 -> 61 probes, >2,000 T cells, 8 patients.
+# Panel M (both runs / run 1 only / run 2 only, % of matched probes; patient order not given):
+# 61.54/30.77/7.69, 35.71/21.43/42.86, 76.47/11.76/11.76, 71.43/14.29/14.29, 50/20/30, 66.67/0/33.33
+patient	matched_probes	matched_RE1	mismatched_probes	mismatched_RE1
+1	14	7	24	5
+9	26	15	44	4
+12	17	12	33	4
+13	21	3	47	9
+17	22	8	48	1
+19	23	15	37	10
+20	17	10	41	8
+23	17	10	35	8
+28	16	8	34	4

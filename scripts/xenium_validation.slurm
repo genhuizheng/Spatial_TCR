@@ -13,8 +13,9 @@
 #   stage 1 (default): joint clustering of all sections (xenium_cluster_all.py) into ~10 clusters;
 #            prints lineage scores and top genes per cluster, then stops for hand labelling.
 #   stage 2: LABELS=<cluster<TAB>label file> CLUSTERS=<stage-1 folder> sbatch scripts/xenium_validation.slurm
-#            probe calls in every section with the shared T cluster (xenium_tcr_calls.py --clusters),
-#            then the comparison with the published numbers (xenium_probe_validation.py).
+#            McCord's Fig. S10 metric per patient with the shared T cluster, compared with the published
+#            values (xenium_probe_validation.py), then per-section calls (xenium_tcr_calls.py --clusters;
+#            skipped with VALIDATION_ONLY=1).
 # Outputs: outputs/xenium_validation/<time>_<job>/
 
 ROOT=${ROOT:-/scratch/10119/ghzheng/spatial_TCR}
@@ -46,6 +47,10 @@ fi
 [ -s "$LABELS" ] && [ -s "${CLUSTERS:-}/clusters.tsv" ] || { echo "stage 2 needs LABELS=<file> and CLUSTERS=<stage-1 folder>"; exit 1; }
 cp "$LABELS" "$RUN/labels.tsv"
 echo "$CLUSTERS" > "$RUN/clusters_from.txt"
+# McCord's exact Fig. S10 metric, compared with the published per-patient values
+"$PYBIN" -W ignore scripts/xenium_probe_validation.py --sheet "$SHEET" --clusters "$CLUSTERS/clusters.tsv" \
+    --labels "$LABELS" --targets metadata/mccord2026_figS10_targets.tsv --out "$RUN/validation"
+[ -n "${VALIDATION_ONLY:-}" ] && { echo "$(date) done -> $RUN"; exit 0; }
 for s in $(awk -F'\t' 'NR > 1 { print $1 }' "$SHEET"); do
     prefix=data/raw/$(awk -F'\t' -v s="$s" '$1 == s { print $6 }' "$SHEET")
     echo "== $(date) $s"
@@ -54,5 +59,4 @@ for s in $(awk -F'\t' 'NR > 1 { print $1 }' "$SHEET"); do
         | grep -E "probe groups|in the shared|T-cluster|tcr_own|tcr_other|focal TCR|done|Error|error" \
         || echo "xenium_tcr_calls.py printed nothing for $s"
 done
-"$PYBIN" scripts/xenium_probe_validation.py --run "$RUN" --sheet "$SHEET" --out "$RUN/validation"
 echo "$(date) done -> $RUN"
