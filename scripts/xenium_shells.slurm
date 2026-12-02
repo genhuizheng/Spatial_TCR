@@ -27,7 +27,7 @@ SHEET=metadata/xenium_pilot_samples.tsv
 [ -d "$TOOLS/pylib_xenium" ] && export PYTHONPATH=$TOOLS/pylib_xenium${PYTHONPATH:+:$PYTHONPATH}
 
 PYBIN=""
-for p in ${PY:-} /scratch/10119/ghzheng/conda_envs/worldmodel_withconfidenceot/bin/python python3; do
+for p in ${PY:-} /scratch/10119/ghzheng/conda_envs/confidenceot_20261123/bin/python /scratch/10119/ghzheng/conda_envs/worldmodel_withconfidenceot/bin/python python3; do
     command -v "$p" >/dev/null 2>&1 || [ -x "$p" ] || continue
     if "$p" -c "import numpy, scipy, h5py, pyarrow" >/dev/null 2>&1; then PYBIN=$p; break; fi
 done

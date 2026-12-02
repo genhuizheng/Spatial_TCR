@@ -16,7 +16,7 @@
 ROOT=${ROOT:-/scratch/10119/ghzheng/spatial_TCR}
 cd "$ROOT" || exit 1
 
-CANDIDATES="${PY:-} /scratch/10119/ghzheng/conda_envs/worldmodel_withconfidenceot/bin/python python3"
+CANDIDATES="${PY:-} /scratch/10119/ghzheng/conda_envs/confidenceot_20261123/bin/python /scratch/10119/ghzheng/conda_envs/worldmodel_withconfidenceot/bin/python python3"
 PYBIN=""
 for p in $CANDIDATES; do
     command -v "$p" >/dev/null 2>&1 || [ -x "$p" ] || continue
