@@ -123,7 +123,7 @@ def main():
             fh.readline()
             for l in fh:
                 f = l.rstrip("\n").split("\t")
-                if f[0] == args.sample:
+                if f[0] == args.sample and labels.get(f[2]) != "exclude":
                     cmap[f[1]] = f[2]
         cluster_of = np.array([cmap.get(b, "") for b in barcodes], dtype=object)
         clustered = cluster_of != ""

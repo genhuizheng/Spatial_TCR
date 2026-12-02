@@ -10,8 +10,8 @@
 
 # Reproduce McCord et al. 2026 TCR probe validation on all GSE300147 sections
 # (metadata/xenium_all_samples.tsv), in two stages:
-#   stage 1 (default): joint clustering of all sections (xenium_cluster_all.py) into ~10 clusters;
-#            prints lineage scores and top genes per cluster, then stops for hand labelling.
+#   stage 1 (default): joint clustering of all sections (xenium_cluster_all.py) at several resolutions
+#            (RESOLUTIONS=0.1,0.2,...); prints lineage scores and top genes per cluster, stops for labelling.
 #   stage 2: LABELS=<cluster<TAB>label file> CLUSTERS=<stage-1 folder> sbatch scripts/xenium_validation.slurm
 #            McCord's Fig. S10 metric per patient with the shared T cluster, compared with the published
 #            values (xenium_probe_validation.py), then per-section calls (xenium_tcr_calls.py --clusters;
@@ -38,9 +38,10 @@ cp "$SHEET" "$RUN/"
 git rev-parse HEAD > "$RUN/git_commit.txt" 2>/dev/null
 
 if [ -z "${LABELS:-}" ]; then
-    "$PYBIN" -W ignore scripts/xenium_cluster_all.py --sheet "$SHEET" --out "$RUN/clusters" || exit 1
-    echo "stage 1 done. Label the clusters by hand (copy $RUN/clusters/labels_proposed.tsv), then:"
-    echo "  LABELS=<labels.tsv> CLUSTERS=$RUN/clusters sbatch scripts/xenium_validation.slurm"
+    "$PYBIN" -W ignore scripts/xenium_cluster_all.py --sheet "$SHEET" --out "$RUN/clusters"         ${RESOLUTIONS:+--resolutions $RESOLUTIONS} || exit 1
+    echo "stage 1 done. Pick a resolution, label its clusters by hand (copy $RUN/clusters/r<res>/labels_proposed.tsv;"
+    echo "the T cell cluster(s) = T, debris = exclude), then:"
+    echo "  LABELS=<labels.tsv> CLUSTERS=$RUN/clusters/r<res> sbatch scripts/xenium_validation.slurm"
     exit 0
 fi
 

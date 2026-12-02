@@ -9,7 +9,8 @@ patients". Panel E has one point per probe per patient, so the sections of a pat
 panel M reports success per run.
 
 Here: clusters are the shared joint clusters (xenium_cluster_all.py) with hand labels; clusters with
-the same label are merged (one "T" group, as in their single T cell cluster). For every patient and
+the same label are merged (one "T" group, as in their single T cell cluster); label "exclude" drops a
+cluster's cells (e.g. low-count debris) from every frequency. For every patient and
 every TCR probe on its panel(s): frequency per label = probe-positive cells (count >= 1) / cells of
 that label; relative enrichment (RE) = frequency in "T" / maximum frequency over labels; count =
 probe-positive cells; fold = T frequency / non-T frequency (panel F). Matched probes are the
@@ -73,7 +74,9 @@ def main():
         fh.readline()
         for l in fh:
             s, c, k = l.rstrip("\n").split("\t")
-            clus[s][c] = labels.get(k, "unlabelled")
+            lab_ = labels.get(k, "unlabelled")
+            if lab_ != "exclude":
+                clus[s][c] = lab_
     if "T" not in set(labels.values()):
         sys.exit("no cluster labelled T in --labels")
 

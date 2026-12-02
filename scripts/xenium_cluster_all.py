@@ -9,13 +9,15 @@ probe rule (xenium_tcr_calls.py --clusters) is shared across sections:
 
   genes only (TCR probes, controls and features not present in every section excluded); cells with
   gene counts; normalize_total 1e4, log1p, scale (max 10), PCA 30, kNN k = 20, Leiden (scanpy,
-  igraph flavour) at each --resolutions value. The resolution whose cluster count is closest to
-  --target (10, as published; ties go to the lower resolution) is kept. No batch correction, as
-  none is described.
+  igraph flavour) at each --resolutions value. Every resolution is written (r<res>/), because the
+  published ten clusters are lineage groups: labels are set by hand at a resolution where the
+  lineages separate, and clusters with the same label are merged downstream (label "exclude" drops
+  a cluster, e.g. low-count debris). The resolution closest to --target clusters is only reported.
+  No batch correction, as none is described.
 
-Outputs: resolution_scan.tsv, clusters.tsv (sample, cell_id, cluster), cluster_summary.tsv (cells
-per cluster and section, lineage marker scores, top genes, proposed label), labels_proposed.tsv
-(cluster -> proposed label; copy to labels.tsv and correct by hand before the probe calls).
+Outputs: resolution_scan.tsv and per resolution r<res>/{clusters.tsv (sample, cell_id, cluster),
+cluster_summary.tsv (cells per cluster and section, median gene counts, lineage marker scores, top
+genes, proposed label), labels_proposed.tsv (copy, correct by hand, then use for the probe calls)}.
 """
 import argparse
 import json
@@ -77,6 +79,7 @@ def main():
     a.obs_names = [f"{s}:{c}" for s, c in zip(samples, cells)]
     a.obs["sample"] = samples
     print(f"joint matrix: {a.n_obs} cells x {a.n_vars} genes")
+    ncount = np.asarray(a.X.sum(axis=1)).ravel()
     sc.pp.normalize_total(a, target_sum=1e4)
     sc.pp.log1p(a)
     a.layers["lognorm"] = a.X.copy()
@@ -94,9 +97,8 @@ def main():
         print(f"  resolution {res}: {k} clusters ({time.time() - t0:.0f} s)")
     write_tsv(os.path.join(args.out, "resolution_scan.tsv"), ["resolution", "n_clusters"], scan)
     best = min(scan, key=lambda r: (abs(r[1] - args.target), r[0]))
-    key = f"leiden_{best[0]}"
-    print(f"kept resolution {best[0]}: {best[1]} clusters (target {args.target})")
-    clus = a.obs[key].astype(str).values
+    print(f"closest to the published {args.target} clusters: resolution {best[0]} ({best[1]} clusters); every "
+          f"resolution is written to r<resolution>/ so the labels can be set where the lineages separate")
 
     vn = list(a.var_names)
     used = {lin: [g for g in genes if g in vn] for lin, genes in LINEAGES.items()}
@@ -106,29 +108,36 @@ def main():
               + ("" if lin in used else "  (fewer than 2: lineage not scored)"))
     lins = list(used)
     S = np.c_[[Z[:, [vn.index(x) for x in used[l]]].mean(axis=1) for l in lins]].T
-    cl_ids = sorted(set(clus), key=int)
     sample_ids = [r["sample"] for r in sheet]
     samp = np.array(samples)
-    rows, lab = [], []
-    print("   cluster  n_cells  proposed     " + "  ".join(f"{l[:6]:>6}" for l in lins) + "  top genes")
-    for c in cl_ids:
-        m = clus == c
-        sm = S[m].mean(axis=0)
-        prop = lins[int(np.argmax(sm))] if sm.max() > 0 else "unassigned"
-        top = [vn[i] for i in np.argsort(-Z[m].mean(axis=0))[:12]]
-        per = [int((m & (samp == s)).sum()) for s in sample_ids]
-        rows.append([c, int(m.sum()), prop] + [float(v) for v in sm] + [",".join(top)] + per)
-        lab.append([c, prop])
-        print(f"   {c:>7}  {int(m.sum()):7d}  {prop:<11}  " + "  ".join(f"{v:6.2f}" for v in sm) + "  " + ", ".join(top))
-    write_tsv(os.path.join(args.out, "cluster_summary.tsv"),
-              ["cluster", "n_cells", "proposed_label"] + [f"mean_score_{l}" for l in lins] + ["top_genes"]
-              + [f"n_{s}" for s in sample_ids], rows)
-    write_tsv(os.path.join(args.out, "labels_proposed.tsv"), ["cluster", "label"], lab)
-    write_tsv(os.path.join(args.out, "clusters.tsv"), ["sample", "cell_id", "cluster"],
-              [[s, c, k] for s, c, k in zip(samples, cells, clus)])
+    for res, k in scan:
+        clus = a.obs[f"leiden_{res}"].astype(str).values
+        d = os.path.join(args.out, f"r{res}")
+        os.makedirs(d, exist_ok=True)
+        rows, lab = [], []
+        print(f"== resolution {res}: {k} clusters")
+        print("   cluster  n_cells  med_counts  n_sections  proposed     " + "  ".join(f"{l[:6]:>6}" for l in lins) + "  top genes")
+        for c in sorted(set(clus), key=int):
+            m = clus == c
+            sm = S[m].mean(axis=0)
+            prop = lins[int(np.argmax(sm))] if sm.max() > 0 else "unassigned"
+            top = [vn[i] for i in np.argsort(-Z[m].mean(axis=0))[:12]]
+            per = [int((m & (samp == s_)).sum()) for s_ in sample_ids]
+            nsec = sum(1 for v in per if v > 0)
+            med = float(np.median(ncount[m]))
+            rows.append([c, int(m.sum()), med, nsec, prop] + [float(v) for v in sm] + [",".join(top)] + per)
+            lab.append([c, prop])
+            print(f"   {c:>7}  {int(m.sum()):7d}  {med:10.0f}  {nsec:10d}  {prop:<11}  "
+                  + "  ".join(f"{v:6.2f}" for v in sm) + "  " + ", ".join(top[:8]))
+        write_tsv(os.path.join(d, "cluster_summary.tsv"),
+                  ["cluster", "n_cells", "median_gene_counts", "n_sections", "proposed_label"]
+                  + [f"mean_score_{l}" for l in lins] + ["top_genes"] + [f"n_{s_}" for s_ in sample_ids], rows)
+        write_tsv(os.path.join(d, "labels_proposed.tsv"), ["cluster", "label"], lab)
+        write_tsv(os.path.join(d, "clusters.tsv"), ["sample", "cell_id", "cluster"],
+                  [[s_, c_, k_] for s_, c_, k_ in zip(samples, cells, clus)])
     with open(os.path.join(args.out, "cluster_config.json"), "w") as fh:
-        json.dump(dict(sheet=args.sheet, n_cells=int(a.n_obs), n_genes=len(common), resolution=best[0],
-                       n_clusters=int(best[1]), target=args.target, scan=scan, n_pcs=n_pcs, n_neighbors=20,
+        json.dump(dict(sheet=args.sheet, n_cells=int(a.n_obs), n_genes=len(common), closest_to_target=best[0],
+                       target=args.target, scan=scan, n_pcs=n_pcs, n_neighbors=20,
                        seed=args.seed, lineage_markers_used=used, scanpy=sc.__version__,
                        created=time.strftime("%Y-%m-%dT%H:%M:%S")), fh, indent=1)
     print(f"done in {time.time() - t0:.0f} s -> {args.out}")
