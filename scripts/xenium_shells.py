@@ -199,7 +199,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sample", required=True)
     ap.add_argument("--prefix", required=True, help="path prefix of the Xenium files, e.g. data/raw/GSE300147/GSM9054481_Sept_11_24_240103")
-    ap.add_argument("--probe-group", required=True, help="this patient's TCR probe group, e.g. 240103")
+    ap.add_argument("--probe-group", required=True, help="this patient's TCR probe group, e.g. 240103, or auto (from the file name suffix)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--min-cells", type=int, default=5, help="probe passes if detected in >= this many cells (McCord: 5 T cells)")
     ap.add_argument("--width", default="auto", help="physical ring width in um, or auto = median Delaunay edge length")
@@ -224,6 +224,13 @@ def main():
     xy = np.c_[np.asarray(cells["x_centroid"], float)[j], np.asarray(cells["y_centroid"], float)[j]]
     n = len(barcodes)
 
+    if args.probe_group == "auto":
+        # own probe group = the TCR probe prefix that the file name's specimen suffix starts with
+        suffix = os.path.basename(args.prefix).split("_")[-1]
+        groups = {m.group(1) for n_ in feats["name"] for m in [PROBE_RE.match(n_)] if m}
+        cand = sorted((g for g in groups if suffix.startswith(g)), key=len, reverse=True)
+        args.probe_group = cand[0] if cand else ""
+        print(f"probe group: auto -> {args.probe_group or 'none'} (file suffix {suffix}; panel groups {', '.join(sorted(groups))})")
     cls, chain, cdr3, pgroup = feature_classes(feats, args.probe_group)
     gene_cols = np.where(cls == "gene")[0]
     own = np.where(cls == "tcr_own")[0]

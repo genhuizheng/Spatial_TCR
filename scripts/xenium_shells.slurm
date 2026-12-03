@@ -19,11 +19,13 @@
 # Options (environment): SAMPLES="p19_run1"  WIDTH=auto|<um>  MAX_RADIUS=250  MAX_HOPS=25
 #   MAX_EDGE=<um> (prune Delaunay edges)  RESOLUTION=0.8  LABELS_<sample>=<cluster label TSV>
 #   NO_CALLS=1 (old --min-cells rule, no clustering)  PY=<python>
+#   CALLS_FROM=<dir> use calls from xenium_probe_validation.py --calls-out (all patients:
+#   SHEET=metadata/xenium_all_samples.tsv, whose probe_group is auto)
 
 ROOT=${ROOT:-/scratch/10119/ghzheng/spatial_TCR}
 TOOLS=${TOOLS:-/scratch/10119/ghzheng/tools}
 cd "$ROOT" || exit 1
-SHEET=metadata/xenium_pilot_samples.tsv
+SHEET=${SHEET:-metadata/xenium_pilot_samples.tsv}
 [ -d "$TOOLS/pylib_xenium" ] && export PYTHONPATH=$TOOLS/pylib_xenium${PYTHONPATH:+:$PYTHONPATH}
 
 PYBIN=""
@@ -33,7 +35,7 @@ for p in ${PY:-} /scratch/10119/ghzheng/conda_envs/confidenceot_20261123/bin/pyt
 done
 [ -n "$PYBIN" ] || { echo "no Python with numpy, scipy, h5py and pyarrow (set PY=...)"; exit 1; }
 echo "$(date) $(hostname) python: $PYBIN ($("$PYBIN" --version 2>&1))"
-if [ -z "${NO_CALLS:-}" ]; then
+if [ -z "${NO_CALLS:-}" ] && [ -z "${CALLS_FROM:-}" ]; then
     "$PYBIN" -c "import scanpy, anndata, leidenalg, igraph" 2>/dev/null || {
         echo "$PYBIN lacks scanpy/leidenalg/igraph; on the login node run:"
         echo "  $PYBIN -m pip install --target $TOOLS/pylib_xenium scanpy leidenalg igraph"
@@ -60,7 +62,12 @@ for s in $SAMPLES; do
         [ -s "$f" ] || { echo "missing $f"; continue 2; }
     done
     CALLS=""
-    if [ -z "${NO_CALLS:-}" ]; then
+    if [ -n "${CALLS_FROM:-}" ]; then
+        # calls made by xenium_probe_validation.py --calls-out (McCord rule, shared joint clusters)
+        [ -s "$CALLS_FROM/$s/calls/cell_calls.tsv" ] || { echo "no calls in $CALLS_FROM/$s, skipped"; continue; }
+        grep -q "\"valid_probes\": \[\]" "$CALLS_FROM/$s/calls/calls_config.json" && { echo "no valid own probes for $s, skipped"; continue; }
+        CALLS="--calls $CALLS_FROM/$s/calls"
+    elif [ -z "${NO_CALLS:-}" ]; then
         lab=$(eval echo "\${LABELS_$s:-}")
         "$PYBIN" -W ignore scripts/xenium_tcr_calls.py --sample "$s" --prefix "$prefix" --probe-group "$group" \
             --out "$RUN/$s/calls" --resolution "${RESOLUTION:-0.8}" ${lab:+--labels "$lab"} \

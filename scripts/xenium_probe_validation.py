@@ -65,6 +65,8 @@ def main():
     ap.add_argument("--labels", required=True, help="cluster<TAB>label, checked by hand; the T cell cluster(s) = T")
     ap.add_argument("--targets", default=None, help="metadata/mccord2026_figS10_targets.tsv")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--calls-out", default=None,
+                    help="write per-section TCR calls for xenium_shells.py --calls into <dir>/<sample>/calls/ (rule >= 5 T cells)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     sheet = tsv(args.sheet)
@@ -99,13 +101,16 @@ def main():
             m = PROBE_RE.match(n)
             if not m or feats["feature_type"][k] != "Gene Expression":
                 continue
-            rows = Xc[:, k].nonzero()[0]
-            rows = rows[ok[rows]]
+            col = Xc[:, k]
+            rows, vals = col.indices, col.data
+            keep_ = ok[rows]
+            rows, vals = rows[keep_], vals[keep_]
             cnt = defaultdict(int)
             for l in lab[rows]:
                 cnt[l] += 1
-            probes[n] = dict(group=m.group(1), chain=m.group(3), cnt=dict(cnt), cells=set(rows.tolist()))
-        sec[r["sample"]] = dict(row=r, group=g, size=size, probes=probes, isT=(lab == "T"))
+            probes[n] = dict(group=m.group(1), chain=m.group(3), cdr3=m.group(2), cnt=dict(cnt), cells=set(rows.tolist()),
+                             counts=dict(zip(rows.tolist(), vals.tolist())))
+        sec[r["sample"]] = dict(row=r, group=g, size=size, probes=probes, isT=(lab == "T"), bc=bc, lab=lab)
         print(f"{r['sample']}: own group {g}; {int(ok.sum())} labelled cells, T {size.get('T', 0)}; "
               f"{len(probes)} TCR probes on the panel (groups {', '.join(sorted(groups))})")
 
@@ -236,6 +241,58 @@ def main():
                          panel_m=m_rows)
     json.dump(dict(rules=out, focus_patients=sorted(focus, key=int), labels=labels, group_patient=group_patient),
               open(os.path.join(args.out, "summary.json"), "w"), indent=1)
+
+    if args.calls_out:
+        # TCR calls for the shells, McCord main-text rule: a probe is valid for a patient if it is
+        # detected in >= 5 T-cluster cells and its relative enrichment in T is 1 (sections pooled).
+        # tier_mccord = T-cluster cell with >= 1 count of a valid own probe; tier_strict = the same,
+        # counting only probes that also pass the rule within this run.
+        ptab = {(t["patient"], t["probe"]): t for t in table}
+        n_written = 0
+        for s_ in sec.values():
+            p, smp = s_["row"]["patient"], s_["row"]["sample"]
+            d = os.path.join(args.calls_out, smp, "calls")
+            os.makedirs(d, exist_ok=True)
+            valid, in_run = set(), set()
+            prow = []
+            for n, v in sorted(s_["probes"].items()):
+                own = v["group"] == s_["group"]
+                t = ptab.get((p, n), {})
+                count, cT, re_, fold = stats(v["cnt"], s_["size"], all_labels)
+                ok_p = own and t.get("selected_ge5_T") == "yes"
+                ok_r = own and cT >= 5 and re_ == 1.0
+                if ok_p:
+                    valid.add(n)
+                    if ok_r:
+                        in_run.add(n)
+                prow.append([n, "tcr_own" if own else "tcr_other", v["chain"], v["cdr3"], v["group"], count, cT,
+                             re_, t.get("relative_enrichment", float("nan")), "yes" if ok_p else "no",
+                             "yes" if ok_r else "no", "yes" if (ok_p and ok_r) else "no"])
+            with open(os.path.join(d, "probe_calls.tsv"), "w") as fh:
+                fh.write("probe\tclass\tchain\tcdr3_aa\tprobe_group\tn_cells\tn_T_cells\trun_relative_enrichment\t"
+                         "patient_relative_enrichment\tmccord_pass\tpasses_in_run\tstrict_pass\n")
+                for r_ in prow:
+                    fh.write("\t".join(f"{x:.4g}" if isinstance(x, float) else str(x) for x in r_) + "\n")
+            cells = sorted({c for v in s_["probes"].values() for c in v["cells"]})
+            nm = ns = 0
+            with open(os.path.join(d, "cell_calls.tsv"), "w") as fh:
+                fh.write("cell_id\tlabel\town_mccord_probes\town_strict_probes\tother_patient_probes\ttier_mccord\ttier_strict\n")
+                for c in cells:
+                    pm = [f"{n}:{s_['probes'][n]['counts'][c]}" for n in sorted(valid) if c in s_["probes"][n]["cells"]]
+                    ps = [x for x in pm if x.split(":")[0] in in_run]
+                    po = [f"{n}:{v['counts'][c]}" for n, v in sorted(s_["probes"].items())
+                          if v["group"] != s_["group"] and c in v["cells"]]
+                    tm = "yes" if (s_["isT"][c] and pm) else "no"
+                    ts = "yes" if (s_["isT"][c] and ps) else "no"
+                    nm += tm == "yes"; ns += ts == "yes"
+                    fh.write("\t".join([s_["bc"][c], s_["lab"][c], ";".join(pm), ";".join(ps), ";".join(po), tm, ts]) + "\n")
+            json.dump(dict(sample=smp, patient=p, probe_group=s_["group"], rule="ge5_T and RE = 1, patient pooled",
+                           valid_probes=sorted(valid), strict_probes=sorted(in_run), tier_mccord=nm, tier_strict=ns,
+                           labels=args.labels, clusters=args.clusters), open(os.path.join(d, "calls_config.json"), "w"), indent=1)
+            n_written += 1
+            print(f"calls {smp:<10} valid own probes {len(valid):3d} (also in run {len(in_run):3d}); "
+                  f"focal T cells tier_mccord {nm:5d}, tier_strict {ns:5d}")
+        print(f"calls for {n_written} sections -> {args.calls_out}")
 
 
 if __name__ == "__main__":
