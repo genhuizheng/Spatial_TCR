@@ -51,7 +51,7 @@ def stats(cnt, size, labels):
     mx = max(freq.values()) if freq else 0
     fT = freq.get("T", 0.0)
     nonT_c = sum(cnt.get(l, 0) for l in labels if l != "T")
-    nonT_s = sum(size[l] for l in labels if l != "T")
+    nonT_s = sum(size.get(l, 0) for l in labels if l != "T")
     fN = nonT_c / nonT_s if nonT_s else 0.0
     return (sum(cnt.values()), cnt.get("T", 0), (fT / mx) if mx > 0 else float("nan"),
             (fT / fN) if fN > 0 else (float("inf") if fT > 0 else float("nan")))
