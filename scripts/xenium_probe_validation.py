@@ -145,32 +145,9 @@ def main():
         for t in table:
             fh.write("\t".join(f"{t[c]:.4g}" if isinstance(t[c], float) else str(t[c]) for c in cols) + "\n")
 
-    # T cells with a selected probe, per section; per-run success (panel M)
-    runs = []
-    for s in sec.values():
-        p = s["row"]["patient"]
-        cells = set()
-        for n in sel_by_patient[p]:
-            if n in s["probes"]:
-                cells |= {c for c in s["probes"][n]["cells"] if s["isT"][c]}
-        own = {n: v for n, v in s["probes"].items() if v["group"] == s["group"]}
-        run_sel = set()
-        for n, v in own.items():
-            count, cT, re_, fold = stats(v["cnt"], s["size"], all_labels)
-            if count > 5 and re_ == 1.0:
-                run_sel.add(n)
-        runs.append(dict(sample=s["row"]["sample"], patient=p, run=s["row"]["run"], T_cells=s["size"].get("T", 0),
-                         T_cells_with_selected_probe=len(cells), own_probes=len(own), own_selected_in_run=len(run_sel),
-                         run_selected=sorted(run_sel)))
-    with open(os.path.join(args.out, "run_summary.tsv"), "w") as fh:
-        cols = [c for c in runs[0] if c != "run_selected"]
-        fh.write("\t".join(cols) + "\n")
-        for r in runs:
-            fh.write("\t".join(str(r[c]) for c in cols) + "\n")
-
-    tg = {r["patient"]: r for r in tsv(args.targets)} if args.targets else {}
+    tg ={r["patient"]: r for r in tsv(args.targets)} if args.targets else {}
     print("\n== per patient (pooled sections): here vs published Fig. S10E")
-    print("   patient  matched  RE=1 (paper)   selected  ge5T | mismatched  RE=1 (paper)")
+    print("   patient  matched  RE=1 (paper)   selected: count>5  >=5T | mismatched  RE=1 (paper)")
     psum = []
     for p in pts:
         # only detected probes have a defined relative enrichment (a plotted point in Fig. S10E)
@@ -194,39 +171,70 @@ def main():
         for q in psum:
             fh.write("\t".join(str(q[c]) for c in cols) + "\n")
 
-    print("\n== per run: own probes selected in that run (panel M uses probes selected in either run)")
-    by_p = defaultdict(list)
-    for r in runs:
-        by_p[r["patient"]].append(r)
-        print(f"   {r['sample']:<10} T cells {r['T_cells']:6d}  own probes {r['own_probes']:3d}  selected {r['own_selected_in_run']:3d}"
-              f"  T cells with a selected probe {r['T_cells_with_selected_probe']:5d}")
-    m_rows = []
-    for p, rr in by_p.items():
-        if len(rr) < 2:
-            continue
-        a, b = (set(x["run_selected"]) for x in sorted(rr, key=lambda x: x["run"])[:2])
-        u = a | b
-        if u:
-            m_rows.append((p, 100 * len(a & b) / len(u), 100 * len(a - b) / len(u), 100 * len(b - a) / len(u)))
-    print("   panel M (both / run 1 only / run 2 only, %):")
-    for p, x, y, z in m_rows:
-        print(f"     patient {p:>3}: {x:5.1f} / {y:5.1f} / {z:5.1f}")
-    print("     paper (patients not named): 61.5/30.8/7.7, 35.7/21.4/42.9, 76.5/11.8/11.8, 71.4/14.3/14.3, 50/20/30, 66.7/0/33.3")
-
-    n_sel = sum(len(v) for v in sel_by_patient.values())
-    t_cells = sum(r["T_cells_with_selected_probe"] for r in runs)
-    pats = [p for p, v in sel_by_patient.items() if v]
-    dup = [p for p, rr in by_p.items() if len(rr) >= 2]
-    dup_ok = [p for p in dup if all(x["own_selected_in_run"] > 0 for x in by_p[p])]
-    print("\n== totals: here vs paper")
-    print(f"   matched probes detected:        {sum(q['matched'] for q in psum)} (paper 173 plotted)")
-    print(f"   matched probes with RE = 1:      {sum(q['matched_RE1'] for q in psum)} (paper 88)")
-    print(f"   selected (count > 5, RE = 1):    {n_sel} (paper 61); with >= 5 T cells instead: {sum(q['selected_ge5T'] for q in psum)}")
-    print(f"   T cells with a selected probe:   {t_cells} (paper > 2,000)")
-    print(f"   patients with a selected probe:  {len(pats)} (paper 8): {', '.join(pats)}")
-    print(f"   duplicate patients successful in both runs: {len(dup_ok)} of {len(dup)} (paper 6 of 7)")
-    json.dump(dict(selected=n_sel, t_cells=t_cells, patients=pats, duplicate_ok=dup_ok, duplicates=dup,
-                   labels=labels, group_patient=group_patient, panel_m=m_rows),
+    # Two readings of the size criterion: the main text says "detected in at least five T cells",
+    # the Fig. S10G legend "count > 5". Both are reported; totals use the patients in --targets.
+    rules = {"ge5_T": ("selected_ge5_T", lambda count, cT: cT >= 5, 'main text: "detected in at least five T cells"'),
+             "count_gt5": ("selected", lambda count, cT: count > 5, 'Fig. S10G legend: "count > 5"')}
+    focus = set(tg) if tg else set(pts)
+    out = {}
+    for rule, (col, size_ok, desc) in rules.items():
+        sel_p = {p: {t["probe"] for t in table if t["patient"] == p and t[col] == "yes"} for p in pts}
+        runs = []
+        for s_ in sec.values():
+            p = s_["row"]["patient"]
+            cells = set()
+            for n in sel_p[p]:
+                if n in s_["probes"]:
+                    cells |= {c for c in s_["probes"][n]["cells"] if s_["isT"][c]}
+            own = {n: v for n, v in s_["probes"].items() if v["group"] == s_["group"]}
+            run_sel = set()
+            for n, v in own.items():
+                count, cT, re_, fold = stats(v["cnt"], s_["size"], all_labels)
+                if size_ok(count, cT) and re_ == 1.0:
+                    run_sel.add(n)
+            runs.append(dict(sample=s_["row"]["sample"], patient=p, run=s_["row"]["run"], T_cells=s_["size"].get("T", 0),
+                             T_cells_with_selected_probe=len(cells), own_probes=len(own),
+                             own_selected_in_run=len(run_sel), run_selected=sorted(run_sel)))
+        with open(os.path.join(args.out, f"run_summary_{rule}.tsv"), "w") as fh:
+            cols = [c for c in runs[0] if c != "run_selected"]
+            fh.write("\t".join(cols) + "\n")
+            for r in runs:
+                fh.write("\t".join(str(r[c]) for c in cols) + "\n")
+        print(f"\n######## rule {rule} ({desc}) and relative enrichment = 1")
+        by_p = defaultdict(list)
+        for r in runs:
+            by_p[r["patient"]].append(r)
+            print(f"   {r['sample']:<10} T cells {r['T_cells']:6d}  own probes {r['own_probes']:3d}  selected in run "
+                  f"{r['own_selected_in_run']:3d}  T cells with a patient-selected probe {r['T_cells_with_selected_probe']:5d}")
+        m_rows = []
+        for p, rr in by_p.items():
+            if len(rr) < 2 or p not in focus:
+                continue
+            a, b = (set(x["run_selected"]) for x in sorted(rr, key=lambda x: x["run"])[:2])
+            u = a | b
+            if u:
+                m_rows.append((p, 100 * len(a & b) / len(u), 100 * len(a - b) / len(u), 100 * len(b - a) / len(u)))
+        print("   panel M (both / run 1 only / run 2 only, %):")
+        for p, x, y, z in m_rows:
+            print(f"     patient {p:>3}: {x:5.1f} / {y:5.1f} / {z:5.1f}")
+        print("     paper (patients not named): 61.5/30.8/7.7, 35.7/21.4/42.9, 76.5/11.8/11.8, 71.4/14.3/14.3, 50/20/30, 66.7/0/33.3")
+        fp = [p for p in pts if p in focus]
+        n_sel = sum(len(sel_p[p]) for p in fp)
+        t_cells = sum(r["T_cells_with_selected_probe"] for r in runs if r["patient"] in focus)
+        pats = [p for p in fp if sel_p[p]]
+        dup = [p for p in fp if len(by_p[p]) >= 2]
+        dup_ok = [p for p in dup if all(x["own_selected_in_run"] > 0 for x in by_p[p])]
+        print(f"== totals over patients {', '.join(fp)}: here vs paper")
+        print(f"   matched probes detected:        {sum(q['matched'] for q in psum if q['patient'] in focus)} (paper 173 plotted)")
+        print(f"   matched probes with RE = 1:      {sum(q['matched_RE1'] for q in psum if q['patient'] in focus)} (paper 88)")
+        print(f"   selected probes:                 {n_sel} (paper 61)")
+        print(f"   T cells with a selected probe:   {t_cells} (paper > 2,000), summed over sections")
+        print(f"   patients with a selected probe:  {len(pats)} (paper 8): {', '.join(pats)}")
+        print(f"   duplicate patients with a selected probe in both runs: {len(dup_ok)} of {len(dup)} (paper 6 of 7): "
+              f"{', '.join(dup_ok)}")
+        out[rule] = dict(selected=n_sel, t_cells=t_cells, patients=pats, duplicate_ok=dup_ok, duplicates=dup,
+                         panel_m=m_rows)
+    json.dump(dict(rules=out, focus_patients=sorted(focus, key=int), labels=labels, group_patient=group_patient),
               open(os.path.join(args.out, "summary.json"), "w"), indent=1)
 
 
