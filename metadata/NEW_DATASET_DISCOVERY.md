@@ -285,3 +285,31 @@ Pipeline: `xenium_cluster_all.py` (joint Leiden over all sections, resolution ch
 clusters, hand labels), `xenium_tcr_calls.py --clusters --labels --probe-group auto`, and
 `xenium_probe_validation.py` (headline numbers plus each probe's detection in mismatched tissue),
 run by `scripts/xenium_validation.slurm` in two stages. Tested on synthetic sections.
+
+### Result: McCord Fig. S10 probe validation reproduced (2026-12-03)
+
+Joint Leiden clustering of all 18 sections (job 1187208, 1.18 M cells, 399 shared genes) separates
+the lineages at resolution 0.5 (34 clusters, a clean T cell cluster of 56,317 cells: CD2, TRBC1,
+CD3D, CD3E, CD247, TRAC); hand labels in `metadata/xenium_joint_labels_r0.5.tsv`. Run on the
+login node (`xenium_probe_validation.py`, 12 s; output
+`outputs/xenium_validation/20261203_114510_login_main/validation`), over the nine Fig. S10E patients:
+
+| | here | paper |
+|---|---|---|
+| matched probes detected | 180 | 173 plotted |
+| matched probes with relative enrichment 1 | 85 | 88 |
+| selected, >= 5 T cells and RE = 1 (main text rule) | **62** | **61** |
+| selected, count > 5 and RE = 1 (legend wording) | 83 | 61 |
+| duplicate patients with a selected probe in both runs | **6 of 7** (patient 20 fails run 1) | **6 of 7** |
+| patients with a selected probe | 9 | 8 |
+| T cells with a selected probe, summed over sections | 4,638 | > 2,000 |
+
+- The main-text rule ("detected in at least five T cells") reproduces the published count; the
+  legend's "count > 5" does not, so >= 5 T cells is the rule to use.
+- Per patient, matched probe counts equal the paper for patients 9, 12, 17, 19 and 28 and are within
+  1-3 elsewhere; RE = 1 counts are within 4 except patient 12 (6 vs 12), whose T cluster is small
+  here (257 and 471 cells). Patient 19: 23 matched (23), RE = 1 13 (15), 11 selected.
+- Panel M is reproduced only roughly (patient 19: 38.5 / 15.4 / 46.2 vs a published row
+  35.7 / 21.4 / 42.9; several other patients have fewer probes passing in both runs).
+- Excluding or keeping the low-count cluster changes little (65 vs 63 selected with the legend
+  rule); patient 10 (ameloblastoma) and patient 15 (no own probes on its panel) are not in Fig. S10E.
