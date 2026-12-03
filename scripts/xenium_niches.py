@@ -2,15 +2,19 @@
 """B1: tissue-wide spatial niche atlas from cell types and positions only (no TCR information).
 
 Baseline agreed with the lab: cell annotation -> local neighbourhood cell-type composition ->
-K-means -> niche labels. The method follows established "cellular neighbourhood" workflows (see
-metadata/NICHE_BOUNDARY_METHODS.md for the sources and the reasons for each default):
-  1. For every labelled cell, its neighbourhood is taken within its own section only: the
-     --k nearest cells (--neighbors knn) or all cells within --radius um (--neighbors radius); the
-     centre cell is included or not (--include-center).
-  2. The neighbourhood vector is the count or the fraction (--composition) of each cell type.
-  3. K-means on these vectors, jointly over all sections (one shared atlas); K is scanned over
-     --k-range with several seeds; for each K: inertia, silhouette on a subsample, and stability =
-     mean adjusted Rand index between seeds and between subsample fits.
+K-means -> niche labels. Defaults follow Dai et al. 2025 Nat Genet (Linghua Wang's group); the
+sources and every choice are in metadata/NICHE_BOUNDARY_METHODS.md:
+  1. For every labelled cell, its neighbourhood is taken within its own section only: all cells
+     whose centroid is within --radius um (default 24 um, Dai) of its centroid (--neighbors radius,
+     centre included), or its --k nearest cells (--neighbors knn: Schurch k = 10, Seurat k = 30).
+     --exclude-center drops the centre cell.
+  2. The neighbourhood vector is the count (default, Dai and Seurat) or the fraction (Schurch) of
+     each cell type; --scale z-scores the columns before k-means (Seurat ScaleData).
+  3. Radius robustness (Dai): Spearman correlation between the composition matrices at the radii
+     in --robust-radii, per section.
+  4. K-means jointly over all sections (one shared atlas); K is scanned over --k-range with
+     several seeds; for each K: inertia, silhouette on a subsample, and stability between repeated
+     runs (Fowlkes-Mallows index, CellCharter; adjusted Rand index; and between data halves).
   4. For the chosen --K: niche of every cell, niche composition (mean fraction per cell type),
      niche gene programme (mean log-normalised expression and the most enriched genes against all
      other cells), spatial coherence (fraction of a cell's neighbours in the same niche), niche
@@ -28,43 +32,48 @@ import time
 
 import numpy as np
 import pandas as pd
+from scipy import sparse
 from scipy.spatial import cKDTree
+from scipy.stats import spearmanr
 
 SKIP = {"exclude", "not clustered", ""}
 
 
 def neighbourhoods(xy, codes, n_types, mode, k, radius, include_center):
+    """cells x cell types counts of each cell's neighbourhood (sparse adjacency @ one-hot)."""
     tree = cKDTree(xy)
     n = len(xy)
-    M = np.zeros((n, n_types), dtype=np.float32)
     if mode == "knn":
-        kk = k + (0 if include_center else 1)
-        kk = min(kk, n)
+        kk = min(k + (0 if include_center else 1), n)
         _, idx = tree.query(xy, k=kk)
         idx = np.atleast_2d(idx)
         if not include_center:
             idx = idx[:, 1:]
-        for j in range(idx.shape[1]):
-            np.add.at(M, (np.arange(n), codes[idx[:, j]]), 1)
+        rows = np.repeat(np.arange(n), idx.shape[1]); cols = idx.ravel()
     else:
-        hits = tree.query_ball_point(xy, r=radius)
-        for i, h in enumerate(hits):
-            h = np.asarray(h)
-            if not include_center:
-                h = h[h != i]
-            np.add.at(M[i], codes[h], 1)
-    return M
+        hits = tree.query_ball_point(xy, r=radius, return_sorted=False)
+        lens = np.fromiter((len(h) for h in hits), dtype=np.int64, count=n)
+        rows = np.repeat(np.arange(n), lens)
+        cols = np.fromiter((j for h in hits for j in h), dtype=np.int64, count=int(lens.sum()))
+        if not include_center:
+            keep = rows != cols
+            rows, cols = rows[keep], cols[keep]
+    A = sparse.csr_matrix((np.ones(len(rows), dtype=np.float32), (rows, cols)), shape=(n, n))
+    onehot = sparse.csr_matrix((np.ones(n, dtype=np.float32), (np.arange(n), codes)), shape=(n, n_types))
+    return np.asarray((A @ onehot).todense(), dtype=np.float32)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--standard", required=True, help="outputs/standard/GSE300147/<run>")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--neighbors", choices=("knn", "radius"), default="knn")
-    ap.add_argument("--k", type=int, default=20, help="neighbours per cell (knn)")
-    ap.add_argument("--radius", type=float, default=50.0, help="um (radius)")
-    ap.add_argument("--include-center", action="store_true")
-    ap.add_argument("--composition", choices=("fraction", "count"), default="fraction")
+    ap.add_argument("--neighbors", choices=("knn", "radius"), default="radius")
+    ap.add_argument("--k", type=int, default=10, help="neighbours per cell (knn; Schurch 10, Seurat 30)")
+    ap.add_argument("--radius", type=float, default=24.0, help="um (radius; Dai et al. 2025: 24 um)")
+    ap.add_argument("--exclude-center", action="store_true", help="drop the centre cell (default: included)")
+    ap.add_argument("--composition", choices=("fraction", "count"), default="count")
+    ap.add_argument("--scale", action="store_true", help="z-score each cell-type column before k-means (Seurat)")
+    ap.add_argument("--robust-radii", default="12,24,48", help="radii (um) compared by Spearman correlation (Dai)")
     ap.add_argument("--k-range", default="4,6,8,10,12,14,16")
     ap.add_argument("--K", type=int, default=None, help="number of niches to keep; default: report the scan only")
     ap.add_argument("--seeds", type=int, default=5)
@@ -74,7 +83,7 @@ def main():
     args = ap.parse_args()
     import anndata as ad
     from sklearn.cluster import KMeans
-    from sklearn.metrics import adjusted_rand_score, silhouette_score
+    from sklearn.metrics import adjusted_rand_score, fowlkes_mallows_score, silhouette_score
     t0 = time.time()
     os.makedirs(args.out, exist_ok=True)
     secs = sorted(d for d in os.listdir(args.standard) if os.path.exists(os.path.join(args.standard, d, "expression.h5ad")))
@@ -90,13 +99,25 @@ def main():
     tcode = {t: i for i, t in enumerate(types)}
     print(f"{len(secs)} sections; cell types: {', '.join(types)}")
 
-    feats, keys, sec_of = [], [], []
+    feats, keys, sec_of, nb_sizes, robust = [], [], [], [], []
     for s in secs:
         o = obs_all[s]
         o = o[~o["cell_type"].isin(SKIP)]
         xy = o[["x_um", "y_um"]].to_numpy(float)
         codes = np.array([tcode[t] for t in o["cell_type"].astype(str)], dtype=np.int64)
-        M = neighbourhoods(xy, codes, len(types), args.neighbors, args.k, args.radius, args.include_center)
+        M = neighbourhoods(xy, codes, len(types), args.neighbors, args.k, args.radius, not args.exclude_center)
+        size = M.sum(axis=1)
+        nb_sizes.append(dict(section=s, n_cells=len(o), median_neighbourhood=float(np.median(size)),
+                             p10=float(np.percentile(size, 10)), p90=float(np.percentile(size, 90))))
+        if args.robust_radii and args.neighbors == "radius":
+            rr = [float(x) for x in args.robust_radii.split(",")]
+            mats = {r: (M if r == args.radius else
+                        neighbourhoods(xy, codes, len(types), "radius", 0, r, not args.exclude_center)) for r in rr}
+            sub_ = np.random.default_rng(1).choice(len(o), min(20000, len(o)), replace=False)
+            for i_, a in enumerate(rr):
+                for b in rr[i_ + 1:]:
+                    rho = spearmanr(mats[a][sub_].ravel(), mats[b][sub_].ravel()).correlation
+                    robust.append(dict(section=s, radius_a=a, radius_b=b, spearman=float(rho)))
         if args.composition == "fraction":
             tot = M.sum(axis=1, keepdims=True)
             M = np.divide(M, tot, out=np.zeros_like(M), where=tot > 0)
@@ -104,6 +125,17 @@ def main():
         print(f"  {s}: {len(o)} labelled cells")
     F = np.vstack(feats)
     sec_of = np.array(sec_of)
+    pd.DataFrame(nb_sizes).to_csv(os.path.join(args.out, "neighbourhood_sizes.tsv"), sep="\t", index=False)
+    if robust:
+        R_ = pd.DataFrame(robust)
+        R_.to_csv(os.path.join(args.out, "radius_robustness.tsv"), sep="\t", index=False)
+        print("radius robustness (Spearman, mean over sections): " +
+              ", ".join(f"{a:g}-{b:g} um {v:.3f}" for (a, b), v in R_.groupby(["radius_a", "radius_b"])["spearman"].mean().items()))
+    print(f"neighbourhood size (cells): median {np.median([d['median_neighbourhood'] for d in nb_sizes]):.0f} over sections")
+    Fc = F.copy()
+    if args.scale:
+        F = (F - F.mean(axis=0)) / np.maximum(F.std(axis=0), 1e-9)
+        F = np.minimum(F, 10)
     print(f"neighbourhood matrix {F.shape} ({time.time() - t0:.0f} s)")
 
     rng = np.random.default_rng(0)
@@ -118,6 +150,7 @@ def main():
             if seed == 0:
                 fits[K] = km
         ari_seed = np.mean([adjusted_rand_score(labs[0], l) for l in labs[1:]]) if len(labs) > 1 else np.nan
+        fmi_seed = np.mean([fowlkes_mallows_score(labs[0][sub], l[sub]) for l in labs[1:]]) if len(labs) > 1 else np.nan
         # subsample stability: fit on two disjoint halves of the subsample, compare on the subsample
         h = rng.permutation(sub)
         a, b = h[: len(h) // 2], h[len(h) // 2:]
@@ -125,9 +158,11 @@ def main():
         kb = KMeans(n_clusters=K, n_init=args.n_init, random_state=12).fit(F[b])
         ari_sub = adjusted_rand_score(ka.predict(F[sub]), kb.predict(F[sub]))
         sil = silhouette_score(F[sub[:50000]], labs[0][sub[:50000]])
-        scan.append(dict(K=K, inertia=float(np.mean(inert)), silhouette=float(sil), ari_between_seeds=float(ari_seed),
+        scan.append(dict(K=K, inertia=float(np.mean(inert)), silhouette=float(sil), fmi_between_seeds=float(fmi_seed),
+                         ari_between_seeds=float(ari_seed),
                          ari_between_halves=float(ari_sub), min_niche_fraction=float(np.bincount(labs[0], minlength=K).min() / len(F))))
-        print(f"  K={K:3d} inertia {np.mean(inert):.4g}  silhouette {sil:.3f}  ARI seeds {ari_seed:.3f}  ARI halves {ari_sub:.3f} "
+        print(f"  K={K:3d} inertia {np.mean(inert):.4g}  silhouette {sil:.3f}  FMI seeds {fmi_seed:.3f}  "
+              f"ARI seeds {ari_seed:.3f}  ARI halves {ari_sub:.3f} "
               f"({time.time() - t0:.0f} s)")
     pd.DataFrame(scan).to_csv(os.path.join(args.out, "k_scan.tsv"), sep="\t", index=False)
     cfg = dict(vars(args), cell_types=types, n_cells=int(len(F)), sections=secs, scan=scan,
@@ -142,7 +177,8 @@ def main():
     lab = km.labels_
     niche = pd.DataFrame({"unit_key": keys, "section": sec_of, "niche": lab})
     niche.to_csv(os.path.join(args.out, "niches.tsv.gz"), sep="\t", index=False)
-    comp = pd.DataFrame(F, columns=types).groupby(lab).mean()
+    tot_ = Fc.sum(axis=1, keepdims=True)
+    comp = pd.DataFrame(np.divide(Fc, tot_, out=np.zeros_like(Fc), where=tot_ > 0), columns=types).groupby(lab).mean()
     comp.insert(0, "n_cells", np.bincount(lab, minlength=K))
     comp.index.name = "niche"
     comp.to_csv(os.path.join(args.out, "niche_composition.tsv"), sep="\t", float_format="%.4f")
@@ -168,7 +204,7 @@ def main():
             if m.any():
                 gsum[c] += np.asarray(Xn[m].sum(axis=0)).ravel(); gcnt[c] += m.sum()
         xy = A.obs[["x_um", "y_um"]].to_numpy(float)
-        _, idx = cKDTree(xy).query(xy, k=min(args.k + 1, n))
+        _, idx = cKDTree(xy).query(xy, k=min(11, n))
         same = (l[idx[:, 1:]] == l[:, None]).mean(axis=1)
         for c in range(K):
             m = l == c
@@ -186,6 +222,9 @@ def main():
     pd.DataFrame(rows).to_csv(os.path.join(args.out, "niche_genes.tsv"), sep="\t", index=False, float_format="%.4f")
     C = pd.DataFrame(coh)
     C.to_csv(os.path.join(args.out, "coherence.tsv"), sep="\t", index=False, float_format="%.4f")
+    cnt = pd.DataFrame(Fc, columns=types).groupby(lab).mean()
+    cnt.index.name = "niche"
+    cnt.to_csv(os.path.join(args.out, "niche_counts.tsv"), sep="\t", float_format="%.3f")
     print("\n== niches (mean neighbourhood fraction per cell type; top genes)")
     top = pd.DataFrame(rows).groupby("niche")["gene"].apply(lambda x: ", ".join(list(x)[:8]))
     w = C.groupby("niche").apply(lambda d: np.average(d["mean_same_niche_neighbours"], weights=d["n_cells"]))
