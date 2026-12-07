@@ -198,13 +198,13 @@ def fig_geometry(a, out):
         sub = A_[ep][:, ep]
         nc, lab = csgraph.connected_components(sub, directed=False)
         size = np.bincount(lab)
-        small = (size[lab] >= 10) & (size[lab] <= 300)
+        small = (size[lab] >= 30) & (size[lab] <= 500)
         if not small.any():
             continue
         t2 = cKDTree(xy[ep[small]])
         e = E[E["section"] == sec]
         d, j = t2.query(e[["x_um", "y_um"]].to_numpy(float))
-        ok = d < 30
+        ok = d < 15
         if ok.any():
             k = np.argmin(np.where(ok, size[lab[small]][j], 1e9))
             comp = lab[small][j][k]
@@ -251,8 +251,8 @@ def fig_geometry(a, out):
                     ax.scatter(xy[sel, 0], xy[sel, 1], s=16, facecolors="none", edgecolors=st.INK, lw=0.4, marker=mk)
             ax.scatter([xy[f, 0]], [xy[f, 1]], marker="*", s=55, color=st.PAL["model"], zorder=6)
             ax.set_xlim(xy[f, 0] - win, xy[f, 0] + win); ax.set_ylim(xy[f, 1] - win, xy[f, 1] + win)
-            mapax(ax, f"{name}: {scheme}" + (f" rings w={w:.1f} um" if scheme == "physical" else " hops 1-3 (filtered)")
-                  + (f"; component {best[0]} cells (brown rings)" if name == "epithelial island" and scheme == "physical" and best else ""))
+            mapax(ax, f"{name}: {scheme}" + (f" w={w:.1f} um" if scheme == "physical" else " hops 1-3")
+                  + (f"; {best[0]}-cell component" if name == "epithelial island" and scheme == "graph" and best else ""))
         rec = dict(example=name, unit_key=key, section=sec, ring_width_um=w,
                    distance_to_tissue_edge_um=float(E.set_index("unit_key").loc[key, "distance_to_tissue_edge_um"]),
                    n_cells_r=float(E.set_index("unit_key").loc[key, "n_cells_r"]),
