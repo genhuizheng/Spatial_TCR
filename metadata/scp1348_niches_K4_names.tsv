@@ -1,0 +1,21 @@
+# B1 niche names for SCP1348 Slide-TCR-seq melanoma (5 pucks, 2 patients inferred from TRB sharing: MelA 1 puck, MelB 4):
+#   outputs/niches/SCP1348/20261207_125631_1200778/niches (job 1200778; standard run outputs/standard/SCP1348/20261207_124742_1200729;
+#   unit = 10 um bead annotated by the authors; each bead's own composition = the authors' RCTD weights in 8 shared classes
+#   (comp_*, rows sum to 1; deconvolution proportions, not marker scores); radius 30 um (median 19 beads); fractions; k-means
+#   fitted on <= 20000 beads per patient (balanced); TCR-blind). All 188,462 author beads have a niche.
+# Radius robustness (Spearman, mean over sections): 20-30 um 0.900, 20-50 um 0.814, 30-50 um 0.913.
+# K rule fixed before the scan (job 1200765, as for the other datasets): largest K with seed ARI >= 0.9 and LOPO mean >= 0.9;
+#   if none, the K with the highest LOPO mean. No K passed (LOPO mean 0.735 / 0.684 / 0.676 / 0.491 / 0.574 for K 4-12) -> K=4
+#   (seed ARI 0.996, LOPO 0.735, held-out minimum 0.664). With 2 patients LOPO is a single transfer each way.
+# compartment: tumour if the niche's mean comp_Tumor (RCTD Tumor proportion) > 0.5 -> niche 0 only. Niche 1 (Tumor 0.35) is
+#   called non_tumour although half of its beads lie in the authors' MelB Tumor region; the authors' regions are kept separately
+#   (author_structure) and MelA's Lobe1 / Lobe2 are not relabelled Tumor. tumour_fraction = mean comp_Tumor.
+# Region overlap (fraction of the niche's beads): 0 Tumor 0.88 / Lobe2 0.10; 1 Tumor 0.52 / Lobe2 0.21 / Fibrostromal 0.19;
+#   2 Fibrostromal 0.72 / Lobe1 0.17; 3 Fibrostromal 0.60 / Tumor 0.15 / TLS 0.10 / Lobe1 0.10.
+# The RCTD reference has no fibroblast / endothelial class, so stromal beads are spread over the 8 classes; names say "stroma"
+#   only where the authors' region is Fibrostromal.
+niche	name	group	compartment	tumour_fraction	top_genes	main_patients
+0	Tumour core	Tumour	tumour	0.61	TGFBI,IGFBP5,VIM,CP,FRZB,SPP1,CCND1	MelB 89%, MelA 11%
+1	Tumour-myeloid mixed	Myeloid	non_tumour	0.35	TMSB10,GBP1,CALD1,S100B,VIM,HLA-B,WARS1	MelB 70%, MelA 30%
+2	Plasma-cell-rich stroma	B_plasma	non_tumour	0.08	IGLC2,IGHG3,IGHG1,IGKC,IGHG4,JCHAIN,IGHA1	MelB 71%, MelA 29%
+3	Immune-mixed stroma (T, B, myeloid)	T	non_tumour	0.12	IGKC,MGP,IGLC2,IGHG1,MALAT1,TMSB4X	MelB 84%, MelA 16%
