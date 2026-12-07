@@ -37,6 +37,8 @@ ORIGIN_COL = {"T_label": st.PAL["tcr"], "nonT_label_T_transcripts": "#7FB3D5", "
               "nonT_label_clone_seen_in_T": "#D6B37A", "nonT_label_unexplained": st.PAL["model"]}
 ORIGIN_LAB = {"T_label": "author T", "nonT_label_T_transcripts": "non-T, T transcripts", "nonT_label_near_same_clone_T": "non-T, same-clone T <= r",
               "nonT_label_clone_seen_in_T": "non-T, clone seen in T", "nonT_label_unexplained": "non-T, no T evidence"}
+STRUCT_COL = {"Tumor": "#C9A27E", "Stroma": "#9FB7A3", "Alveolar": "#D5D8DB", "LA-TLS": "#5A7DA8",
+              "LA-PCA": "#B9A0C8", "LA-myloid-aggregate": "#B4702A"}
 UNIT_COL = {"cell_weighted": st.PAL["tcr"], "clonotype_weighted": st.PAL["peptide"], "patient_weighted": st.PAL["model"]}
 
 
@@ -60,6 +62,7 @@ def fig_qc(a, E, out):
             ax.bar(np.arange(len(t)), t[k], bottom=bottom, color=ORIGIN_COL[k], width=0.75, label=ORIGIN_LAB[k]); bottom += t[k].to_numpy()
     ax.set_xticks(np.arange(len(t))); ax.set_xticklabels([str(pnum(p)) for p in t.index]); ax.set_xlabel("patient (LUAD_P#)")
     ax.set_ylabel("TRB units"); ax.set_title("TRB units by origin evidence", loc="left")
+    ax.set_ylim(0, bottom.max() * 1.55)
     ax.legend(frameon=False, fontsize=st.FS_LEGEND, loc="upper left", handlelength=0.8)
     M = pd.concat([pd.read_csv(os.path.join(a.standard, s, "qc_annotation_markers.tsv"), sep="\t") for s in a.sections])
     ax = sh.ax(3.65, 0.62, 1.55, 1.75); st.tidy(ax)
@@ -69,7 +72,7 @@ def fig_qc(a, E, out):
         ax.scatter(np.full(len(v), i) + np.linspace(-0.2, 0.2, len(v)), v, s=5, color=st.PAL["tcr"] if l == "Tcell" else st.NEUTRAL, lw=0)
         ax.hlines(np.median(v), i - 0.3, i + 0.3, color=st.INK, lw=st.LW_ERR)
     ax.set_xticks(range(len(labs))); ax.set_xticklabels([l.replace("_cell", "").replace("_", " ") for l in labs], rotation=40, ha="right")
-    ax.set_ylabel("units with T transcripts"); ax.set_title("T-transcript support of labels", loc="left")
+    ax.set_ylim(0, None); ax.set_ylabel("units with T transcripts"); ax.set_title("T-transcript support of labels", loc="left")
     N = pd.concat([pd.read_csv(os.path.join(a.standard, s, "qc_neighbourhood.tsv"), sep="\t") for s in a.sections])
     ax = sh.ax(5.75, 0.62, 1.3, 1.75); st.tidy(ax)
     for s, g in N.groupby("section"):
@@ -93,30 +96,27 @@ def fig_maps(a, E, NI, out):
         o = load_obs(a, sec, ["x_um", "y_um", "cell_type_coarse", "author_structure"])
         nic = NI.reindex(o.index)
         y0 = 0.8 + (len(secs) - 1 - r_) * 2.45
+        lo, hi = o[["x_um", "y_um"]].quantile(0.002), o[["x_um", "y_um"]].quantile(0.998)
         for j, (title, col) in enumerate((("author labels (coarse)", o["cell_type_coarse"].map(COARSE_COL).fillna("#EEEEEE")),
-                                          ("unified niches; author Tumor outline", nic.map(lambda k: NICHE_COL[int(k) % len(NICHE_COL)] if pd.notna(k) else "#EEEEEE")),
+                                          ("author structure (bin50)", o["author_structure"].astype(str).map(STRUCT_COL).fillna("#F4F4F4")),
+                                          ("unified niches", nic.map(lambda k: NICHE_COL[int(k) % len(NICHE_COL)] if pd.notna(k) else "#EEEEEE")),
                                           ("TRB units by origin", None))):
-            ax = sh.ax(0.1 + j * 2.38, y0, 2.25, 2.1)
+            ax = sh.ax(0.1 + j * 1.78, y0, 1.68, 2.1)
             if col is None:
-                scatter(ax, o["x_um"], o["y_um"], "#E6E6E6", s=0.08)
+                scatter(ax, o["x_um"], o["y_um"], "#E6E6E6", s=0.06)
                 e = trb[trb["section"] == sec].drop_duplicates("unit_key")
                 for k in ORIGIN_COL:
                     m = e["origin_evidence"] == k
-                    ax.scatter(e.loc[m, "x_um"], e.loc[m, "y_um"], s=1.2, color=ORIGIN_COL[k], lw=0, rasterized=True)
+                    ax.scatter(e.loc[m, "x_um"], e.loc[m, "y_um"], s=1.0, color=ORIGIN_COL[k], lw=0, rasterized=True)
             else:
-                scatter(ax, o["x_um"], o["y_um"], col.to_numpy(), s=0.08)
-                if j == 1:
-                    tm = (o["author_structure"] == "Tumor").to_numpy()
-                    xy = o[["x_um", "y_um"]].to_numpy()
-                    if tm.any() and (~tm).any():
-                        d, _ = cKDTree(xy[~tm]).query(xy[tm])
-                        b = tm.copy(); b[tm] = d < 12
-                        ax.scatter(xy[b, 0], xy[b, 1], s=0.15, color=st.INK, lw=0, rasterized=True)
+                scatter(ax, o["x_um"], o["y_um"], col.to_numpy(), s=0.06)
+            ax.set_xlim(lo["x_um"], hi["x_um"]); ax.set_ylim(lo["y_um"], hi["y_um"])
             mapax(ax, f"{sec.split('_')[1]}: {title}")
-    legend_patches(sh, 0.15, 0.62, [(k, v) for k, v in COARSE_COL.items() if k != "exclude"], 3)
+    legend_patches(sh, 0.15, 0.62, [(k, v) for k, v in COARSE_COL.items() if k != "exclude"], 2)
+    legend_patches(sh, 1.93, 0.62, list(STRUCT_COL.items()), 2)
     K = int(NI.max()) + 1
-    legend_patches(sh, 2.55, 0.62, [(f"niche {k}", NICHE_COL[k % len(NICHE_COL)]) for k in range(K)], 4)
-    legend_patches(sh, 4.85, 0.62, [(ORIGIN_LAB[k], v) for k, v in ORIGIN_COL.items()], 1)
+    legend_patches(sh, 3.71, 0.62, [(f"niche {k}", NICHE_COL[k % len(NICHE_COL)]) for k in range(K)], 3)
+    legend_patches(sh, 5.49, 0.62, [(ORIGIN_LAB[k], v) for k, v in ORIGIN_COL.items()], 1)
     sh.save(Path(out), "FigS2_spatial_maps")
 
 
@@ -126,12 +126,17 @@ def fig_examples(a, E, out):
     picks = []
     for lab, m in (("author-T TRB in author Tumor", base["tier_T"] & (base["author_structure"] == "Tumor")),
                    ("author-T TRB outside Tumor", base["tier_T"] & (base["author_structure"] != "Tumor")),
-                   ("non-T next to same-clone T", base["origin_evidence"] == "nonT_label_near_same_clone_T"),
+                   ("non-T next to same-clone T", base["origin_evidence"] == "nonT_label_near_same_clone_T"
+                    if (base["origin_evidence"] == "nonT_label_near_same_clone_T").any() else
+                    (~base["tier_T"]) & (base["origin_evidence"] != "nonT_label_unexplained")),
                    ("non-T, no T evidence", base["origin_evidence"] == "nonT_label_unexplained")):
         c = base[m]
         if len(c):
             c = c.sort_values("same_clone_units_within_r", ascending=False)
-            picks.append((lab, c.iloc[len(c) // 4]))
+            r_ = c.iloc[len(c) // 4]
+            if lab.startswith("non-T next") and r_["origin_evidence"] != "nonT_label_near_same_clone_T":
+                lab = "non-T, " + ORIGIN_LAB[r_["origin_evidence"]].split(", ", 1)[-1]
+            picks.append((lab, r_))
     sh = st.Sheet(7.2, 2.95)
     rows = []
     for j, (lab, r) in enumerate(picks):
@@ -186,7 +191,7 @@ def fig_b1(a, NI, out):
     ax = sh.ax(1.45, 0.75, 1.35, 1.9)
     ax.imshow(C[types].to_numpy(), cmap="Greys", vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(range(len(types))); ax.set_xticklabels(types, rotation=45, ha="right")
-    ax.set_yticks(range(len(C))); ax.set_yticklabels([f"{k} {str(names.get(k, ''))[:20]}" for k in C.index])
+    ax.set_yticks(range(len(C))); ax.set_yticklabels([f"{k} {str(names.get(k, ''))[:28]}" for k in C.index])
     ax.set_title("mean neighbourhood fraction", loc="left")
     ax = sh.ax(3.35, 0.75, 1.5, 1.9); st.tidy(ax)
     sp = P.div(P.sum(1), axis=0)
