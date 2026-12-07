@@ -1,0 +1,16 @@
+# Unified annotation track for GSE238071 / Dryad h70rxwdmj Visium glioblastoma (IDH-WT). No author cell-type spot labels
+#   are deposited for these sections (the authors' per-spot tracks are IVY GAP histology, TCR classes and, for 5 sections,
+#   module scores; they are kept as author_* columns). Same rule as GSE179572: score_c = mean log1p(CP10k) of the class's
+#   markers; weight_c = min(score_c / dataset q99_c, 1); comp_c = weight_c / sum(weight) = MARKER-SCORE PROPORTION, not a
+#   cell fraction. Glial_tumour pools astrocytic and glioma markers: malignant and reactive astrocytes are NOT separable
+#   with markers in IDH-WT GBM, so this class is not a tumour call; the tumour reference is the authors' IVY histology.
+#   TR / IG genes are not used.
+class	coarse	markers
+T	T	CD3D,CD3E,CD3G,CD2,CD247,CD8A
+B_plasma	B_plasma	MS4A1,CD79A,CD79B,MZB1,JCHAIN
+Myeloid	Myeloid	CD68,CD163,CD14,AIF1,C1QA,C1QB,TYROBP,CSF1R
+Endothelial	Endothelial	PECAM1,VWF,CLDN5,CDH5,FLT1
+Mural	Mural	PDGFRB,RGS5,ACTA2,MYH11,NOTCH3
+Glial_tumour	Glia_tumour	GFAP,AQP4,SOX2,PTPRZ1,BCAN,CHI3L1
+Oligodendrocyte	Brain	MBP,PLP1,MOG,MOBP,MAG
+Neuron	Brain	SNAP25,SYT1,RBFOX3,STMN2,NEFL

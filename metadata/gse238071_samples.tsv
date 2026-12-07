@@ -1,0 +1,17 @@
+# GSE238071 SPTCR-seq (Kada Benotmane et al. 2023 Nat Commun) + Dryad 10.5061/dryad.h70rxwdmj Visium (Ravi et al. 2022).
+# Linkage verified 2026-12-07 (scripts/sptcr_match_check.py, job 1200255, and logs/adhoc/sptcr_mm.py, job 1200293), not
+# assumed from names: (1) the authors' per-spot table (OSF 65y3t Processed_SPTCR_seq_Histology.rds) has exactly the
+# in-tissue spot set of the listed Dryad section (Jaccard 1.000; best other section <= 0.88); (2) the GEO SPTCR barcodes
+# give Jaccard 0.94-1.00 with the same section; (3) per-spot SPTCR TR UMIs correlate with T transcripts in that
+# section's expression matrix (spearman_same; every other Dryad section <= 0.08, full matrix in outputs/sptcr_match/<run>/match_matrix.tsv). UKF260's GEO file is 0 bytes;
+# its calls come from the OSF processed table only (linked by (1)). UKF334 has the weakest support.
+sample	patient	gsm	geo_csv	dryad_section	histology_sample	sex	age	brain_region	idh	jaccard_hist	jaccard_geo	spearman_same
+UKF248_T	UKF248	GSM7658219	GSE238071/GSM7658219_UKF248_SPTCR15_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF248_T_ST	248_T	m	44	frontal	IDH-WT	1.0000	0.9987	0.390
+UKF259_T	UKF259	GSM7658220	GSE238071/GSM7658220_UKF259_SPTCR12_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF259_T_ST	259_T	f	75	temporal	IDH-WT	1.0000	0.9956	0.291
+UKF260_T	UKF260	GSM7658221		UKF260_T_ST	260_T	m	81	temporal	IDH-WT	1.0000		
+UKF269_T	UKF269	GSM7658222	GSE238071/GSM7658222_UKF269_SPTCR2_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF269_T_ST	269_T	m	51	occipital	IDH-WT	1.0000	1.0000	0.223
+UKF275_T	UKF275	GSM7658223	GSE238071/GSM7658223_UKF275_SPTCR16_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF275_T_ST	275_T	f	80	frontal	IDH-WT	1.0000	0.9992	0.326
+UKF296_T	UKF296	GSM7658224	GSE238071/GSM7658224_UKF296_SPTCR20_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF296_T_ST	296_T	m	34	occipital	IDH-WT	1.0000	0.9989	0.264
+UKF304_T	UKF304	GSM7658225	GSE238071/GSM7658225_UKF304_SPTCR17_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF304_T_ST	304_T	m	81	temporal	IDH-WT	1.0000	0.9968	0.230
+UKF313_T	UKF313	GSM7658226	GSE238071/GSM7658226_UKF313_SPTCR9_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF313_T_ST	313_T	m	57	temporal	IDH-WT	1.0000	0.9994	0.369
+UKF334_T	UKF334	GSM7658227	GSE238071/GSM7658227_UKF334_SPTCR14_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF334_T_ST	334_T	f	73	temporal	IDH-WT	1.0000	0.9405	0.139

@@ -51,6 +51,7 @@ def main():
         with open(args.sheet) as fh:
             cols = fh.readline().rstrip("\n").split("\t")
             sheet = {r["sample"]: r for r in (dict(zip(cols, l.rstrip("\n").split("\t"))) for l in fh if l.strip())}
+    cache = {}
     for sec in secs:
         d = os.path.join(args.dir, sec)
         files = {f: os.path.exists(os.path.join(d, f)) for f in ("expression.h5ad", "tcr_observations.parquet", "manifest.json")}
@@ -115,18 +116,54 @@ def main():
             check(sec, "source: gene ids equal", list(Src.var["gene_ids"].astype(str)) == list(A.var["feature_id"].astype(str)))
             SX = sparse.csr_matrix(Src.X)[pos_]
             check(sec, "expression = source counts", abs(SX - A.X.astype(SX.dtype)).sum() == 0)
-            P, sf, _ = read_spatial(man["source_spatial_tar"])
+            if man.get("source_spatial_tar"):
+                P, sf, _ = read_spatial(man["source_spatial_tar"])
+            else:
+                from sptcr_to_standard import read_positions_csv
+                P = read_positions_csv(man["source_positions_csv"])
             sc_ = lattice_um_per_px(P)[0]
             Pp = P.loc[A.obs["unit_id"].astype(str)]
             check(sec, "coordinates = tissue positions x lattice scale (100 um spacing)",
                   np.allclose(Pp["pxl_col"].to_numpy(float) * sc_, A.obs["x_um"]) and np.allclose(Pp["pxl_row"].to_numpy(float) * sc_, A.obs["y_um"]),
                   f"scale {sc_:.5f}")
-            Lg = pd.read_csv(man["source_tcr_long"], sep="\t", dtype={"barcode": str, "cdr3_nt": str})
-            Lg = Lg[(Lg["chain"] == "TRB") & Lg["barcode"].isin(set(A.obs["unit_id"].astype(str)))]
-            want = Lg.groupby(["barcode", "cdr3_nt"])["umi_count"].sum()
-            got = T.set_index(["unit_id", "cdr3_nt"])["count"] if len(T) else pd.Series(dtype=float)
-            check(sec, "source: TRB spot calls = observations (UMIs)", set(want.index) == set(got.index) and
-                  np.allclose(want.sort_index().to_numpy(float), got.sort_index().to_numpy(float)), f"{len(want)} vs {len(got)}")
+            if man.get("source_tcr_long"):
+                Lg = pd.read_csv(man["source_tcr_long"], sep="\t", dtype={"barcode": str, "cdr3_nt": str})
+                Lg = Lg[(Lg["chain"] == "TRB") & Lg["barcode"].isin(set(A.obs["unit_id"].astype(str)))]
+                want = Lg.groupby(["barcode", "cdr3_nt"])["umi_count"].sum()
+                got = T.set_index(["unit_id", "cdr3_nt"])["count"] if len(T) else pd.Series(dtype=float)
+                check(sec, "source: TRB spot calls = observations (UMIs)", set(want.index) == set(got.index) and
+                      np.allclose(want.sort_index().to_numpy(float), got.sort_index().to_numpy(float)), f"{len(want)} vs {len(got)}")
+            if man.get("source_tcr_processed"):
+                # GSE238071: observations re-derived from the authors' processed table; author spot tracks re-read
+                from rds_read import read_rds, to_py
+                from sptcr_to_standard import IVY_GROUP, load_processed, observations
+                if "_sptcr" not in cache:
+                    H_ = to_py(read_rds(man["source_histology"])); H_["barcodes"] = H_["barcodes"].astype(str)
+                    cache["_sptcr"] = (H_, load_processed(man["source_tcr_processed"], H_))
+                H_, PR = cache["_sptcr"]
+                hsmp = [k for k, v in PR.items() if v["index"] == man["processed_list_index"]][0]
+                Hh = H_[H_["sample"] == hsmp].set_index("barcodes")
+                ids = A.obs["unit_id"].astype(str)
+                check(sec, "linkage: authors' spot set = in-tissue spots", set(Hh.index) == set(P.index[P["in_tissue"] == 1]) == set(ids))
+                check(sec, "author IVY histology kept", np.array_equal(Hh["Histology_IVY"].reindex(ids).astype(str).to_numpy(),
+                                                                    A.obs["author_ivy"].astype(str).to_numpy()))
+                check(sec, "author_structure = IVY grouping", np.array_equal(
+                    A.obs["author_ivy"].astype(str).map(IVY_GROUP).fillna("unassigned").to_numpy(), A.obs["author_structure"].astype(str).to_numpy()))
+                check(sec, "author TCR class kept", np.array_equal(Hh["TCR_prams"].reindex(ids).astype(str).to_numpy(),
+                                                                A.obs["author_tcr_class"].astype(str).to_numpy()))
+                want, _ = observations(PR[hsmp]["spot_TCR"], list(ids))
+                want = want.set_index(["barcode", "cdr3_aa"])["count"]
+                got = T.set_index(["unit_id", "cdr3_aa"])["count"] if len(T) else pd.Series(dtype=float)
+                check(sec, "source: processed TRB calls = observations (UMIs)", set(want.index) == set(got.index) and
+                      np.allclose(want.sort_index().to_numpy(float), got.sort_index().to_numpy(float)), f"{len(want)} vs {len(got)}")
+                check(sec, "source: every processed CDR3 kept", set(PR[hsmp]["spot_TCR"]["CDR3_aa"].dropna().astype(str)) ==
+                      set(T["cdr3_aa"].astype(str)), "")
+                rawp = os.path.join(d, "tcr_source_raw.parquet")
+                if man.get("source_tcr_raw_geo", "").endswith(".csv.gz"):
+                    Rg = pd.read_csv(man["source_tcr_raw_geo"], low_memory=False)
+                    Rs = pd.read_parquet(rawp) if os.path.exists(rawp) else pd.DataFrame()
+                    check(sec, "raw GEO calls copied verbatim", len(Rs) == len(Rg) and
+                          Rs[Rg.columns].astype(str).reset_index(drop=True).equals(Rg.astype(str).reset_index(drop=True)), f"{len(Rs)} vs {len(Rg)}")
             del Src, SX
         for src in man.get("sources", []):
             pth = src.get("path")
