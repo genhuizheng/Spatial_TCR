@@ -1,0 +1,23 @@
+# B1 niche names for GSE328481 Stereo-XCR-seq (11 LUAD chips, cell bins): outputs/niches/GSE328481/20261206_234558_1199186/niches
+#   (job 1199186; standard run outputs/standard/GSE328481/20261206_233204_stereo_std; coarse ontology metadata/celltype_coarse_map_GSE328481.tsv
+#   applied to the author TACCO labels; radius 24 um, neighbourhood FRACTIONS, centre included, k-means K=8 random_state 0 fitted on
+#   <= 20,000 bins per patient (balanced) and applied to all 1,098,713 labelled bins; TCR-blind).
+# Radius: qc_neighbourhood.tsv of each chip; at 24 um the median is 9-23 bins per chip (12-19 in 9 of 11), the 10-20 target (Dai 2025);
+#   20 um gives 6-16. Chosen from Stereo data, not copied from Xenium.
+# K rule, fixed before the scan (job 1199167, K 4-12, 3 LOPO repeats): largest K with seed ARI >= 0.9 and mean leave-one-patient-out
+#   ARI >= 0.9 -> K=8 (seed ARI 0.961, LOPO 0.905); K=10 fails (LOPO 0.873). Equal to the Xenium K by the rule, not by design.
+#   Weak point: LUAD_P7 held out transfers poorly at K=8 (ARI 0.42-0.48 in all 3 repeats; others >= 0.75).
+# name: mean neighbourhood composition (niche_composition.tsv), top genes (niche_genes.tsv), centre-bin author labels and the author bin50
+#   structural annotation (row % of bins). Provisional; no H&E check for this dataset.
+# compartment: mean Epithelial fraction > 0.5 = tumour (same rule as Xenium). Epithelial merges cancer_cell, epi and ciliated_cells; the
+#   author labels call most epithelium cancer_cell (niche 0 centre bins: 89% cancer_cell) even in author "Alveolar" regions (niche 0 is
+#   18% Alveolar), so "tumour" here means epithelial-dominant, as for Xenium. Niche 7 (0.53) is borderline.
+niche	name	group	compartment	epithelial_fraction	top_genes	author_structure	centre_labels
+0	Epithelial core	Epithelial	tumour	0.95	SFTPB,MUC1,NAPSA,S100A6	Tumor 75%, Alveolar 18%	cancer 89%
+1	Epithelial, myeloid-admixed	Epithelial	tumour	0.79	MALAT1,SFTPC,MACROD2,CAMK1D	Tumor 67%, Alveolar 17%	cancer 73%, myeloid 15%
+3	Epithelial-stromal edge	Epithelial	tumour	0.64	PRKG1,COL1A2,IGFBP7,LAMA2	Tumor 56%, Stroma 22%	cancer 59%, fibroblast 17%
+7	Epithelial, myeloid/Ig-admixed (borderline)	Epithelial	tumour	0.53	IGKC,B2M,IGHM,IGHG4,JCHAIN,LYZ	Tumor 47%, Stroma 13%, LA-myeloid 12%, LA-PCA 11%	cancer 48%, myeloid 34%
+2	T-cell aggregate (author LA-TLS)	Lymphoid	non_tumour	0.10	B2M,EEF1A1,TMSB4X,HLA-B	LA-TLS 82%	T 54%, myeloid 25%
+5	Plasma-cell aggregate (author LA-PCA)	Lymphoid	non_tumour	0.20	IGKC,IGHG4,IGHG3,IGHG1,JCHAIN	LA-PCA 74%	plasma 61%
+4	Myeloid-rich	Myeloid	non_tumour	0.19	B2M,FTL,HLA-B,CTSD,HLA-DRA,CD74	LA-myeloid 33%, Tumor 23%, LA-TLS 14%	myeloid 70%
+6	Fibroblast stroma	Stroma	non_tumour	0.25	FN1,COL1A2,COL1A1,COL3A1,SPARC	Stroma 62%, Tumor 25%	fibroblast 55%
