@@ -84,12 +84,15 @@ def fig_maps(a, E, NI, out):
     trb = E[E["chain"] == "TRB"]
     nonT = trb[~trb["tier_T"]].groupby("section")["unit_key"].nunique()
     isT = trb[trb["tier_T"]].groupby("section")["unit_key"].nunique()
-    secs = [nonT.idxmax(), isT.drop(nonT.idxmax(), errors="ignore").idxmax()]
-    sh = st.Sheet(7.2, 5.2)
+    secs = [nonT.idxmax() if len(nonT) else isT.idxmax()]
+    rest = isT.drop(secs[0], errors="ignore")
+    if len(rest):
+        secs.append(rest.idxmax())
+    sh = st.Sheet(7.2, 0.8 + 2.45 * len(secs))
     for r_, sec in enumerate(secs):
         o = load_obs(a, sec, ["x_um", "y_um", "cell_type_coarse", "author_structure"])
         nic = NI.reindex(o.index)
-        y0 = 2.75 - r_ * 2.55
+        y0 = 0.8 + (len(secs) - 1 - r_) * 2.45
         for j, (title, col) in enumerate((("author labels (coarse)", o["cell_type_coarse"].map(COARSE_COL).fillna("#EEEEEE")),
                                           ("unified niches; author Tumor outline", nic.map(lambda k: NICHE_COL[int(k) % len(NICHE_COL)] if pd.notna(k) else "#EEEEEE")),
                                           ("TRB units by origin", None))):
@@ -110,10 +113,10 @@ def fig_maps(a, E, NI, out):
                         b = tm.copy(); b[tm] = d < 12
                         ax.scatter(xy[b, 0], xy[b, 1], s=0.15, color=st.INK, lw=0, rasterized=True)
             mapax(ax, f"{sec.split('_')[1]}: {title}")
-    legend_patches(sh, 0.15, 0.32, [(k, v) for k, v in COARSE_COL.items() if k != "exclude"], 3)
+    legend_patches(sh, 0.15, 0.62, [(k, v) for k, v in COARSE_COL.items() if k != "exclude"], 3)
     K = int(NI.max()) + 1
-    legend_patches(sh, 2.55, 0.32, [(f"niche {k}", NICHE_COL[k % len(NICHE_COL)]) for k in range(K)], 4)
-    legend_patches(sh, 4.95, 0.32, [(ORIGIN_LAB[k], v) for k, v in ORIGIN_COL.items()], 1)
+    legend_patches(sh, 2.55, 0.62, [(f"niche {k}", NICHE_COL[k % len(NICHE_COL)]) for k in range(K)], 4)
+    legend_patches(sh, 4.85, 0.62, [(ORIGIN_LAB[k], v) for k, v in ORIGIN_COL.items()], 1)
     sh.save(Path(out), "FigS2_spatial_maps")
 
 
