@@ -50,8 +50,7 @@ def fig_annotation(a, out):
     s["lo"] = s["neighbour_bin"].str.extract(r"\[([\d.]+)").astype(float)
     s = s.sort_values("lo")
     ax.plot(range(len(s)), s["frac_signal"], "o-", color=st.PAL["tcr"], ms=3, lw=st.LW_MAIN)
-    ax.set_xticks(range(len(s))); ax.set_xticklabels([b.replace("[", "").replace(")", "").replace(", ", "-") for b in s["neighbour_bin"]],
-                                                     rotation=40, ha="right")
+    ax.set_xticks(range(len(s))); ax.set_xticklabels(["<.1", ".1-.25", ".25-.5", ".5-.75", ">=.75"][:len(s)], fontsize=st.FS_ANNOT)
     ax.set_xlabel("epithelial share of 24 um neighbours"); ax.set_ylabel("T cells with EPCAM/KRT7 >= 1")
     ax.set_title("spillover into T-labelled cells", loc="left")
     ax = sh.ax(2.75, 2.75, 1.9, 1.45); st.tidy(ax)
@@ -87,7 +86,7 @@ def fig_annotation(a, out):
     f = np.where(epi_imm)[0][np.argmax(dens)]
     win = 120
     m = (np.abs(xy[:, 0] - xy[f, 0]) < win) & (np.abs(xy[:, 1] - xy[f, 1]) < win)
-    ax = sh.ax(0.3, 0.15, 2.2, 2.2)
+    ax = sh.ax(0.3, 0.12, 2.0, 2.0)
     scatter(ax, xy[m, 0], xy[m, 1], C["coarse"].map(COARSE_COL).fillna("#EEEEEE").to_numpy()[m], s=7)
     mm = m & epi_imm
     ax.scatter(xy[mm, 0], xy[mm, 1], s=14, facecolors="none", edgecolors=st.PAL["model"], lw=0.5)
@@ -103,6 +102,7 @@ def fig_annotation(a, out):
         ax.bar(np.arange(len(hh)) + (i - 1.5) * w, hh[ccls], width=w, color=COARSE_COL[ccls], lw=0, label=ccls)
     ax.set_xticks(range(len(hh))); ax.set_xticklabels([f"p{p}\n{p16_pat(H, p)}" for p in hh.index], fontsize=st.FS_ANNOT)
     ax.set_ylabel("cells with HPV16 >= 2"); ax.set_title("HPV16 by patient and class (p16 from Suppl. Table 2)", loc="left")
+    ax.set_ylim(0, 1.25)
     ax.legend(frameon=False, fontsize=st.FS_LEGEND, ncol=4, loc="upper right")
     for L, x, y in (("a", 0.02, 4.55), ("b", 2.3, 4.55), ("c", 4.75, 4.55), ("d", 0.02, 2.42), ("e", 3.85, 2.42)):
         sh.panel(L, x, y)
@@ -138,13 +138,14 @@ def fig_detection(a, out):
     ax.set_xlabel("odds ratio per SD (tile-clustered 95% CI)")
     ax.set_title("full model, section FE", loc="left")
     ax = sh.ax(5.7, 0.55, 1.4, 2.1); st.tidy(ax)
-    P["lab"] = P["owner"].str.replace("other_patient", "other") + (np.where(P["valid"], " valid", " invalid")) + " " + P["chain"]
+    P["lab"] = np.where(P["owner"] == "own", "own " + np.where(P["valid"], "valid ", "invalid ") + P["chain"], "other-patient " + P["chain"])
     y = np.arange(len(P))
     ax.barh(y - 0.2, P["rate_T_per_1000"], height=0.38, color=st.PAL["tcr"], lw=0, label="T cells")
     ax.barh(y + 0.2, P["rate_nonT_per_1000"], height=0.38, color=st.NEUTRAL, lw=0, label="non-T cells")
-    ax.set_yticks(y); ax.set_yticklabels(P["lab"], fontsize=st.FS_ANNOT); ax.set_xscale("symlog", linthresh=1)
-    ax.set_xlabel("cells with >= 1 count per 1000 per probe set")
-    ax.legend(frameon=False, fontsize=st.FS_ANNOT, loc="lower right")
+    ax.set_yticks(y); ax.set_yticklabels(P["lab"], fontsize=st.FS_ANNOT)
+    ax.set_xlim(0, 1.3 * P[["rate_T_per_1000", "rate_nonT_per_1000"]].to_numpy().max())
+    ax.set_xlabel("cells >= 1 count per 1000, per probe")
+    ax.legend(frameon=False, fontsize=st.FS_ANNOT, loc="center right")
     ax.set_title("probe identity", loc="left")
     sh.panel("a", 0.02, 2.95); sh.panel("b", 2.9, 2.95); sh.panel("c", 5.1, 2.95)
     sh.save(Path(out), "FigE2_TRB_detection")
@@ -206,7 +207,8 @@ def fig_geometry(a, out):
         ok = d < 30
         if ok.any():
             k = np.argmin(np.where(ok, size[lab[small]][j], 1e9))
-            cand = (size[lab[small]][j][k], e["unit_key"].iat[k])
+            comp = lab[small][j][k]
+            cand = (size[lab[small]][j][k], e["unit_key"].iat[k], ep[lab == comp])
             best = cand if best is None or cand[0] < best[0] else best
     ex = {"epithelial island": best[1] if best else None, **ex}
     order = ["epithelial island", "sparse stroma", "internal hole", "dense T aggregate", "tissue edge"]
@@ -232,10 +234,12 @@ def fig_geometry(a, out):
         Aw = A_[mi][:, mi].tocoo()
         segs = [(xy[mi[u]], xy[mi[v]]) for u, v in zip(Aw.row, Aw.col) if u < v]
         for j, scheme in enumerate(("physical", "graph")):
-            ax = sh.ax(0.35 + j * 2.35, y0, 1.72, 1.72)
+            ax = sh.ax(0.35 + j * 2.35, y0, 1.6, 1.6)
             if scheme == "graph":
                 ax.add_collection(LineCollection(segs, colors=st.GUIDE, linewidths=0.35, zorder=0))
             scatter(ax, xy[m, 0], xy[m, 1], pd.Series(co[m]).map(COARSE_COL).fillna("#EEEEEE").to_numpy(), s=8)
+            if name == "epithelial island" and best is not None:
+                ax.scatter(xy[best[2], 0], xy[best[2], 1], s=14, facecolors="none", edgecolors=st.PAL["peptide"], lw=0.5)
             istrb = o.index[m].isin(trb)
             ax.scatter(xy[m][istrb, 0], xy[m][istrb, 1], marker="x", s=8, color="black", lw=0.4)
             if scheme == "physical":
@@ -247,7 +251,8 @@ def fig_geometry(a, out):
                     ax.scatter(xy[sel, 0], xy[sel, 1], s=16, facecolors="none", edgecolors=st.INK, lw=0.4, marker=mk)
             ax.scatter([xy[f, 0]], [xy[f, 1]], marker="*", s=55, color=st.PAL["model"], zorder=6)
             ax.set_xlim(xy[f, 0] - win, xy[f, 0] + win); ax.set_ylim(xy[f, 1] - win, xy[f, 1] + win)
-            mapax(ax, f"{name}: {scheme}" + (f" rings w={w:.1f} um" if scheme == "physical" else " hops 1-3 (filtered)"))
+            mapax(ax, f"{name}: {scheme}" + (f" rings w={w:.1f} um" if scheme == "physical" else " hops 1-3 (filtered)")
+                  + (f"; component {best[0]} cells (brown rings)" if name == "epithelial island" and scheme == "physical" and best else ""))
         rec = dict(example=name, unit_key=key, section=sec, ring_width_um=w,
                    distance_to_tissue_edge_um=float(E.set_index("unit_key").loc[key, "distance_to_tissue_edge_um"]),
                    n_cells_r=float(E.set_index("unit_key").loc[key, "n_cells_r"]),
@@ -260,12 +265,12 @@ def fig_geometry(a, out):
             rec[f"shell{k}_physical_empty"] = len(P_) == 0
         rows.append(rec)
         tx = 5.15
-        sh.text(tx, y0 + 1.55, name, fontsize=st.FS_TITLE)
-        for k_, line in enumerate([f"edge {rec['distance_to_tissue_edge_um']:.0f} um, {rec['n_cells_r']:.0f} cells/30 um",
-                                   f"epithelial share {rec['epi_frac_r']:.2f}"] +
-                                  [f"shell {k}: phys {rec[f'shell{k}_physical_cells']}, graph {rec[f'shell{k}_graph_cells']}, "
-                                   f"J={rec[f'shell{k}_jaccard']:.2f}, graph max {rec[f'shell{k}_graph_max_um']:.0f} um" for k in (1, 2, 3)]):
-            sh.text(tx, y0 + 1.35 - k_ * st.leading(st.FS_ANNOT) / 72, line, fontsize=st.FS_ANNOT, color=st.SUBTLE)
+        sh.text(tx, y0 + 1.45, f"{name} ({sec})", fontsize=st.FS_TITLE)
+        for k_, line in enumerate([f"tissue edge {rec['distance_to_tissue_edge_um']:.0f} um", f"{rec['n_cells_r']:.0f} cells within 30 um",
+                                   f"epithelial share {rec['epi_frac_r']:.2f}", "shell  phys  graph  Jaccard  graph max"] +
+                                  [f"{k}        {rec[f'shell{k}_physical_cells']:>3}     {rec[f'shell{k}_graph_cells']:>3}      "
+                                   f"{rec[f'shell{k}_jaccard']:.2f}      {rec[f'shell{k}_graph_max_um']:.0f} um" for k in (1, 2, 3)]):
+            sh.text(tx, y0 + 1.25 - k_ * st.leading(st.FS_ANNOT), line, fontsize=st.FS_ANNOT, color=st.SUBTLE)
     legend_patches(sh, 5.15, 0.75, [(k, v) for k, v in COARSE_COL.items()] + [("TRB TCR cell", dict(marker="x", color="black", ms=4, lw=0))], ncol=2)
     sh.save(Path(out), "FigE3_geometry_gallery")
     pd.DataFrame(rows).to_csv(os.path.join(out, "geometry_examples.tsv"), sep="\t", index=False, float_format="%.4g")
@@ -278,7 +283,7 @@ def fig_units(a, out):
     feats = [f for f in feats if f in set(R["feature"])]
     sh = st.Sheet(7.2, 4.4)
     for j, sub in enumerate(("all_patients", "without_p9")):
-        ax = sh.ax(1.45 + j * 2.95, 0.5, 2.5, 3.6); st.tidy(ax)
+        ax = sh.ax(1.45 + j * 2.95, 0.5, 2.5, 3.35); st.tidy(ax)
         for k, u in enumerate(("cell_weighted", "clonotype_weighted", "patient_weighted")):
             r = R[(R["subset"] == sub) & (R["unit"] == u)]
             sec = r[r["null"] == "section"].set_index("feature").reindex(feats)
@@ -294,7 +299,8 @@ def fig_units(a, out):
         n = R[(R["subset"] == sub)]["n_patients"].iat[0]
         ax.set_title(f"{sub.replace('_', ' ')} ({n} patients)", loc="left")
         if j == 0:
-            ax.legend(frameon=False, fontsize=st.FS_ANNOT, loc="lower left")
+            mk_ = lambda c: dict(marker="o", color="none", markerfacecolor=c, markeredgecolor="none", ms=4)  # noqa: E731
+            legend_patches(sh, 1.45, 4.38, [(u.replace("_", " "), mk_(c)) for u, c in UNIT_COL.items()], ncol=3)
     sh.text(1.45, 0.08, "dots: observed with bootstrap 95% CI (patients, then clonotypes); wide grey: section-null 95%; thin grey: clone-block null 95%",
             fontsize=st.FS_ANNOT, color=st.SUBTLE)
     sh.save(Path(out), "FigE4_B2_units")
@@ -311,7 +317,7 @@ def fig_b1(a, out):
     ax.hlines(y, S["lopo_ari_min_lo"], S["lopo_ari_min_hi"], color=st.PAL["model"], lw=1.2)
     ax.scatter(S["lopo_ari_min"], y, s=10, marker="|", color=st.PAL["model"], label="LOPO min ARI (range over repeats)")
     ax.set_yticks(y); ax.set_yticklabels(S["run"], fontsize=st.FS_ANNOT); ax.set_xlim(0, 1.02)
-    ax.legend(frameon=False, fontsize=st.FS_ANNOT, loc="lower left"); ax.set_title("agreement with the reference K=8 run", loc="left")
+    ax.legend(frameon=False, fontsize=st.FS_ANNOT, loc="center left"); ax.set_title("agreement with the reference K=8 run", loc="left")
     ax = sh.ax(4.4, 0.5, 2.6, 1.8); st.tidy(ax)
     for i, (run, g) in enumerate(P.groupby("run", sort=False)):
         ax.scatter(np.full(len(g), i), g["largest_patient_share"], s=6, color=st.PAL["tcr"] if run == "reference" else st.NEUTRAL)

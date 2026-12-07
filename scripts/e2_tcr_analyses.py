@@ -472,7 +472,8 @@ DICT = {
     "boundaries": ["distance_to_tissue_edge_um", "near_tissue_edge_50um", "tmo_region", "tmo_signed_distance_um", "tmo_border_on_tissue_edge",
                    "tni_compartment", "tni_compartment_alt", "tni_signed_distance_um", "nni_boundary", "nni_boundary_distance_um"],
     "neighbourhood": ["n_cells_r", "n_T_r", "epi_frac_r"],
-    "shells": ["shell_physical", "shell_graph"],
+    "shells": ["shell_physical", "shell_graph", "ring_width_um", "phys_shell1_cells", "phys_shell1_coverage", "graph_hop1_cells",
+               "graph_hop1_dist_max_um", "graph_hop3_dist_max_um", "flag_phys_shell1_empty", "flag_graph_hop1_stretched"],
     "detection covariates": ["gene_counts", "cell_area_um2", "nucleus_present", "nucleus_to_cell_area", "TRBC", "TRAC", "CD3", "epi_spill",
                              "offpatient_TRA", "offpatient_TRB", "propensity"],
     "annotation uncertainty": ["annot_confidence", "annot_corr_agree", "annot_corr_margin", "annot_nb_excluded_frac"],
@@ -492,6 +493,31 @@ def environment(a, D, O, annot, out):
         if c in an.columns:
             E[nn] = an[c].to_numpy()
     E["near_tissue_edge_50um"] = E["distance_to_tissue_edge_um"] <= 50
+    # shell geometry QC per focal cell (from the shell files; nothing is recomputed)
+    import anndata as ad
+    g_rows = []
+    for s_ in sorted(E["section"].unique()):
+        fp, fg = (os.path.join(a.standard, s_, f"shells_{x}.h5ad") for x in ("physical", "graph"))
+        if not (os.path.exists(fp) and os.path.exists(fg)):
+            continue
+        ph = ad.read_h5ad(fp, backed="r").obs[["focal_key", "shell", "r_outer_um", "n_cells", "coverage"]]
+        gr = ad.read_h5ad(fg, backed="r").obs[["focal_key", "shell", "n_cells", "dist_max_um"]]
+        ph = ph.astype({"shell": int}); gr = gr.astype({"shell": int})
+        w_ = float(ph.loc[ph["shell"] == 1, "r_outer_um"].median())
+        q = pd.DataFrame(index=pd.Index(ph["focal_key"].unique(), name="unit_key"))
+        q["ring_width_um"] = w_
+        for k in (1, 2, 3):
+            pk = ph[ph["shell"] == k].set_index("focal_key"); gk = gr[gr["shell"] == k].set_index("focal_key")
+            q[f"phys_shell{k}_cells"] = pk["n_cells"].reindex(q.index).to_numpy()
+            q[f"phys_shell{k}_coverage"] = pk["coverage"].reindex(q.index).to_numpy()
+            q[f"graph_hop{k}_cells"] = gk["n_cells"].reindex(q.index).to_numpy()
+            q[f"graph_hop{k}_dist_max_um"] = gk["dist_max_um"].reindex(q.index).to_numpy()
+        g_rows.append(q)
+    if g_rows:
+        Q = pd.concat(g_rows)
+        E = E.merge(Q, left_on="unit_key", right_index=True, how="left")
+        E["flag_phys_shell1_empty"] = E["phys_shell1_cells"] == 0
+        E["flag_graph_hop1_stretched"] = E["graph_hop1_dist_max_um"] > 3 * E["ring_width_um"]
     E["clonotype_cells"] = E.groupby("clonotype_id")["unit_key"].transform("nunique")
     E["flag_low_niche_margin"] = E["assignment_margin"] < 0.1 if "assignment_margin" in E else np.nan
     E["flag_near_tni_interface_20um"] = E["tni_signed_distance_um"].abs() <= 20
@@ -515,6 +541,8 @@ def environment(a, D, O, annot, out):
                       near_tissue_edge_50um=float(e["near_tissue_edge_50um"].mean()),
                       near_tni_interface_20um=float(e["flag_near_tni_interface_20um"].mean()),
                       offpatient_any_in_cell=float(((e["offpatient_TRA"] + e["offpatient_TRB"]) > 0).mean()),
+                      phys_shell1_empty=float(e["flag_phys_shell1_empty"].mean()) if "flag_phys_shell1_empty" in e else np.nan,
+                      graph_hop1_stretched=float(e["flag_graph_hop1_stretched"].mean()) if "flag_graph_hop1_stretched" in e else np.nan,
                       complete_core=float(e["complete_core"].mean())))
     pd.DataFrame(U).to_csv(os.path.join(out, "tcr_environment_uncertainty.tsv"), sep="\t", index=False, float_format="%.4g")
 
