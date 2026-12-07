@@ -20,6 +20,13 @@ B. Niche-niche boundaries, CellCharter (Varrone et al. 2024) graph operations: D
    connected component of same-niche edges with >= --min-region-cells cells (connected_components,
    min_cells = 250; smaller pieces -1). For every cell: distance (um) and Delaunay hops to the nearest
    niche-boundary cell, and the nearest cell of another niche (distance, niche).
+C. Local tumour-stroma interface (tsi_*, with --groups): A traces the outline of the tumour mass
+   (invasive margin); in tumour-dominated sections nearly every cell is Inside, so stroma inside the
+   tumour is not resolved. C applies B's graph operations to two compartments, tumour niches vs
+   non-tumour niches (column `compartment` of --groups; niches are TCR-blind): tsi_interface = the
+   cell has an edge (same Delaunay graph, long links removed) to the other compartment;
+   tsi_signed_distance_um = distance to the nearest cell of the other compartment, + in the tumour
+   compartment, - in the non-tumour compartment; tsi_signed_hops = the same in Delaunay hops.
 Inputs: standardized sections (expression.h5ad obs: cell_type, x_um, y_um) and xenium_niches.py
 niches.tsv.gz. Output: <out>/<section>/boundaries.parquet (+ .tsv.gz) and summary.tsv.
 """
@@ -117,6 +124,7 @@ def main():
     ap.add_argument("--long-link-percentile", type=float, default=99.0)
     ap.add_argument("--min-region-cells", type=int, default=250)
     ap.add_argument("--samples", default=None)
+    ap.add_argument("--groups", default=None, help="niche names file (niche, name, group, compartment) for tsi_*")
     args = ap.parse_args()
     import anndata as ad
     t0 = time.time()
@@ -124,6 +132,12 @@ def main():
     tl = set(args.tumour_labels.split(","))
     nic = pd.read_csv(os.path.join(args.niches, "niches.tsv.gz"), sep="\t", dtype={"unit_key": str, "section": str})
     nic = nic.set_index("unit_key")["niche"]
+    tumour_niches = None
+    if args.groups:
+        gr = pd.read_csv(args.groups, sep="\t", comment="#", dtype={"niche": int})
+        assert set(gr["compartment"]) <= {"tumour", "non_tumour"}, "compartment must be tumour / non_tumour"
+        assert set(nic.unique()) <= set(gr["niche"]), "every niche needs a row in --groups"
+        tumour_niches = set(gr.loc[gr["compartment"] == "tumour", "niche"])
     secs = sorted(d for d in os.listdir(args.standard) if os.path.exists(os.path.join(args.standard, d, "expression.h5ad")))
     if args.samples:
         secs = [s for s in secs if s in set(args.samples.split(","))]
@@ -183,6 +197,23 @@ def main():
             dd, ii = tr.query(xy[m])
             d_other[m] = dd
             n_other[m] = lab[~m][ii]
+        # C. local tumour-stroma interface: tumour-niche vs non-tumour-niche compartments
+        tsi = {}
+        if tumour_niches is not None:
+            tc = np.isin(lab, list(tumour_niches))
+            iface = np.zeros(n, bool)
+            x_ = tc[e[:, 0]] != tc[e[:, 1]]
+            iface[e[x_].ravel()] = True
+            sd = np.full(n, np.nan); sh = np.full(n, np.nan)
+            if tc.any() and (~tc).any():
+                sd[tc] = cKDTree(xy[~tc]).query(xy[tc])[0]
+                sd[~tc] = -cKDTree(xy[tc]).query(xy[~tc])[0]
+                h_to_non = dijkstra(G, unweighted=True, indices=np.where(~tc)[0], min_only=True)
+                h_to_tum = dijkstra(G, unweighted=True, indices=np.where(tc)[0], min_only=True)
+                sh = np.where(tc, h_to_non, -h_to_tum)
+                sh[~np.isfinite(sh)] = np.nan
+            tsi = {"tsi_compartment": np.where(tc, "tumour", "non_tumour"), "tsi_interface": iface,
+                   "tsi_signed_distance_um": sd, "tsi_signed_hops": sh}
         B = pd.DataFrame({
             "unit_key": o.index, "unit_id": o["unit_id"].to_numpy(), "section": s, "cell_type": ct, "niche": lab,
             "x_um": xy[:, 0], "y_um": xy[:, 1],
@@ -192,6 +223,7 @@ def main():
             "niche_adjacent": [",".join(map(str, sorted(a_))) for a_ in adj],
             "niche_region": region, "niche_boundary_distance_um": dist_b, "niche_boundary_hops": hops,
             "nearest_other_niche": n_other, "nearest_other_niche_distance_um": d_other,
+            **tsi,
         })
         d = os.path.join(args.out, s)
         os.makedirs(d, exist_ok=True)
@@ -201,12 +233,17 @@ def main():
                    margin_um=args.margin_layers * avg_min, ts_border_cells=n_border, ts_inside_cells=n_inside,
                    long_link_threshold_um=thr, niche_boundary_cells=int(boundary.sum()),
                    niche_regions=int(len(np.unique(region[region >= 0]))), cells_in_fragments=int((region < 0).sum()))
+        if tsi:
+            row.update(tsi_tumour_compartment_cells=int((tsi["tsi_compartment"] == "tumour").sum()),
+                       tsi_interface_cells=int(tsi["tsi_interface"].sum()))
         for a, (nb2, ni2, agree) in sens.items():
             row[f"alpha{a:g}_border_cells"] = nb2; row[f"alpha{a:g}_inside_cells"] = ni2; row[f"alpha{a:g}_side_agreement"] = agree
         summ.append(row)
         print(f"{s}: {n} cells, tumour {is_t.sum()} (alpha {alpha:.0f} um): border {n_border}, inside {n_inside}; "
               f"niche boundary cells {boundary.sum()} ({boundary.mean():.1%}), regions {row['niche_regions']}, "
-              f"long-link cut {thr:.1f} um ({time.time() - t0:.0f} s)")
+              f"long-link cut {thr:.1f} um"
+              + (f"; tumour compartment {row['tsi_tumour_compartment_cells']}, interface {row['tsi_interface_cells']}" if tsi else "")
+              + f" ({time.time() - t0:.0f} s)")
     S = pd.DataFrame(summ)
     S.to_csv(os.path.join(args.out, "summary.tsv"), sep="\t", index=False, float_format="%.4g")
     json.dump(vars(args), open(os.path.join(args.out, "config.json"), "w"), indent=1)

@@ -1,0 +1,22 @@
+# B1 niche names for the K=10 atlas: outputs/xenium_niches/20261206_190724_1198545/niches (job 1198545,
+# Dai radius 24 um, counts, centre included, k-means random_state 0 over 18 sections; TCR-blind).
+# name: from mean neighbourhood composition (niche_composition.tsv) and top genes (niche_genes.tsv, genes
+#   measured in all 18 sections); provisional, to be checked against H&E / pathology.
+# group: Dai et al. 2025-style merge of niches with similar structure. Basis: cross-tab K=8 vs K=10
+#   (same features, same seed). K=10 split K=8 niche 0 into stroma (6) and a B-cell-rich niche (8): new
+#   structure, kept separate. Niches 1 and 3 (Tumour 2) are already separate at K=8, and 0/7/9 differ in
+#   immune admixture and Tumour 1/2 mixing, so all ten are kept as fine niches and grouped here instead.
+# compartment: tumour niches (Tumor 1 + Tumor 2 fraction > 0.5; observed 0.83-0.94, non-tumour 0.00-0.17,
+#   so the split does not depend on the cut) vs non_tumour; used for the
+#   local tumour-stroma interface (xenium_boundaries.py --groups).
+niche	name	group	compartment	tumour_fraction	top_genes
+0	Tumour 1, immune-admixed	Tumour 1	tumour	0.83	GPC3,MCF2L,TOP2A,CENPF,PCNA,MEST
+9	Tumour 1 core	Tumour 1	tumour	0.93	GPC3,MCF2L,TOP2A,CENPF,PCNA,MEST
+7	Tumour 1/2 mixed, CXCL10+	Tumour mixed	tumour	0.90	C15orf48,GPC3,MCF2L,CXCL10,MDM2,PCNA
+1	Tumour 2 core	Tumour 2	tumour	0.94	EGFR,GPRC5A,FSTL3,CXCL2,MYC,FGFBP1
+3	Tumour 2, admixed	Tumour 2	tumour	0.86	MYC,FGFBP1,CAVIN1,FSTL3,SERPINB2,KLK11
+2	Epithelial 1	Epithelial 1	non_tumour	0.00	SERPINB3,CLIC6,CYP4B1,AKR1C3,PIGR,PTN
+4	Epithelial 2 core	Epithelial 2	non_tumour	0.00	BTNL9,IL1R2,KRT7,MMRN2,TCF7,KCNMA1
+5	Epithelial 2, TNC+	Epithelial 2	non_tumour	0.02	TNC,AKR1C3,MYC,IL1R2,LY6D,SOX2
+6	Stroma-immune mixed	Stroma	non_tumour	0.17	PDGFRB,VCAN,COL5A2,THY1,FBN1,PCOLCE
+8	B-cell-rich lymphoid aggregate	B-rich	non_tumour	0.01	PTGDS,CD79A,CXCR4,PECAM1,SFRP2,MZB1
