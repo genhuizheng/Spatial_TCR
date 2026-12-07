@@ -371,6 +371,8 @@ def main():
             check(sec, "TCR-bearing cells = source calls", src == focal, f"{len(src)} vs {len(focal)}")
 
     bad = [r for r in results if not r[2]]
+    pd.DataFrame(results, columns=["section", "check", "passed", "detail"]).to_csv(
+        os.path.join(args.dir, "validation_checks.tsv"), sep="	", index=False)
     by_sec = {}
     for sec, name, ok, det in results:
         by_sec.setdefault(sec, [0, 0])[0 if ok else 1] += 1
