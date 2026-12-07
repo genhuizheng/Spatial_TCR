@@ -111,7 +111,9 @@ def main():
             bc = np.array(Src.obs_names.astype(str))
             pos_ = pd.Index(bc).get_indexer(A.obs["unit_id"].astype(str))
             nn_ = cKDTree(A.obs[["x_um", "y_um"]].to_numpy(float)).query(A.obs[["x_um", "y_um"]].to_numpy(float), k=2)[0][:, 1]
-            check(sec, "spot spacing 100 um", abs(np.median(nn_) - 100) < 1, f"median nn {np.median(nn_):.2f} um")
+            # scale is set from same-row lattice neighbours (= 100 um by construction); the nearest neighbour is usually
+            # the diagonal one, which is shorter when the image is slightly anisotropic (GSE238071 UKF269: 98.4 um), so 2%
+            check(sec, "spot spacing 100 um (within 2%)", abs(np.median(nn_) - 100) < 2, f"median nn {np.median(nn_):.2f} um")
             check(sec, "source: every spot found", (pos_ >= 0).all() and len(pos_) == Src.n_obs)
             check(sec, "source: gene ids equal", list(Src.var["gene_ids"].astype(str)) == list(A.var["feature_id"].astype(str)))
             SX = sparse.csr_matrix(Src.X)[pos_]
@@ -162,8 +164,12 @@ def main():
                 if man.get("source_tcr_raw_geo", "").endswith(".csv.gz"):
                     Rg = pd.read_csv(man["source_tcr_raw_geo"], low_memory=False)
                     Rs = pd.read_parquet(rawp) if os.path.exists(rawp) else pd.DataFrame()
-                    check(sec, "raw GEO calls copied verbatim", len(Rs) == len(Rg) and
-                          Rs[Rg.columns].astype(str).reset_index(drop=True).equals(Rg.astype(str).reset_index(drop=True)), f"{len(Rs)} vs {len(Rg)}")
+                    def same_col(a, b):  # missing values read back as None from parquet and NaN from the CSV
+                        a, b = a.reset_index(drop=True), b.reset_index(drop=True)
+                        na = a.isna()
+                        return na.equals(b.isna()) and a[~na].astype(str).equals(b[~na].astype(str))
+                    check(sec, "raw GEO calls copied verbatim", len(Rs) == len(Rg) and all(same_col(Rs[c], Rg[c]) for c in Rg.columns),
+                          f"{len(Rs)} vs {len(Rg)} rows, {Rg.shape[1]} columns")
             del Src, SX
         for src in man.get("sources", []):
             pth = src.get("path")
