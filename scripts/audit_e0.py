@@ -112,9 +112,15 @@ def main():
         # what matters is whether the 99th percentile itself is far above cell spacing
         row["p99_over_median"] = pct[2] / pct[0]
         # graph shells: farthest member per (focal, hop)
-        g = ad.read_h5ad(os.path.join(args.std, s, "shells_graph.h5ad"), backed="r").obs
-        g = g[g["shell"] > 0]
-        for h, gh in g.groupby("shell"):
+        gpath = os.path.join(args.std, s, "shells_graph.h5ad")
+        if not os.path.exists(gpath):  # section without TCR-bearing cells has no shells
+            row.update(graph_rows_gt_1mm=np.nan, graph_first_hop_p95_gt_250um=np.nan, graph_first_hop_max_gt_1mm=np.nan,
+                       phys_rings_empty_frac=np.nan, phys_coverage_median_outer=np.nan)
+            g = None
+        else:
+            g = ad.read_h5ad(gpath, backed="r").obs
+            g = g[g["shell"] > 0]
+        for h, gh in (g.groupby("shell") if g is not None else []):
             d = gh["dist_max_um"].dropna()
             gq.append(dict(section=s, hop=int(h), focal_rows=len(gh), empty_rows=int((gh["n_cells"] == 0).sum()),
                            dist_max_median=float(d.median()) if len(d) else np.nan,
@@ -123,14 +129,15 @@ def main():
                            frac_gt_250um=float((d > 250).mean()) if len(d) else np.nan,
                            frac_gt_1000um=float((d > 1000).mean()) if len(d) else np.nan,
                            um_per_hop_median=float((d / h).median()) if len(d) else np.nan))
-        gg = pd.DataFrame([x for x in gq if x["section"] == s])
-        row["graph_rows_gt_1mm"] = int(sum((g["dist_max_um"] > 1000)))
-        row["graph_first_hop_p95_gt_250um"] = int(gg.loc[gg["dist_max_p95"] > 250, "hop"].min()) if (gg["dist_max_p95"] > 250).any() else -1
-        row["graph_first_hop_max_gt_1mm"] = int(gg.loc[gg["dist_max_max"] > 1000, "hop"].min()) if (gg["dist_max_max"] > 1000).any() else -1
-        ph = ad.read_h5ad(os.path.join(args.std, s, "shells_physical.h5ad"), backed="r").obs
-        ph = ph[ph["shell"] > 0]
-        row["phys_rings_empty_frac"] = float((ph["n_cells"] == 0).mean()) if len(ph) else np.nan
-        row["phys_coverage_median_outer"] = float(ph.loc[ph["shell"] == ph["shell"].max(), "coverage"].median()) if len(ph) else np.nan
+        if g is not None:
+            gg = pd.DataFrame([x for x in gq if x["section"] == s])
+            row["graph_rows_gt_1mm"] = int(sum((g["dist_max_um"] > 1000)))
+            row["graph_first_hop_p95_gt_250um"] = int(gg.loc[gg["dist_max_p95"] > 250, "hop"].min()) if (gg["dist_max_p95"] > 250).any() else -1
+            row["graph_first_hop_max_gt_1mm"] = int(gg.loc[gg["dist_max_max"] > 1000, "hop"].min()) if (gg["dist_max_max"] > 1000).any() else -1
+            ph = ad.read_h5ad(os.path.join(args.std, s, "shells_physical.h5ad"), backed="r").obs
+            ph = ph[ph["shell"] > 0]
+            row["phys_rings_empty_frac"] = float((ph["n_cells"] == 0).mean()) if len(ph) else np.nan
+            row["phys_coverage_median_outer"] = float(ph.loc[ph["shell"] == ph["shell"].max(), "coverage"].median()) if len(ph) else np.nan
         # boundaries: ts and tsi
         B = pd.read_parquet(os.path.join(args.b2run, "boundaries", s, "boundaries.parquet"))
         Bi = B.set_index("unit_key")
