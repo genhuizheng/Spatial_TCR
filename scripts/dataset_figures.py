@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
+import matplotlib.ticker  # noqa: E402
 from matplotlib.collections import LineCollection  # noqa: E402
 from matplotlib.patches import Circle  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
@@ -63,7 +64,10 @@ def load_obs(a, sec, cols):
 
 
 def short(sec):
-    return sec.split("_")[1] if "_" in sec else sec
+    """section label for panels: the second token of <dataset/chip>_<id> names, unless it is a 1-2 letter suffix
+    (GSE238071 UKF248_T: T = tumour block), in which case the first token"""
+    parts = sec.split("_")
+    return parts[1] if len(parts) > 1 and len(parts[1]) > 2 else parts[0]
 
 
 def dot_size(xy, w_in, extent, floor=0.06):
@@ -81,7 +85,9 @@ def fig_qc(a, E, out):
     for k in ORIGIN_COL:
         if k in t:
             ax.bar(np.arange(len(t)), t[k], bottom=bottom, color=ORIGIN_COL[k], width=0.75, label=ORIGIN_LAB[k]); bottom += t[k].to_numpy()
-    ax.set_xticks(np.arange(len(t))); ax.set_xticklabels([str(pnum(p)) for p in t.index]); ax.set_xlabel("patient")
+    tl = [str(pnum(p)) for p in t.index]
+    ax.set_xticks(np.arange(len(t)))
+    ax.set_xticklabels(tl, **(dict(rotation=45, ha="right") if max(map(len, tl)) > 3 else {})); ax.set_xlabel("patient")
     ax.set_ylabel("TRB units"); ax.set_title("TRB units by origin evidence", loc="left")
     ax.set_ylim(0, bottom.max() * 1.55)
     ax.legend(frameon=False, fontsize=st.FS_LEGEND, loc="upper left", handlelength=0.8)
@@ -119,14 +125,15 @@ def fig_maps(a, E, NI, out):
         secs.append(rest.idxmax())
     sh = st.Sheet(7.2, 0.8 + 2.45 * len(secs))
     for r_, sec in enumerate(secs):
-        o = load_obs(a, sec, ["x_um", "y_um", "cell_type_coarse", "author_structure", "ref_T"])
+        o = load_obs(a, sec, ["x_um", "y_um", "cell_type_coarse", "author_structure", "ref_T", "comp_T"])
         nic = NI.reindex(o.index)
         y0 = 0.8 + (len(secs) - 1 - r_) * 2.45
         lo, hi = o[["x_um", "y_um"]].quantile(0.002), o[["x_um", "y_um"]].quantile(0.998)
         ds = dot_size(o[["x_um", "y_um"]].to_numpy(float), 1.68, float((hi - lo).max()))
         second = (("author structure", o["author_structure"].astype(str).map(STRUCT_COL).fillna("#F4F4F4"))
                   if "author_structure" in o else ("T reference units (ref_T)", np.where(o["ref_T"].astype(bool), st.PAL["tcr"], "#E6E6E6")))
-        first = "author labels (coarse)" if "author_structure" in o else "dominant marker class"
+        # spot datasets carry the unified marker-score track (comp_*): cell_type is then our dominant marker class
+        first = "dominant marker class" if "comp_T" in o else "author labels (coarse)"
         for j, (title, col) in enumerate(((first, o["cell_type_coarse"].astype(str).map(COL).fillna("#EEEEEE")),
                                           second,
                                           ("unified niches", nic.map(lambda k: NICHE_COL[int(k) % len(NICHE_COL)] if pd.notna(k) else "#EEEEEE")),
@@ -156,9 +163,15 @@ def fig_maps(a, E, NI, out):
 def fig_examples(a, E, out):
     import anndata as ad
     base = E[(E["chain"] == "TRB") & E["complete_A_B1_B2"]]
+    # examples show productive CDR3s only (no stop * or frameshift _), when the dataset has any
+    prod = ~base["cdr3_aa"].astype(str).str.contains(r"[*_]", regex=True)
+    base = base[prod] if prod.any() else base
     picks = []
+    sec0 = str(base["section"].iat[0])
+    spot = "comp_T" in ad.read_h5ad(os.path.join(a.standard, sec0, "expression.h5ad"), backed="r").obs
+    tname = "T-ref" if spot else "author-T"  # spot data: the T reference is ref_T, labels are our marker classes
     if "author_structure" in base:
-        tum, tl = base["author_structure"] == "Tumor", ("author-T TRB in author Tumor", "author-T TRB outside Tumor")
+        tum, tl = base["author_structure"] == "Tumor", (f"{tname} TRB in author Tumor", f"{tname} TRB outside Tumor")
     else:
         tum, tl = base["niche_compartment"] == "tumour", ("T-ref TRB in tumour niche", "T-ref TRB outside tumour niche")
     near = base["origin_evidence"].isin(NEAR)
@@ -176,7 +189,7 @@ def fig_examples(a, E, out):
                 lab = "non-T, " + ORIGIN_LAB[r_["origin_evidence"]].split(", ", 1)[-1]
             picks.append((lab, r_))
     sh = st.Sheet(7.2, 2.95)
-    rows = []
+    rows, shown = [], set()
     for j, (lab, r) in enumerate(picks):
         sec = r["section"]
         A = ad.read_h5ad(os.path.join(a.standard, sec, "expression.h5ad"), backed="r")
@@ -196,6 +209,7 @@ def fig_examples(a, E, out):
         nb = Aw[fi].indices
         ax.add_collection(LineCollection([[sub[fi], sub[k]] for k in nb], colors=st.INK, linewidths=0.4))
         ds = 9 if half <= 60 else 0.45 * dot_size(xy, 1.65, 2 * half, 9)
+        shown |= set(o["cell_type_coarse"].iloc[win].astype(str))
         ax.scatter(sub[:, 0], sub[:, 1], s=ds, c=o["cell_type_coarse"].iloc[win].astype(str).map(COL).fillna("#EEEEEE").to_numpy(), lw=0)
         same = E[(E["section"] == sec) & (E["clonotype_id"] == r["clonotype_id"])]["unit_key"]
         sm = np.isin(o.index[win], same) & (win != f)
@@ -217,7 +231,7 @@ def fig_examples(a, E, out):
                          niche=r["niche"], author_structure=r.get("author_structure", ""), ring_width_um=w,
                          shell1=int(n.get(1, 0)), shell2=int(n.get(2, 0)), shell3=int(n.get(3, 0)),
                          graph_hop1=len(nb), same_clone_within_r=int(r["same_clone_units_within_r"])))
-    legend_patches(sh, 0.15, 2.92, [(k, v) for k, v in COL.items() if k != "exclude"] +
+    legend_patches(sh, 0.15, 2.92, [(k, v) for k, v in COL.items() if k != "exclude" and k in shown] +
                    [("focal", dict(marker="*", color="none", markerfacecolor=st.PAL["model"], markeredgecolor="none", ms=6)),
                     ("same clone", dict(marker="o", color="none", markerfacecolor="none", markeredgecolor=st.PAL["model"], ms=4))], 8)
     sh.save(Path(out), "FigS3_TCR_centred_examples")
@@ -281,6 +295,7 @@ def fig_b2(a, out):
         ax.set_yticks(range(len(feats))); ax.set_yticklabels(feats if j == 0 else []); ax.invert_yaxis()
         n = R[R["subset"] == sub]["n_patients"].iat[0]
         ax.set_title(f"{sub.replace('_', ' ')} ({n} patients)", loc="left"); ax.set_xlabel("TCR - T (share)")
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4))
     legend_patches(sh, 1.8, sh.H - 0.02, [(u.replace("_", " "), c) for u, c in UNIT_COL.items()] + [("clone-block null 95%", st.GUIDE)], 4, marker="o")
     sh.save(Path(out), "FigS5_B2_units")
 
