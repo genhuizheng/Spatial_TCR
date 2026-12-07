@@ -97,7 +97,7 @@ def fig_maps(a, E, NI, out):
         nic = NI.reindex(o.index)
         y0 = 0.8 + (len(secs) - 1 - r_) * 2.45
         lo, hi = o[["x_um", "y_um"]].quantile(0.002), o[["x_um", "y_um"]].quantile(0.998)
-        for j, (title, col) in enumerate((("author labels (coarse)", o["cell_type_coarse"].map(COARSE_COL).fillna("#EEEEEE")),
+        for j, (title, col) in enumerate((("author labels (coarse)", o["cell_type_coarse"].astype(str).map(COARSE_COL).fillna("#EEEEEE")),
                                           ("author structure (bin50)", o["author_structure"].astype(str).map(STRUCT_COL).fillna("#F4F4F4")),
                                           ("unified niches", nic.map(lambda k: NICHE_COL[int(k) % len(NICHE_COL)] if pd.notna(k) else "#EEEEEE")),
                                           ("TRB units by origin", None))):
@@ -156,7 +156,7 @@ def fig_examples(a, E, out):
         fi = np.where(win == f)[0][0]
         nb = Aw[fi].indices
         ax.add_collection(LineCollection([[sub[fi], sub[k]] for k in nb], colors=st.INK, linewidths=0.4))
-        ax.scatter(sub[:, 0], sub[:, 1], s=9, c=o["cell_type_coarse"].iloc[win].map(COARSE_COL).fillna("#EEEEEE").to_numpy(), lw=0)
+        ax.scatter(sub[:, 0], sub[:, 1], s=9, c=o["cell_type_coarse"].iloc[win].astype(str).map(COARSE_COL).fillna("#EEEEEE").to_numpy(), lw=0)
         same = E[(E["section"] == sec) & (E["clonotype_id"] == r["clonotype_id"])]["unit_key"]
         sm = np.isin(o.index[win], same) & (win != f)
         ax.scatter(sub[sm, 0], sub[sm, 1], s=22, facecolor="none", edgecolor=st.PAL["model"], lw=0.6)
