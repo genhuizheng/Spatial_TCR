@@ -1,0 +1,22 @@
+# SENSITIVITY VARIANT: identical to xenium_niches_coarseK8_names.tsv except niche 2 (epithelial fraction 0.48) is put in
+#   the epithelial-dominant (tumour) compartment, to test whether tni_* results depend on the 0.5 cut.
+# B1 niche names for the unified coarse-ontology atlas: outputs/xenium_niches/20261206_204507_1198766/niches (job 1198766,
+# coarse ontology v1 metadata/celltype_coarse_map.tsv, Dai radius 24 um, neighbourhood FRACTIONS, centre included,
+# k-means K=8 random_state 0 fitted on <= 20,000 cells per patient (balanced) and applied to all cells; TCR-blind).
+# K choice: K scan job 1198760 (same settings): K=6 and K=8 have the highest leave-one-patient-out ARI (0.968 / 0.967)
+#   and seed ARI (0.991 / 0.984) with no one-patient niche; K=8 kept because it separates endothelial and myeloid
+#   niches that K=6 merges. Legacy 9-class K=10 run (job 1198545, metadata/xenium_niches_K10_names.tsv) is kept as baseline.
+# name: from mean neighbourhood composition and top genes (measured in all 18 sections); provisional, no histology.
+# compartment: 'tumour' here means EPITHELIAL-DOMINANT (mean Epithelial neighbourhood fraction > 0.5; observed 0.78 and
+#   0.98 vs <= 0.48 for the rest). Epithelial merges malignant and non-malignant epithelium (no CNV / histology), so
+#   tni_* built from this file is an epithelial / non-epithelial interface, not a validated tumour-stroma interface.
+#   Niche 2 (0.48) sits next to the cut: the split DOES depend on it for that niche (flagged).
+niche	name	group	compartment	epithelial_fraction	top_genes
+4	Epithelial core	Epithelial	tumour	0.98	EHF,SOX2,ERBB2,EPCAM,MDM2,GPC1
+0	Epithelial, immune-admixed	Epithelial	tumour	0.78	PDPN,COL17A1,CXCL10,FHL2,DST,TNC
+2	Epithelial-stroma admixed (near cut)	Interface	tumour	0.48	PDGFRB,COL5A2,VCAN,APCDD1,THY1,FBN1
+7	Fibroblast stroma	Stroma	non_tumour	0.06	PDGFRB,COL5A2,VCAN,THBS2,PCOLCE,FBN1
+3	Vascular (endothelial-rich)	Stroma	non_tumour	0.05	CD34,CD93,VWF,PECAM1,CLEC14A,ENTPD1
+1	T-cell-rich	Immune	non_tumour	0.07	TRAC,PTPRC,TRBC1,TRBC2,VCAN,CYTIP
+5	Myeloid-rich	Immune	non_tumour	0.15	CD14,CD163,HLA-DRA,SPI1,CD4,LILRB2
+6	B/plasma-rich lymphoid aggregate	Immune	non_tumour	0.01	PTGDS,SFRP2,CD79A,CXCR4,PECAM1,VCAN
