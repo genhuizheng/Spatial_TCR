@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -J xenium_shells
-#SBATCH -p gh
+#SBATCH -p gg
 #SBATCH -A MCB26031
 #SBATCH -N 1
 #SBATCH -n 1
@@ -17,7 +17,8 @@
 #   python3 -m pip install --target /scratch/10119/ghzheng/tools/pylib_xenium scanpy leidenalg igraph
 # (that folder is added to PYTHONPATH here; nothing is installed into the conda env).
 # Options (environment): SAMPLES="p19_run1"  WIDTH=auto|<um>  MAX_RADIUS=250  MAX_HOPS=25
-#   MAX_EDGE=<um> (prune Delaunay edges)  RESOLUTION=0.8  LABELS_<sample>=<cluster label TSV>
+#   MAX_EDGE=<um> (extra absolute edge cap)  EDGE_FILTER=cellcharter+gap|cellcharter|none (default
+#   cellcharter+gap; none = legacy runs before 2026-12-07)  RESOLUTION=0.8  LABELS_<sample>=<cluster label TSV>
 #   NO_CALLS=1 (old --min-cells rule, no clustering)  PY=<python>
 #   CALLS_FROM=<dir> use calls from xenium_probe_validation.py --calls-out (all patients:
 #   SHEET=metadata/xenium_all_samples.tsv, whose probe_group is auto)
@@ -42,7 +43,9 @@ if [ -z "${NO_CALLS:-}" ] && [ -z "${CALLS_FROM:-}" ]; then
         exit 1; }
     echo "scanpy $("$PYBIN" -c 'import importlib.metadata as m; print(m.version("scanpy"), "leidenalg", m.version("leidenalg"))')"
 fi
-export LOKY_MAX_CPU_COUNT=${SLURM_CPUS_ON_NODE:-8}
+# OpenBLAS in this env segfaults above 64 threads (job 1191539): cap every pool at 64
+NT=${SLURM_CPUS_ON_NODE:-8}; [ "$NT" -gt 64 ] && NT=64
+export OMP_NUM_THREADS=$NT OPENBLAS_NUM_THREADS=$NT MKL_NUM_THREADS=$NT LOKY_MAX_CPU_COUNT=$NT
 
 RUN=outputs/xenium_shells/$(date +%Y%m%d_%H%M%S)_${SLURM_JOB_ID:-local}
 mkdir -p "$RUN"
@@ -51,6 +54,7 @@ git rev-parse HEAD > "$RUN/git_commit.txt" 2>/dev/null
 SAMPLES=${SAMPLES:-$(awk -F'\t' 'NR > 1 { print $1 }' "$SHEET")}
 EXTRA=""
 [ -n "${MAX_EDGE:-}" ] && EXTRA="--max-edge $MAX_EDGE"
+EXTRA="$EXTRA --edge-filter ${EDGE_FILTER:-cellcharter+gap}"
 
 for s in $SAMPLES; do
     row=$(awk -F'\t' -v s="$s" '$1 == s' "$SHEET")

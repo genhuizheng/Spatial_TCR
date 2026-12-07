@@ -23,7 +23,12 @@ Shells (each section on its own; no neighbour crosses sections):
             of rings.
   graph     shell k = cells exactly k hops from the focal cell in the Delaunay triangulation of
             the centroids (squidpy's delaunay=True graph; qhull option QJ so duplicate centroids
-            keep their edges), up to --max-hops; --max-edge prunes long edges (default: none).
+            keep their edges), up to --max-hops. Long edges are removed (--edge-filter, default
+            cellcharter+gap): edges above the section's 99th-percentile length (CellCharter
+            remove_long_links) and edges crossing empty space, i.e. with a point farther than the
+            section's 99th-percentile nearest-neighbour centroid distance from every centroid (the
+            same occupancy radius as the ring coverage QC). --edge-filter none = legacy runs.
+            QC per section in edge_filter.json.
 
 Per scheme the outputs are shells_<scheme>.h5 (CSR rows x features: raw = summed raw counts,
 lognorm = log1p(raw / gene total x 1e4), gene total = counts of non-TCR, non-control features)
@@ -47,6 +52,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import scipy
 from scipy import sparse
+from scipy.sparse import csgraph
 from scipy.spatial import Delaunay, cKDTree
 
 PROBE_RE = re.compile(r"^([0-9A-Za-z]+)_([A-Z]+)_(TR[ABGD])$")
@@ -99,19 +105,57 @@ def write_csr(h5, name, M):
     g.create_dataset("shape", data=np.array(M.shape, dtype=np.int64))
 
 
-def delaunay_adjacency(xy, max_edge):
+def gap_edges(xy, e, length, tree, occ):
+    """True for edges that cross empty space: some point on the edge is > occ um from every centroid.
+    Only edges longer than 2 * occ can qualify (every point of a shorter edge is within occ of an end)."""
+    gap = np.zeros(len(e), bool)
+    cand = np.where(length > 2 * occ)[0]
+    if not len(cand):
+        return gap
+    step = occ / 2.0
+    ns = np.ceil(length[cand] / step).astype(int) + 1
+    t = np.concatenate([np.linspace(0, 1, k) for k in ns])
+    a = np.repeat(xy[e[cand, 0]], ns, axis=0)
+    b = np.repeat(xy[e[cand, 1]], ns, axis=0)
+    d = tree.query(a + (b - a) * t[:, None])[0]
+    starts = np.r_[0, np.cumsum(ns)[:-1]]
+    gap[cand] = np.maximum.reduceat(d, starts) > occ
+    return gap
+
+
+def delaunay_adjacency(xy, max_edge, edge_filter="cellcharter+gap", percentile=99.0, occ=None, tree=None):
+    """Delaunay graph of the centroids with long-edge filtering.
+
+    edge_filter: none (legacy, keep all edges) | cellcharter (drop edges longer than the section's
+    `percentile` edge length, as CellCharter's remove_long_links(distance_percentile=99)) |
+    cellcharter+gap (also drop edges that cross empty space: a point on the edge farther than `occ`
+    um, the section's 99th-percentile nearest-neighbour centroid distance, from every centroid).
+    max_edge (um) is an optional extra absolute cap. Returns the adjacency, kept lengths and a QC dict."""
     tri = Delaunay(xy, qhull_options="QJ")
     s = tri.simplices
     e = np.vstack([s[:, [0, 1]], s[:, [1, 2]], s[:, [0, 2]]])
     e = np.unique(np.sort(e, axis=1), axis=0)
     length = np.linalg.norm(xy[e[:, 0]] - xy[e[:, 1]], axis=1)
     n_all = len(e)
-    if max_edge:
-        keep = length <= max_edge
-        e, length = e[keep], length[keep]
+    pct_thr = float(np.percentile(length, percentile)) if edge_filter != "none" else None
+    long_ = length > pct_thr if pct_thr is not None else np.zeros(n_all, bool)
+    gap = gap_edges(xy, e, length, tree, occ) if edge_filter == "cellcharter+gap" else np.zeros(n_all, bool)
+    cap = length > max_edge if max_edge else np.zeros(n_all, bool)
+    keep = ~(long_ | gap | cap)
+    qc = dict(edge_filter=edge_filter, percentile=percentile if edge_filter != "none" else None,
+              percentile_threshold_um=pct_thr, gap_occupancy_um=occ if edge_filter == "cellcharter+gap" else None,
+              max_edge_um=max_edge, edges_total=int(n_all), edges_kept=int(keep.sum()),
+              removed_percentile=int(long_.sum()), removed_gap=int(gap.sum()), removed_gap_not_percentile=int((gap & ~long_).sum()),
+              removed_cap=int(cap.sum()), length_max_all_um=float(length.max()),
+              length_max_kept_um=float(length[keep].max()) if keep.any() else None)
+    e, length = e[keep], length[keep]
     n = len(xy)
     A = sparse.coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr()
-    return A, length, n_all
+    ncomp, lab = csgraph.connected_components(A, directed=False)
+    size = np.bincount(lab)
+    qc.update(components=int(ncomp), largest_component_frac=float(size.max() / n),
+              components_ge250=int((size >= 250).sum()), isolated_cells=int((size == 1).sum()))
+    return A, length, n_all, qc
 
 
 def physical_members(tree, xy, focal, width, K):
@@ -205,7 +249,11 @@ def main():
     ap.add_argument("--width", default="auto", help="physical ring width in um, or auto = median Delaunay edge length")
     ap.add_argument("--max-radius", type=float, default=250.0, help="outer edge of the last physical ring, um")
     ap.add_argument("--max-hops", type=int, default=25)
-    ap.add_argument("--max-edge", type=float, default=None, help="drop Delaunay edges longer than this (um); default keep all")
+    ap.add_argument("--max-edge", type=float, default=None, help="extra absolute cap: drop Delaunay edges longer than this (um)")
+    ap.add_argument("--edge-filter", default="cellcharter+gap", choices=["none", "cellcharter", "cellcharter+gap"],
+                    help="graph long-edge filter (none = legacy runs before 2026-12-07)")
+    ap.add_argument("--edge-percentile", type=float, default=99.0, help="CellCharter remove_long_links percentile")
+    ap.add_argument("--schemes", default="physical,graph", help="comma list of shell schemes to write")
     ap.add_argument("--calls", default=None, help="output folder of xenium_tcr_calls.py: use its McCord-rule probes and "
                     "T-cluster focal cells (tier_mccord) instead of the --min-cells rule; rows get focal_strict")
     args = ap.parse_args()
@@ -318,24 +366,34 @@ def main():
     feat_rows = [[i, feats["id"][i], feats["name"][i], feats["feature_type"][i], cls[i]] for i in range(len(cls))]
     write_tsv(os.path.join(args.out, "features.tsv"), ["col", "id", "name", "feature_type", "class"], feat_rows)
 
-    adj, elen, n_edges_all = delaunay_adjacency(xy, args.max_edge)
-    med_edge = float(np.median(elen))
-    print(f"Delaunay graph: {n_edges_all} edges, kept {len(elen)}; edge length median {med_edge:.2f} um, "
-          f"p99 {np.quantile(elen, 0.99):.2f} um, max {elen.max():.1f} um; edges > 3x median: {int((elen > 3 * med_edge).sum())}")
-
     tree = cKDTree(xy)
     nn = tree.query(xy, k=2)[0][:, 1]
+    occ = float(np.quantile(nn, 0.99))
+    # ring width = median edge of the unfiltered triangulation (as in the legacy runs; filtering only
+    # removes long edges, so the median barely moves; both are reported)
+    _, elen_all, _, _ = delaunay_adjacency(xy, None, "none")
+    adj, elen, n_edges_all, eqc = delaunay_adjacency(xy, args.max_edge, args.edge_filter, args.edge_percentile, occ, tree)
+    med_edge = float(np.median(elen_all))
+    eqc.update(median_edge_all_um=med_edge, median_edge_kept_um=float(np.median(elen)))
+    with open(os.path.join(args.out, "edge_filter.json"), "w") as fh:
+        json.dump(eqc, fh, indent=1)
+    print(f"Delaunay graph: {n_edges_all} edges, kept {len(elen)} ({args.edge_filter}: > p{args.edge_percentile:g} "
+          f"{eqc['percentile_threshold_um']} um removed {eqc['removed_percentile']}, crossing empty space (> {occ:.2f} um "
+          f"from any centroid) removed {eqc['removed_gap']} ({eqc['removed_gap_not_percentile']} not already > p99)); "
+          f"edge length median {med_edge:.2f} um, max kept {eqc['length_max_kept_um']:.1f} um of {eqc['length_max_all_um']:.1f}; "
+          f"components {eqc['components']} (>= 250 cells: {eqc['components_ge250']}, isolated cells {eqc['isolated_cells']})")
     width = med_edge if args.width == "auto" else float(args.width)
     K = int(np.floor(args.max_radius / width + 1e-9))
-    occ = float(np.quantile(nn, 0.99))
     print(f"nearest-neighbour centroid distance: median {np.median(nn):.2f} um, p99 {occ:.2f} um (coverage radius); "
           f"physical ring width {width:.2f} um, {K} rings to {K * width:.1f} um")
 
     cov = coverage(tree, xy, focal, width, K, occ)
-    schemes = {
-        "physical": (K + 1, physical_members(tree, xy, focal, width, K)),
-        "graph": (args.max_hops + 1, graph_members(adj, xy, focal, args.max_hops)),
-    }
+    want = [x for x in args.schemes.split(",") if x]
+    schemes = {}
+    if "physical" in want:
+        schemes["physical"] = (K + 1, physical_members(tree, xy, focal, width, K))
+    if "graph" in want:
+        schemes["graph"] = (args.max_hops + 1, graph_members(adj, xy, focal, args.max_hops))
     for scheme, (n_shell, members) in schemes.items():
         raw, lognorm, st = build(focal, n_shell, members, X, gene_cols, tcr_cell.astype(float), share)
         with h5py.File(os.path.join(args.out, f"shells_{scheme}.h5"), "w") as h5:
@@ -375,7 +433,8 @@ def main():
 
     cfg = dict(sample=args.sample, prefix=args.prefix, probe_group=args.probe_group, min_cells=args.min_cells, calls=args.calls,
                width_um=width, width_rule=args.width, n_physical_rings=K, max_radius_um=args.max_radius,
-               max_hops=args.max_hops, max_edge_um=args.max_edge, coverage_occupancy_um=occ,
+               max_hops=args.max_hops, max_edge_um=args.max_edge, edge_filter=args.edge_filter,
+               edge_percentile=args.edge_percentile, edge_filter_qc=eqc, schemes=list(schemes), coverage_occupancy_um=occ,
                n_cells=n, n_focal=int(len(focal)), passing_probes=[feats["name"][k] for k in passing],
                t_markers=markers, python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__,
                h5py=h5py.__version__, pyarrow=pa.__version__, created=time.strftime("%Y-%m-%dT%H:%M:%S"))

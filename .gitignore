@@ -12,3 +12,4 @@ cfg*.txt
 tacc_reports/
 # markdown notes and reports stay local (user, 2026-12-06)
 *.md
+tests/out/
