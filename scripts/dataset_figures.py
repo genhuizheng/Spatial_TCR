@@ -65,11 +65,28 @@ def load_obs(a, sec, cols):
     return o[[c for c in cols if c in o]]
 
 
-def short(sec):
-    """section label for panels: the second token of <dataset/chip>_<id> names, unless it is a 1-2 letter suffix
-    (GSE238071 UKF248_T: T = tumour block), in which case the first token"""
+SHORT = {}
+
+
+def _short(sec):
     parts = sec.split("_")
     return parts[1] if len(parts) > 1 and len(parts[1]) > 2 else parts[0]
+
+
+def set_short(secs):
+    """panel labels: the second token of <dataset/chip>_<id> names, unless it is a 1-2 letter suffix (GSE238071
+    UKF248_T: T = tumour block), in which case the first token. If two sections would get the same label (SCP1348
+    RCC_220408_13 / _14: '220408'), every section is labelled by everything after the first token instead."""
+    lab = {s: _short(s) for s in secs}
+    if len(set(lab.values())) < len(lab):
+        lab = {s: ("_".join(s.split("_")[1:]) or s) for s in secs}
+    if len(set(lab.values())) < len(lab):
+        lab = {s: s for s in secs}
+    SHORT.clear(); SHORT.update(lab)
+
+
+def short(sec):
+    return SHORT.get(sec, _short(sec))
 
 
 def dot_size(xy, w_in, extent, floor=0.06):
@@ -259,7 +276,8 @@ def fig_b1(a, NI, out):
     for i, p in enumerate(sp.columns):
         ax.barh(np.arange(len(sp)), sp[p], left=left, color=cols[i], edgecolor="white", lw=0.3); left += sp[p].to_numpy()
     ax.set_yticks(range(len(sp))); ax.set_yticklabels(sp.index); ax.invert_yaxis(); ax.set_xlabel("share of niche units")
-    ax.set_title("patients per niche", loc="left")
+    unit = "sections" if set(map(str, sp.columns)) <= set(a.sections) else "patients"
+    ax.set_title(f"{unit} per niche" + (" (one patient)" if unit == "sections" else ""), loc="left")
     X = []
     for s in a.sections:
         o = load_obs(a, s, ["author_structure", "cell_type"]); o["niche"] = NI.reindex(o.index); X.append(o.dropna())
@@ -306,6 +324,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ("standard", "niches", "boundaries", "b2", "out"):
         ap.add_argument(f"--{k}", required=True)
+    ap.add_argument("--samples", default=None, help="comma list of sections the B1 / B2 run used (same as SAMPLES in the slurm)")
     ap.add_argument("--names", default=None); ap.add_argument("--radius", type=float, default=24.0)
     ap.add_argument("--ref-label", default="Tcell", help="reference T label highlighted in FigS1b (Visium: T)")
     ap.add_argument("--nb-band", default="10,20", help="target neighbourhood size band in FigS1c, or none")
@@ -313,6 +332,12 @@ def main():
     st.apply()
     os.makedirs(a.out, exist_ok=True)
     a.sections = sorted(d for d in os.listdir(a.standard) if os.path.exists(os.path.join(a.standard, d, "manifest.json")))
+    if a.samples:
+        want = a.samples.split(","); miss = sorted(set(want) - set(a.sections))
+        if miss:
+            raise SystemExit(f"--samples not in {a.standard}: {miss}")
+        a.sections = [s for s in a.sections if s in want]
+    set_short(a.sections)
     E = pd.read_parquet(os.path.join(a.b2, "tcr_environment.parquet"))
     NI = pd.read_csv(os.path.join(a.niches, "niches.tsv.gz"), sep="\t").set_index("unit_key")["niche"]
     for name, fn in (("S1", lambda: fig_qc(a, E, a.out)), ("S2", lambda: fig_maps(a, E, NI, a.out)),
