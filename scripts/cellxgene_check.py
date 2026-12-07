@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Check the SCP1348 CELLxGENE h5ads (data/raw/cellxgene_02b01703, scripts/cellxgene_download.py) before any conversion.
+Declared before the files were opened for analysis (METHODS.md 7f.10); a FAIL stops the melanoma conversion.
+
+Per puck (author table = SCP1348 other/Puck_<puck>_cell_clones.csv, the authors' annotated beads):
+  K1 beads        CELLxGENE obs index == author bead ids (set; order reported)
+  K2 coordinates  obsm['spatial'] == author x, y (pixels; max |diff|)
+  K3 author track obs Cell_Type == type, Cell_Type_Max_Weight == maxw, TRB_CDR3 == TRBs, Tissue_Region == spot, RCTD weight
+                  columns == author weights (max |diff|)
+  K4 counts       X has only non-negative integer values (every stored value); no raw/ or layers
+  K5 metadata     donor_id / disease / tissue as in metadata/scp1348_cellxgene.tsv (one value per file)
+  K6 p09 only     CELLxGENE X vs the SCP npz (Puck_220408_09_sparse_matrix.npz + genenames_barcodes.csv) on the same beads:
+                  genes matched by symbol (var feature_name); every count of the shared genes equal; genes only in the npz and
+                  the counts they carry reported (CELLxGENE drops symbols it cannot map to its gene reference)
+Outputs (--out): cellxgene_check.tsv (puck, check, status, detail), p09_gene_diff.tsv, cellxgene_check.json. Exit 1 on FAIL.
+Reads h5ad with h5py and the npz with allow_pickle=False; no pickles.
+"""
+import argparse
+import ast
+import json
+import os
+import sys
+import time
+
+import h5py
+import numpy as np
+import pandas as pd
+from scipy import sparse
+
+W = ["B-cell", "CD4", "CD8 Exh.", "CD8 NonExh.", "Myeloid", "Plasma", "Tfh", "Treg", "Tumor"]
+
+
+def col(h, name):
+    o = h["obs"][name]
+    if isinstance(o, h5py.Group):
+        cats = np.array([x.decode() if isinstance(x, bytes) else str(x) for x in o["categories"][:]], dtype=object)
+        codes = o["codes"][:]
+        out = np.where(codes >= 0, cats[np.clip(codes, 0, None)], None)
+        return pd.Series(out, dtype=object)
+    v = o[:]
+    return pd.Series([x.decode() if isinstance(x, bytes) else x for x in v]) if v.dtype.kind in "OS" else pd.Series(v)
+
+
+def strs(ds):
+    return [x.decode() if isinstance(x, bytes) else str(x) for x in ds[:]]
+
+
+def var_names(h):
+    v = h["var"]
+    if "feature_name" in v:
+        o = v["feature_name"]
+        if isinstance(o, h5py.Group):
+            cats = np.array(strs(o["categories"]), dtype=object); return list(cats[o["codes"][:]])
+        return strs(o)
+    return strs(v[v.attrs.get("_index", "_index")])
+
+
+def csr(h):
+    x = h["X"]
+    if isinstance(x, h5py.Dataset):
+        return sparse.csr_matrix(x[:])
+    shp = tuple(x.attrs["shape"])
+    enc = x.attrs.get("encoding-type", "csr_matrix")
+    M = (sparse.csr_matrix if enc == "csr_matrix" else sparse.csc_matrix)((x["data"][:], x["indices"][:], x["indptr"][:]), shape=shp)
+    return M.tocsr()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--table", default="metadata/scp1348_cellxgene.tsv")
+    ap.add_argument("--dir", default="data/raw/cellxgene_02b01703")
+    ap.add_argument("--root", default="data/raw/SCP1348/SCP1348")
+    ap.add_argument("--pucks", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    T = pd.read_csv(a.table, sep="\t", comment="#", dtype=str).set_index("puck")
+    R = []
+    add = lambda p, c, s, d: R.append(dict(puck=p, check=c, status=s, detail=d))
+    for p in a.pucks.split(","):
+        t = T.loc[p]
+        f = os.path.join(a.dir, t["dataset_version_id"] + ".h5ad")
+        D = pd.read_csv(os.path.join(a.root, "other", f"Puck_{p}_cell_clones.csv"), index_col=0)
+        D.index = D.index.astype(str)
+        with h5py.File(f, "r") as h:
+            idx = strs(h["obs"][h["obs"].attrs.get("_index", "_index")])
+            same_set = set(idx) == set(D.index)
+            add(p, "K1_beads", "PASS" if same_set and len(idx) == len(D) else "FAIL",
+                f"cellxgene {len(idx)}, author {len(D)}, shared {len(set(idx) & set(D.index))}, same order {idx == list(D.index)}")
+            pos = pd.Index(idx).get_indexer(D.index)
+            if (pos < 0).any():
+                add(p, "K2_coordinates", "FAIL", "beads missing"); continue
+            xy = h["obsm"]["spatial"][:][pos]
+            dxy = float(np.abs(xy - D[["x", "y"]].to_numpy(float)).max())
+            add(p, "K2_coordinates", "PASS" if dxy < 1e-3 else "FAIL", f"max |diff| {dxy:.3g} px")
+            o = {c: col(h, c).to_numpy()[pos] for c in ("Cell_Type", "Cell_Type_Max_Weight", "TRB_CDR3", "Tissue_Region")}
+            ty = (pd.Series(o["Cell_Type"]).astype(str).to_numpy() == D["type"].astype(str).to_numpy()).mean()
+            mw = float(np.nanmax(np.abs(pd.to_numeric(pd.Series(o["Cell_Type_Max_Weight"]), errors="coerce").to_numpy() - D["maxw"].to_numpy(float))))
+            norm = lambda v: pd.Series(v).fillna("").astype(str).replace({"nan": "", "None": ""}).to_numpy()
+            tr = (norm(o["TRB_CDR3"]) == norm(D["TRBs"])).mean()
+            rg = (norm(o["Tissue_Region"]) == norm(D["spot"])).mean()
+            wd = max(float(np.nanmax(np.abs(col(h, c).to_numpy(float)[pos] - D[c].to_numpy(float)))) for c in W if c in D and c in h["obs"])
+            ok = ty == 1 and tr == 1 and rg == 1 and mw < 1e-5 and wd < 1e-5
+            add(p, "K3_author_track", "PASS" if ok else "FAIL",
+                f"type agree {ty:.4f}; maxw max|diff| {mw:.2g}; TRB agree {tr:.4f} (author called {int((norm(D['TRBs']) != '').sum())}); "
+                f"region agree {rg:.4f}; weights max|diff| {wd:.2g}")
+            X = csr(h)
+            dat = X.data
+            isint = bool(np.all(dat == np.round(dat))) and bool((dat >= 0).all())
+            extra = [k for k in ("raw",) if k in h] + ([f"layers:{list(h['layers'].keys())}"] if "layers" in h and len(h["layers"].keys()) else [])
+            add(p, "K4_counts", "PASS" if isint and not extra else "FAIL",
+                f"{X.shape[0]} x {X.shape[1]}, nnz {X.nnz}, all non-negative integer {isint}, max {dat.max():.0f}; extra matrices {extra or 'none'}")
+            md = {c: sorted(set(col(h, c).astype(str))) for c in ("donor_id", "disease", "tissue")}
+            okm = md["donor_id"] == [t["donor_id"]] and md["disease"] == [t["disease"]] and md["tissue"] == [t["tissue"]]
+            add(p, "K5_metadata", "PASS" if okm else "FAIL", json.dumps(md))
+            if p == "220408_09":
+                z = np.load(os.path.join(a.root, "other", "Puck_220408_09_sparse_matrix.npz"), allow_pickle=False)
+                M = sparse.csc_matrix((z["data"], z["indices"], z["indptr"]), shape=tuple(z["shape"]))
+                gb = pd.read_csv(os.path.join(a.root, "other", "Puck_220408_09_genenames_barcodes.csv"))
+                genes = ast.literal_eval(gb["Genes"].iat[0]); bcs = ast.literal_eval(gb["Barcodes"].iat[0])
+                M = M.tocsr() if M.shape[0] == len(bcs) else M.T.tocsr()
+                bcs = [b if b.endswith("-1") else b + "-1" for b in bcs]
+                rp = pd.Index(bcs).get_indexer(D.index)
+                N = M[rp]
+                C = X[pos]
+                cg = var_names(h)
+                gi = pd.Index(cg)
+                if not gi.is_unique:
+                    add(p, "K6_p09_vs_npz", "FAIL", f"feature_name not unique ({gi.duplicated().sum()} duplicates)")
+                npz_g = pd.Index(genes)
+                shared = [g for g in npz_g.unique() if g in set(cg)]
+                if not npz_g.is_unique:
+                    dup = int(npz_g.duplicated().sum())
+                else:
+                    dup = 0
+                ni = npz_g.get_indexer(shared) if npz_g.is_unique else np.array([np.where(npz_g == g)[0][0] for g in shared])
+                ci = gi.get_indexer(shared)
+                diff = (N[:, ni] - C[:, ci]); diff.eliminate_zeros()
+                only_npz = [g for g in npz_g.unique() if g not in set(cg)]
+                only_cxg = [g for g in cg if g not in set(npz_g)]
+                tot_n = float(N.sum()); lost = float(N[:, npz_g.get_indexer(only_npz)].sum()) if npz_g.is_unique and only_npz else np.nan
+                add(p, "K6_p09_vs_npz", "PASS" if diff.nnz == 0 else "FAIL",
+                    f"beads {len(rp)} (all in npz {bool((rp >= 0).all())}); genes npz {len(npz_g)} (duplicated {dup}), cellxgene {len(cg)}, "
+                    f"shared by symbol {len(shared)}; unequal entries on shared genes {diff.nnz}; genes only in npz {len(only_npz)} "
+                    f"carrying {lost:.0f} of {tot_n:.0f} counts ({lost / tot_n:.4%}); genes only in cellxgene {len(only_cxg)}")
+                Nn = N[:, npz_g.get_indexer(only_npz)] if npz_g.is_unique and only_npz else None
+                rows = [dict(gene=g, side="npz_only", counts=float(Nn[:, k].sum()) if Nn is not None else np.nan) for k, g in enumerate(only_npz)]
+                rows += [dict(gene=g, side="cellxgene_only", counts=float(C[:, gi.get_loc(g)].sum())) for g in only_cxg]
+                pd.DataFrame(rows).sort_values("counts", ascending=False).to_csv(os.path.join(a.out, "p09_gene_diff.tsv"), sep="\t", index=False)
+    RT = pd.DataFrame(R)
+    RT.to_csv(os.path.join(a.out, "cellxgene_check.tsv"), sep="\t", index=False)
+    verdict = "FAIL" if (RT["status"] == "FAIL").any() else "PASS"
+    json.dump(dict(verdict=verdict, pucks=a.pucks.split(","), counts=RT["status"].value_counts().to_dict(),
+                   created=time.strftime("%Y-%m-%dT%H:%M:%S")), open(os.path.join(a.out, "cellxgene_check.json"), "w"), indent=1)
+    with pd.option_context("display.width", 300, "display.max_colwidth", 260):
+        print(RT.to_string(index=False))
+    print(f"cellxgene check {verdict} -> {a.out}")
+    sys.exit(1 if verdict == "FAIL" else 0)
+
+
+if __name__ == "__main__":
+    main()
