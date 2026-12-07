@@ -21,6 +21,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+from scipy import sparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -67,15 +68,39 @@ def main():
         if len(T):
             check(sec, "tcr columns", all(c in T for c in TCR_REQ), str([c for c in TCR_REQ if c not in T]))
             check(sec, "tcr units exist", T["unit_key"].isin(A.obs_names).all())
-            # counts in the observation table equal the probe columns of the expression matrix
-            pos = {n: i for i, n in enumerate(A.var_names)}
-            rows = A.obs_names.get_indexer(T["unit_key"])
-            cols = np.array([pos[p] for p in T["probe"]])
-            check(sec, "tcr counts = expression", np.array_equal(np.asarray(X[rows, cols]).ravel(), T["count"].to_numpy()))
-            probe_cols = np.where(A.var["feature_class"].to_numpy() == "tcr_probe")[0]
-            check(sec, "every probe detection listed", int((X[:, probe_cols] > 0).sum()) == len(T))
+            if "probe" in T and (T["probe"].astype(str) != "").all():
+                # probe assays (Xenium): counts in the observation table equal the probe columns of the expression matrix
+                pos = {n: i for i, n in enumerate(A.var_names)}
+                rows = A.obs_names.get_indexer(T["unit_key"])
+                cols = np.array([pos[p] for p in T["probe"]])
+                check(sec, "tcr counts = expression", np.array_equal(np.asarray(X[rows, cols]).ravel(), T["count"].to_numpy()))
+                probe_cols = np.where(A.var["feature_class"].to_numpy() == "tcr_probe")[0]
+                check(sec, "every probe detection listed", int((X[:, probe_cols] > 0).sum()) == len(T))
+            else:
+                check(sec, "tcr: no probe columns (sequencing-based calls)", True, str(T["assay"].iat[0]))
+                check(sec, "tcr: coordinates = unit coordinates", np.allclose(
+                    A.obs.loc[T["unit_key"], ["x_um", "y_um"]].to_numpy(float), T[["x_um", "y_um"]].to_numpy(float)))
         focal = set(T.loc[T["tcr_bearing_cell"], "unit_key"]) if len(T) else set()
         man = json.load(open(os.path.join(d, "manifest.json"))) if files["manifest.json"] else {}
+        if man.get("source_h5ad") and os.path.exists(man["source_h5ad"]):
+            # sequencing-based datasets deposited as AnnData (GSE328481): compare with the source file
+            Src = ad.read_h5ad(man["source_h5ad"])
+            sid = Src.obs["cellID"].astype(str).to_numpy()
+            pos_ = pd.Index(sid).get_indexer(A.obs["unit_id"].astype(str))
+            check(sec, "source: every unit found", (pos_ >= 0).all() and len(pos_) == Src.n_obs)
+            SX = sparse.csr_matrix(Src.X)[pos_]
+            check(sec, "source: var names equal", list(Src.var_names) == list(A.var_names))
+            check(sec, "expression = source counts", abs(SX - A.X.astype(SX.dtype)).sum() == 0)
+            sc = float(man["coordinates"]["scale_to_um"])
+            check(sec, "coordinates = source x scale", np.allclose(Src.obs["x"].to_numpy(float)[pos_] * sc, A.obs["x_um"]) and
+                  np.allclose(Src.obs["y"].to_numpy(float)[pos_] * sc, A.obs["y_um"]), f"scale {sc}")
+            for ch in ("TRA", "TRB"):
+                v = Src.obs[f"{ch}cdr3aa"].astype(str).replace("nan", "").to_numpy()[pos_]
+                want = {(k, c) for k, c in zip(A.obs_names, v) if c}
+                got = set(zip(T.loc[T["chain"] == ch, "unit_key"], T.loc[T["chain"] == ch, "cdr3_aa"])) if len(T) else set()
+                check(sec, f"source: {ch} CDR3 calls = observations", want == got, f"{len(want)} vs {len(got)}")
+            check(sec, "author labels kept", np.array_equal(Src.obs["anno"].astype(str).to_numpy()[pos_], A.obs["cell_type"].astype(str).to_numpy()))
+            del Src, SX
         for src in man.get("sources", []):
             pth = src.get("path")
             if not pth:

@@ -1,0 +1,20 @@
+# Unified track for GSE328481 (Stereo-XCR-seq LUAD): author cell-bin label `anno` (h5ad obs) -> shared coarse ontology v1
+# (same classes as metadata/celltype_coarse_map.tsv for Xenium: T, B_plasma, Myeloid, Fibroblast, Endothelial, Epithelial).
+# Author labels are kept unchanged in expression.h5ad obs (cell_type = anno, cell_type_fine = anno2); this file only adds the
+# coarse class. coarse_l2 keeps the authors' malignant / non-malignant split, which Xenium (GSE300147) cannot make; niches use
+# `coarse` so the definitions are comparable across platforms. Mapped by label (column cell_type), not by cluster.
+# Evidence for the label sets: top enriched genes per anno class (TACC inspection 2026-12-06): plasma IGKC/IGHG/JCHAIN,
+# fibroblast COL1A1/COL3A1/FN1, myeloid CD74/LYZ/HLA-DRA, epi SFTPB/SFTPA1/NAPSA (alveolar). T-labelled bins carry little
+# CD3/PTPRC signal at ~200-700 UMI per bin; the per-bin T-transcript evidence is stored as unit columns, not used to relabel.
+cell_type	coarse	coarse_l2	confidence	evidence
+Tcell	T	T	author	author anno; anno2 subsets CD4_*/CD8_*
+b_cell	B_plasma	B	author	author anno
+plasma_cell	B_plasma	plasma	author	author anno; IGKC/IGHG/JCHAIN enriched
+myeloid_cell	Myeloid	Myeloid	author	author anno; anno2 macrophage/neutrophil/cDC
+mast_cell	Myeloid	mast	author	author anno; mast cells grouped with myeloid as in the Xenium ontology
+fibroblast	Fibroblast	Fibroblast	author	author anno; anno2 includes smooth_muscle and fibro_* subsets
+endothelial_cell	Endothelial	Endothelial	author	author anno
+cancer_cell	Epithelial	Epithelial_malignant	author	author anno (malignant call by the authors; method see METHODS)
+epi	Epithelial	Epithelial_nonmalignant	author	author anno; anno2 AT1/AT2
+ciliated_cells	Epithelial	Epithelial_nonmalignant	author	author anno
+nan	exclude	exclude	none	no author label
