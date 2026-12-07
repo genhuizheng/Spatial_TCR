@@ -18,4 +18,4 @@ niche	name	group	compartment	tumour_fraction	top_genes	main_patients
 0	Tumour core	Tumour	tumour	0.61	TGFBI,IGFBP5,VIM,CP,FRZB,SPP1,CCND1	MelB 89%, MelA 11%
 1	Tumour-myeloid mixed	Myeloid	non_tumour	0.35	TMSB10,GBP1,CALD1,S100B,VIM,HLA-B,WARS1	MelB 70%, MelA 30%
 2	Plasma-cell-rich stroma	B_plasma	non_tumour	0.08	IGLC2,IGHG3,IGHG1,IGKC,IGHG4,JCHAIN,IGHA1	MelB 71%, MelA 29%
-3	Immune-mixed stroma (T, B, myeloid)	T	non_tumour	0.12	IGKC,MGP,IGLC2,IGHG1,MALAT1,TMSB4X	MelB 84%, MelA 16%
+3	Immune-mixed stroma	T	non_tumour	0.12	IGKC,MGP,IGLC2,IGHG1,MALAT1,TMSB4X	MelB 84%, MelA 16%

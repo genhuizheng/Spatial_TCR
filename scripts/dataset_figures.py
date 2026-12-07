@@ -296,7 +296,7 @@ def fig_b2(a, out):
         ax.axvline(0, **st.REF_KW)
         ax.set_yticks(range(len(feats))); ax.set_yticklabels(feats if j == 0 else []); ax.invert_yaxis()
         n = R[R["subset"] == sub]["n_patients"].iat[0]
-        ax.set_title(f"{sub.replace('_', ' ')} ({n} patients)", loc="left"); ax.set_xlabel("TCR - T (share)")
+        ax.set_title(f"{sub.replace('_', ' ')} ({n} patient{'s' if n != 1 else ''})", loc="left"); ax.set_xlabel("TCR - T (share)")
         ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4))
     legend_patches(sh, 1.8, sh.H - 0.02, [(u.replace("_", " "), c) for u, c in UNIT_COL.items()] + [("clone-block null 95%", st.GUIDE)], 4, marker="o")
     sh.save(Path(out), "FigS5_B2_units")
