@@ -1,0 +1,14 @@
+test	neighbour_bin	cells	frac_signal
+T: epithelial markers vs neighbour epithelial fraction	[0.0, 0.1)	1.572e+04	0.06723
+T: epithelial markers vs neighbour epithelial fraction	[0.1, 0.25)	2966	0.1285
+T: epithelial markers vs neighbour epithelial fraction	[0.25, 0.5)	5208	0.2673
+T: epithelial markers vs neighbour epithelial fraction	[0.5, 0.75)	1.04e+04	0.476
+T: epithelial markers vs neighbour epithelial fraction	[0.75, 1.01)	2.176e+04	0.5913
+cluster 10: DC markers vs neighbour myeloid fraction	[0.0, 0.1)	1.241e+04	0.9982
+cluster 10: DC markers vs neighbour myeloid fraction	[0.1, 0.25)	130	1
+cluster 10: DC markers vs neighbour myeloid fraction	[0.25, 0.5)	5	1
+cluster 7: DC markers vs neighbour myeloid fraction	[0.0, 0.1)	2.557e+05	0.01344
+cluster 7: DC markers vs neighbour myeloid fraction	[0.1, 0.25)	3075	0.02602
+cluster 7: DC markers vs neighbour myeloid fraction	[0.25, 0.5)	39	0.05128
+cluster 7: DC markers vs neighbour myeloid fraction	[0.5, 0.75)	8	0.25
+cluster 7: DC markers vs neighbour myeloid fraction	[0.75, 1.01)	1	0

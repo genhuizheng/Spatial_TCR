@@ -1,0 +1,11 @@
+by	bin	cells	median_margin	low_margin_lt_0_1	median_neighbourhood_cells
+edge_bin	0-25	47495	0.9159	0.0503	14
+edge_bin	25-50	53081	0.8342	0.0502	17
+edge_bin	50-100	106012	0.7998	0.0495	17
+edge_bin	100-200	200301	0.7721	0.0513	18
+edge_bin	>200	662509	0.6712	0.0586	19
+density_q	1	213880	0.6559	0.0722	8
+density_q	2	213879	0.5927	0.0465	13
+density_q	3	213880	0.6907	0.0625	18
+density_q	4	213879	0.779	0.0514	22
+density_q	5	213880	0.8327	0.0452	27

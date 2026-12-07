@@ -1,0 +1,4 @@
+tier	observations	cells	clonotypes	annotation_not_confident	low_niche_margin	near_tissue_edge_50um	near_tni_interface_20um	offpatient_any_in_cell	phys_shell1_empty	graph_hop1_stretched	complete_core
+tier_all_chain	5121	4676	65	0.1478	0.1211	0.04921	0.2484	0.1375	0.04316	0.01074	1
+tier_TRB	2257	2228	33	0.1334	0.1201	0.04874	0.2614	0.1351	0.04209	0.006203	1
+tier_strict_TRB	2002	1986	31	0.1314	0.1224	0.04945	0.2507	0.1404	0.03896	0.005994	1

@@ -1,0 +1,110 @@
+column	group	present
+dataset	identity	True
+patient	identity	True
+section	identity	True
+unit_id	identity	True
+unit_key	identity	True
+probe	identity	True
+probe_group	identity	True
+probe_owner	identity	True
+chain	identity	True
+cdr3_aa	identity	True
+clonotype_id	identity	True
+count	identity	True
+tier_all_chain	identity	True
+tier_TRB	identity	True
+tier_strict_TRB	identity	True
+pairing_status	identity	True
+clonotype_cells	identity	True
+x_um	coordinates	True
+y_um	coordinates	True
+tile	coordinates	True
+niche	niche (B1, TCR-blind)	True
+niche_name	niche (B1, TCR-blind)	True
+assignment_margin	niche (B1, TCR-blind)	True
+second_niche	niche (B1, TCR-blind)	True
+legacy_niche	niche (B1, TCR-blind)	True
+distance_to_tissue_edge_um	boundaries	True
+near_tissue_edge_50um	boundaries	True
+tmo_region	boundaries	True
+tmo_signed_distance_um	boundaries	True
+tmo_border_on_tissue_edge	boundaries	True
+tni_compartment	boundaries	True
+tni_compartment_alt	boundaries	True
+tni_signed_distance_um	boundaries	True
+nni_boundary	boundaries	True
+nni_boundary_distance_um	boundaries	True
+n_cells_r	neighbourhood	True
+n_T_r	neighbourhood	True
+epi_frac_r	neighbourhood	True
+shell_physical	shells	True
+shell_graph	shells	True
+ring_width_um	shells	True
+phys_shell1_cells	shells	True
+phys_shell1_coverage	shells	True
+graph_hop1_cells	shells	True
+graph_hop1_dist_max_um	shells	True
+graph_hop3_dist_max_um	shells	True
+flag_phys_shell1_empty	shells	True
+flag_graph_hop1_stretched	shells	True
+gene_counts	detection covariates	True
+cell_area_um2	detection covariates	True
+nucleus_present	detection covariates	True
+nucleus_to_cell_area	detection covariates	True
+TRBC	detection covariates	True
+TRAC	detection covariates	True
+CD3	detection covariates	True
+epi_spill	detection covariates	True
+offpatient_TRA	detection covariates	True
+offpatient_TRB	detection covariates	True
+propensity	detection covariates	True
+annot_confidence	annotation uncertainty	True
+annot_corr_agree	annotation uncertainty	True
+annot_corr_margin	annotation uncertainty	True
+annot_nb_excluded_frac	annotation uncertainty	True
+unit_type	other (from b2_observations / flags)	True
+assay	other (from b2_observations / flags)	True
+cdr3_nt	other (from b2_observations / flags)	True
+v_gene	other (from b2_observations / flags)	True
+j_gene	other (from b2_observations / flags)	True
+cell_type	other (from b2_observations / flags)	True
+in_t_cluster	other (from b2_observations / flags)	True
+call_rule	other (from b2_observations / flags)	True
+probe_valid	other (from b2_observations / flags)	True
+probe_strict	other (from b2_observations / flags)	True
+tcr_bearing_cell	other (from b2_observations / flags)	True
+strict_cell	other (from b2_observations / flags)	True
+paired_chain	other (from b2_observations / flags)	True
+paired_cdr3_aa	other (from b2_observations / flags)	True
+tmo_structure	other (from b2_observations / flags)	True
+tmo_distance_um	other (from b2_observations / flags)	True
+tni_interface	other (from b2_observations / flags)	True
+tni_signed_hops	other (from b2_observations / flags)	True
+nni_n_inter_edges	other (from b2_observations / flags)	True
+nni_adjacent	other (from b2_observations / flags)	True
+nni_region	other (from b2_observations / flags)	True
+nni_boundary_hops	other (from b2_observations / flags)	True
+nni_nearest_other_niche	other (from b2_observations / flags)	True
+nni_nearest_other_niche_distance_um	other (from b2_observations / flags)	True
+niche_top_genes	other (from b2_observations / flags)	True
+niche_mean_count_B_plasma	other (from b2_observations / flags)	True
+niche_mean_count_Endothelial	other (from b2_observations / flags)	True
+niche_mean_count_Epithelial	other (from b2_observations / flags)	True
+niche_mean_count_Fibroblast	other (from b2_observations / flags)	True
+niche_mean_count_Myeloid	other (from b2_observations / flags)	True
+niche_mean_count_T	other (from b2_observations / flags)	True
+has_niche	other (from b2_observations / flags)	True
+has_nni_distance	other (from b2_observations / flags)	True
+has_tmo_outline	other (from b2_observations / flags)	True
+has_tni	other (from b2_observations / flags)	True
+complete_core	other (from b2_observations / flags)	True
+phys_shell2_cells	other (from b2_observations / flags)	True
+phys_shell2_coverage	other (from b2_observations / flags)	True
+graph_hop2_cells	other (from b2_observations / flags)	True
+graph_hop2_dist_max_um	other (from b2_observations / flags)	True
+phys_shell3_cells	other (from b2_observations / flags)	True
+phys_shell3_coverage	other (from b2_observations / flags)	True
+graph_hop3_cells	other (from b2_observations / flags)	True
+flag_low_niche_margin	other (from b2_observations / flags)	True
+flag_near_tni_interface_20um	other (from b2_observations / flags)	True
+flag_annotation_not_confident	other (from b2_observations / flags)	True

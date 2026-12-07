@@ -1,0 +1,12 @@
+patient	gsm	chip	cells	T_cells	TRA_cells	TRB_cells	TRA_and_TRB	TRB_in_T	TRB_rate_T_per_1000	TRB_rate_nonT_per_1000	TRB_clonotypes	TRB_by_anno	median_dnb_T	median_dnb_TRB_T
+LUAD_P1	GSM9684206	D06053D2	187619	4526	2074	1175	620	1142	252.3	0.1802	294	Tcell:1142;cancer_cell:14;myeloid_cell:8;plasma_cell:7;fibroblast:3;b_cell:1	107	134
+LUAD_P2	GSM9684207	D06047C3	97923	1644	193	162	26	161	97.93	0.01039	4	Tcell:161;cancer_cell:1	109	160
+LUAD_P3	GSM9684208	D06047F6	47654	843	822	462	441	409	485.2	1.132	23	Tcell:409;cancer_cell:45;plasma_cell:5;myeloid_cell:2;epi:1	157	179
+LUAD_P4	GSM9684209	D06047E1	55741	1047	1198	1129	927	531	507.2	10.93	15	Tcell:531;cancer_cell:483;myeloid_cell:65;fibroblast:18;epi:15;plasma_cell:12;endothelial_cell:2;ciliated_cells:2;mast_cell:1	115	131
+LUAD_P5	GSM9684210	D06050A2	33057	480	159	51	20	47	97.92	0.1228	5	Tcell:47;myeloid_cell:1;fibroblast:1;plasma_cell:1;cancer_cell:1	98	124
+LUAD_P6	GSM9684211	D06047A2	130469	3363	1495	1802	908	1684	500.7	0.9284	73	Tcell:1684;cancer_cell:88;myeloid_cell:16;plasma_cell:9;fibroblast:4;ciliated_cells:1	164	194
+LUAD_P7	GSM9684212	D06050C2	91660	1482	1198	708	586	498	336	2.329	16	Tcell:498;cancer_cell:156;myeloid_cell:25;plasma_cell:13;epi:7;fibroblast:6;b_cell:1;endothelial_cell:1;ciliated_cells:1	94	122
+LUAD_P8	GSM9684213	D06047D4	138926	2531	1838	1071	852	566	223.6	3.702	24	Tcell:566;cancer_cell:416;myeloid_cell:39;epi:19;fibroblast:14;plasma_cell:13;ciliated_cells:2;endothelial_cell:1;b_cell:1	109	138
+LUAD_P9	GSM9684214	D06047E2	152381	2524	2198	1937	1716	1917	759.5	0.1335	42	Tcell:1917;cancer_cell:11;myeloid_cell:4;epi:2;plasma_cell:2;fibroblast:1	110	119
+LUAD_P10	GSM9684215	D06050D4	93239	1642	1429	1072	868	549	334.3	5.71	30	Tcell:549;cancer_cell:439;myeloid_cell:52;plasma_cell:15;fibroblast:7;epi:6;ciliated_cells:2;endothelial_cell:1;b_cell:1	94	111
+LUAD_P11	GSM9684216	D06050E4	70071	1041	2406	1766	1747	322	309.3	20.92	50	cancer_cell:1241;Tcell:322;myeloid_cell:97;fibroblast:44;epi:27;plasma_cell:25;ciliated_cells:8;endothelial_cell:2	110	133.5

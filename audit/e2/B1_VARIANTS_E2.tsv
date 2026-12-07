@@ -1,0 +1,8 @@
+run	K	neighbors	radius	k_nn	composition	fit	label_map	ari_vs_ref	nmi_vs_ref	ari_vs_ref_patient_median	ari_vs_ref_patient_min	matched_one_to_one_share	lopo_ari_mean	lopo_ari_min	lopo_ari_min_lo	lopo_ari_min_hi	lopo_reps
+reference	8	radius	24	10	fraction	balanced	metadata/celltype_coarse_map.tsv	1	1	1	1	1	0.9586	0.8045	0.7917	0.8115	5
+rerun_1198766	8	radius	24	10	fraction	balanced	metadata/celltype_coarse_map.tsv	1	1	1	1	1	0.9006	0.5357			1
+K6	6	radius	24	10	fraction	balanced	metadata/celltype_coarse_map.tsv	0.7246	0.7138	0.8115	0.4959	0.8387	0.9663	0.8157	0.8027	0.8187	5
+K8_unbalanced	8	radius	24	10	fraction	all	metadata/celltype_coarse_map.tsv	0.9307	0.8788	0.9409	0.8592	0.9636	0.9163	0.8344	0.8131	0.8456	5
+K8_knn10	8	knn	24	10	fraction	balanced	metadata/celltype_coarse_map.tsv	0.7365	0.6312	0.7881	0.5598	0.8613	0.9595	0.8023	0.4854	0.8589	5
+K8_counts	8	radius	24	10	count	balanced	metadata/celltype_coarse_map.tsv	0.1424	0.3194	0.1911	0.0973	0.3853	0.4935	0.3379	0.3124	0.4129	5
+legacy_K10	10	radius	24	10	count			0.0485	0.2586	0.3103	0.0688	0.2478					1

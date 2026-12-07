@@ -1,0 +1,18 @@
+cluster	coarse	cells	marker_confident	marker_ambiguous	marker_weak	top_other_lineage	median_gene_counts	profile_agrees_own_class	profile_median_margin	marker_ambiguous_but_profile_agrees	top_disagree_class	note
+0	B_plasma	16270	0.1687	0.6699	0.1614	Myeloid	128	0.7939	0.09056	0.4982	Fibroblast	
+2	Myeloid	35992	0.6977	0.1013	0.2011	T	131	0.8067	0.09908	0.05771	Epithelial	
+3	Fibroblast	78222	0.7188	0.1345	0.1467	T	164	0.8854	0.1232	0.0878	Endothelial	
+4	Epithelial	39199	0.7007	0.0799	0.2194	T	220	0.9977	0.2745	0.07809	Fibroblast	
+5	B_plasma	13387	0.4885	0.3181	0.1935	Endothelial	189	0.7834	0.1077	0.1519	Fibroblast	
+6	T	56317	0.7697	0.1076	0.1227	Myeloid	211	0.5846	0.06994	0.01378	Epithelial	
+7	Epithelial	258999	0.434	0.2111	0.355	T	246	0.9949	0.2269	0.2063	Myeloid	
+8	Endothelial	31126	0.7327	0.1239	0.1434	Fibroblast	186	0.899	0.2018	0.08295	Epithelial	
+9	Epithelial	97709	0.08879	0.5377	0.3735	T	306	0.9759	0.197	0.5157	Myeloid	
+10	Epithelial	12649	0.2881	0.457	0.255	Myeloid	265	0.9881	0.2194	0.4452	Myeloid	DC markers intrinsic (FCER1A/CD1A/CD1C/CD1E); kept ambiguous
+11	Epithelial	66391	0.2687	0.2778	0.4535	T	375	0.9839	0.3056	0.2621	Myeloid	
+12	Epithelial	103730	0.1443	0.3342	0.5215	T	224	0.9983	0.2148	0.333	T	
+13	Epithelial	101086	0.3118	0.3974	0.2908	T	257	0.9485	0.2917	0.3461	T	
+14	Epithelial	35844	0.2608	0.4757	0.2635	T	195	0.9598	0.2169	0.4361	Myeloid	
+15	Epithelial	52065	0.1302	0.6135	0.2564	T	197	0.951	0.205	0.5658	T	
+16	Epithelial	48802	0.1419	0.117	0.7411	T	186	0.9992	0.3069	0.1163	Myeloid	
+17	Epithelial	21610	0.009903	0.6741	0.316	T	290	0.9577	0.2259	0.6331	Myeloid	

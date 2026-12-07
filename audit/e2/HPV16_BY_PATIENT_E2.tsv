@@ -1,0 +1,12 @@
+patient	hpv16_ge2_Epithelial	hpv16_ge2_Fibroblast	hpv16_ge2_Myeloid	hpv16_ge2_T	p16_status	site	epithelial_over_T	usable_as_tumour_marker
+1	0.002796	0	0	0	Positive	OP		no
+9	0.9911	0.77	0.8715	0.9609	Positive	OP	1.031	present but not epithelium-specific
+10	0.0006931	0	0	0				no
+12	0.6705	0.144	0.1568	0.1988	Positive	OP	3.373	yes (epithelium-specific)
+13	0.07761	0.06998	0.0487	0.0499	Positive	OP	1.555	no
+15	0	0	0	0	not_reported	OC		no
+17	0.07214	0.04303	0.04269	0.04475	not_reported	OC	1.612	no
+19	0	0	0	0	not_reported	LA		no
+20	0	0	0	0	Negative	HP		no
+23	0	0	0	0	not_reported	OC		no
+28	0.0007753	0.001597	0.000892	0.001061	Positive	OP	0.7303	no

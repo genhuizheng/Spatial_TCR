@@ -1,0 +1,6 @@
+example	unit_key	section	ring_width_um	distance_to_tissue_edge_um	n_cells_r	epi_frac_r	shell1_physical_cells	shell1_graph_cells	shell1_jaccard	shell1_graph_max_um	shell1_physical_empty	shell2_physical_cells	shell2_graph_cells	shell2_jaccard	shell2_graph_max_um	shell2_physical_empty	shell3_physical_cells	shell3_graph_cells	shell3_jaccard	shell3_graph_max_um	shell3_physical_empty
+epithelial island	GSE300147:p19_run2:ehcbcgje-1	p19_run2	12.96	258.9	22	0.5909	4	5	0.8	19.17	False	13	14	0.5882	44.11	False	18	23	0.3226	61.11	False
+sparse stroma	GSE300147:p19_run2:knbmbpce-1	p19_run2	12.96	366.8	2	0	1	5	0.2	46.59	False	0	13	0	87.91	True	3	26	0	126.1	False
+internal hole	GSE300147:p19_run2:ffidpbhl-1	p19_run2	12.96	0	2	1	0	6	0	53.96	True	1	14	0	112.3	False	7	23	0.03448	156.2	False
+dense T aggregate	GSE300147:p13_run2:lmanidin-1	p13_run2	9.836	290.4	44	0	7	7	0.75	10.24	False	13	11	0.6	20.81	False	20	18	0.4615	40.38	False
+tissue edge	GSE300147:p9_run1:cefmebod-1	p9_run1	9.656	0	18	0.9375	1	5	0.2	27.63	False	5	10	0.25	35.87	False	10	13	0.2778	49.14	False

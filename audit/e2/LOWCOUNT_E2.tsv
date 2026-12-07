@@ -1,0 +1,11 @@
+group	lowcount_class	cells	median_gene_counts	nucleus_present	median_area	median_control_fraction	in_tissue	with_candidate_lineage
+cluster1_lowcount	artifact_likely	11194	12	0.8971	120.8	0	0.0477	0.1267
+cluster1_lowcount	real_low_recovery	97090	20	1	64.39	0	1	0.1911
+cluster1_lowcount	unresolved	5106	15	0	54.05	0	1	0.1277
+debris_18_33	artifact_likely	201	1	0.6716	69.59	0	0.03483	0
+debris_18_33	real_low_recovery	591	1	1	28.67	0	1	0
+debris_18_33	unresolved	40	1	0	42.99	0	1	0
+not_clustered	artifact_likely	1842	0	0.354	65.7	0	0.005429	0
+not_clustered	real_low_recovery	1339	0	1	23.53	0	1	0
+not_clustered	unresolved	115	0	0	52.07	0	1	0
+labelled (reference)		1069398	229	0.9581	76.49	0	0.993	0.5602

@@ -1,0 +1,13 @@
+measure	patients	spearman	median_ratio_to_author	max_abs_diff_pct_points
+immune_label_pct_of_all	10	0.7091	1.271	36.24
+immune_label_pct_of_tissue	10	0.7091	1.291	36.94
+immune_label_pct_of_ge10	10	0.7091	1.314	38.18
+immune_label_pct_of_labelled	10	0.7091	1.538	44.46
+ptprc_ge1_pct_of_all	10	0.9758	2.106	15.4
+ptprc_ge1_pct_of_tissue	10	0.9758	2.127	15.93
+ptprc_ge1_pct_of_ge10	10	0.9758	2.165	16.92
+ptprc_ge1_pct_of_labelled	10	0.9636	2.248	19.47
+ptprc_ge2_pct_of_all	10	0.9879	0.9207	3.408
+ptprc_ge2_pct_of_tissue	10	0.9879	0.9419	2.703
+ptprc_ge2_pct_of_ge10	10	0.9879	0.9407	2.545
+ptprc_ge2_pct_of_labelled	10	0.9879	1.014	2.828

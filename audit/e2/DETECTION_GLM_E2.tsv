@@ -1,0 +1,49 @@
+model	term	n_clusters	n	events	sections	sections_dropped_no_events	or_per_sd	ci_lo	ci_hi	p
+TRB_intrinsic	log_gene_counts	2323	52869	2228	15	p20_run1	1.42	1.273	1.583	2.716e-10
+TRB_intrinsic	log_cell_area	2323	52869	2228	15	p20_run1	0.8395	0.7687	0.9168	9.891e-05
+TRB_intrinsic	nucleus_present	2323	52869	2228	15	p20_run1	1.017	0.9701	1.066	0.4888
+TRB_intrinsic	log_TRBC	2323	52869	2228	15	p20_run1	1.804	1.683	1.933	9.264e-63
+TRB_intrinsic	log_TRAC	2323	52869	2228	15	p20_run1	0.9895	0.9332	1.049	0.724
+TRB_intrinsic	log_CD3	2323	52869	2228	15	p20_run1	0.9288	0.8782	0.9822	0.009673
+TRB_full	log_gene_counts	2279	52730	2227	15	p20_run1	1.102	0.974	1.246	0.1236
+TRB_full	log_cell_area	2279	52730	2227	15	p20_run1	0.9757	0.8875	1.073	0.6113
+TRB_full	nucleus_present	2279	52730	2227	15	p20_run1	1.021	0.9745	1.071	0.3769
+TRB_full	log_TRBC	2279	52730	2227	15	p20_run1	1.902	1.773	2.04	2.772e-72
+TRB_full	log_TRAC	2279	52730	2227	15	p20_run1	0.9979	0.9408	1.058	0.9438
+TRB_full	log_CD3	2279	52730	2227	15	p20_run1	0.9186	0.8678	0.9724	0.003466
+TRB_full	log_n_T_r	2279	52730	2227	15	p20_run1	1.149	1.067	1.238	0.0002567
+TRB_full	log_n_cells_r	2279	52730	2227	15	p20_run1	0.9889	0.9008	1.086	0.8145
+TRB_full	epi_frac_r	2279	52730	2227	15	p20_run1	1.745	1.558	1.954	5.872e-22
+TRB_full	log_epi_spill	2279	52730	2227	15	p20_run1	1.046	0.9931	1.102	0.08945
+TRB_full	log_dist_edge	2279	52730	2227	15	p20_run1	1.076	1.01	1.146	0.0232
+TRB_full	tmo_inside	2279	52730	2227	15	p20_run1	1.02	0.8883	1.171	0.7786
+TRB_full	log_offpatient_any	2279	52730	2227	15	p20_run1	1.082	1.038	1.129	0.0002431
+TRB_full_without_p9	log_gene_counts	1549	27407	581	13	p20_run1	1.212	0.991	1.482	0.06121
+TRB_full_without_p9	log_cell_area	1549	27407	581	13	p20_run1	1.039	0.8957	1.204	0.6162
+TRB_full_without_p9	nucleus_present	1549	27407	581	13	p20_run1	1.002	0.9066	1.108	0.9674
+TRB_full_without_p9	log_TRBC	1549	27407	581	13	p20_run1	1.744	1.534	1.983	2.101e-17
+TRB_full_without_p9	log_TRAC	1549	27407	581	13	p20_run1	0.8977	0.8049	1.001	0.05259
+TRB_full_without_p9	log_CD3	1549	27407	581	13	p20_run1	0.9832	0.8768	1.102	0.7718
+TRB_full_without_p9	log_n_T_r	1549	27407	581	13	p20_run1	1.096	0.9449	1.27	0.2267
+TRB_full_without_p9	log_n_cells_r	1549	27407	581	13	p20_run1	0.904	0.8033	1.017	0.09417
+TRB_full_without_p9	epi_frac_r	1549	27407	581	13	p20_run1	1.497	1.303	1.72	1.28e-08
+TRB_full_without_p9	log_epi_spill	1549	27407	581	13	p20_run1	0.9399	0.8659	1.02	0.1387
+TRB_full_without_p9	log_dist_edge	1549	27407	581	13	p20_run1	0.9743	0.8745	1.086	0.6373
+TRB_full_without_p9	tmo_inside	1549	27407	581	13	p20_run1	1.11	0.9296	1.326	0.2482
+TRB_full_without_p9	log_offpatient_any	1549	27407	581	13	p20_run1	1.065	0.978	1.16	0.1473
+offpatient_TRA_in_T_cells	log_gene_counts	2543	56174	3665	18		1.14	1.051	1.238	0.001703
+offpatient_TRA_in_T_cells	log_cell_area	2543	56174	3665	18		1.116	1.048	1.188	0.0006216
+offpatient_TRA_in_T_cells	log_TRBC	2543	56174	3665	18		1.274	1.209	1.343	1.302e-19
+offpatient_TRA_in_T_cells	log_TRAC	2543	56174	3665	18		1.265	1.204	1.328	3.812e-21
+offpatient_TRA_in_T_cells	log_CD3	2543	56174	3665	18		1.168	1.112	1.227	5.894e-10
+offpatient_TRA_in_T_cells	log_n_T_r	2543	56174	3665	18		0.9841	0.9409	1.029	0.4842
+offpatient_TRA_in_T_cells	epi_frac_r	2543	56174	3665	18		1.009	0.9522	1.07	0.7533
+offpatient_TRA_in_T_cells	log_epi_spill	2543	56174	3665	18		0.9387	0.8904	0.9898	0.01921
+offpatient_TRB_in_T_cells	log_gene_counts	2474	55968	2555	17	p20_run2	1.14	1.044	1.244	0.003574
+offpatient_TRB_in_T_cells	log_cell_area	2474	55968	2555	17	p20_run2	1.522	1.421	1.631	6.843e-33
+offpatient_TRB_in_T_cells	log_TRBC	2474	55968	2555	17	p20_run2	0.9986	0.9463	1.054	0.9598
+offpatient_TRB_in_T_cells	log_TRAC	2474	55968	2555	17	p20_run2	1.035	0.9783	1.095	0.2324
+offpatient_TRB_in_T_cells	log_CD3	2474	55968	2555	17	p20_run2	1.022	0.97	1.077	0.4108
+offpatient_TRB_in_T_cells	log_n_T_r	2474	55968	2555	17	p20_run2	1.042	0.9853	1.102	0.1493
+offpatient_TRB_in_T_cells	epi_frac_r	2474	55968	2555	17	p20_run2	1.087	1.01	1.171	0.02709
+offpatient_TRB_in_T_cells	log_epi_spill	2474	55968	2555	17	p20_run2	0.99	0.9406	1.042	0.699

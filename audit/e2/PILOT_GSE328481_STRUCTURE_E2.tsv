@@ -1,0 +1,8 @@
+structure	n_patients	patients_delta_gt0	patients_delta_lt0	balanced_mean_delta	null_lo	null_hi	p_perm	clone_block_lo	clone_block_hi	p_clone_block	lopo_min	lopo_max	status
+Alveolar	11	2	9	-0.004296	-0.009654	0.009468	0.3916	-0.02921	0.01813	0.8551	-0.009663	-0.001948	exploratory (pilot)
+Ciliated	2	0	2	-0.005012	-0.004793	0.005029	0.05195	-0.008024	0.01328	0.5045	-0.008837	-0.001186	exploratory (pilot)
+LA-PCA	11	8	3	0.01415	-0.008675	0.009745	0.005994	-0.0348	0.02903	0.3367	0.01089	0.01606	exploratory (pilot)
+LA-TLS	10	6	4	0.02579	-0.01407	0.01588	0.007992	-0.05506	0.1494	0.7173	0.01041	0.03186	exploratory (pilot)
+LA-myloid-aggregate	11	5	6	-0.0003435	-0.006497	0.007254	0.956	-0.02041	0.0263	0.9441	-0.001515	0.00113	exploratory (pilot)
+Stroma	10	5	5	-0.004183	-0.005004	0.004875	0.1009	-0.03649	0.02621	0.8102	-0.006446	-0.001529	exploratory (pilot)
+Tumor	11	0	11	-0.02824	-0.01602	0.01502	0.001998	-0.0923	0.05087	0.9051	-0.03025	-0.02137	exploratory (pilot)
