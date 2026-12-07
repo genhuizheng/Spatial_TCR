@@ -1,0 +1,11 @@
+patient	alternate_id	author_cd4_cells	author_cd8_cells	author_cd45_pct	cd45_flow_group	immune_infiltration	author_dbscan_immune_niches	immune_niche_appearance	recurrence	p16_status	pack_years	site	subsite	previous_treatment	T	N	M
+1	230322	688	114	33.73	M	High infiltration	11	Two large niches, majority of sample appears to be CD45+ cells	Recurrent	Positive	50	OP	tonsil	CXRT	1	0	0
+9	230913	1442	582	6.59	E	High infiltration	46	many small niches dispersed evenly throughout sample	Primary	Positive	10	OP	base of tongue	none	3	2b	0
+12	231004B	530	1338	12.74	E	High infiltration	18	One large niche with several smaller niches around tumor	Primary	Positive	44	OP	na	none	4	2c	0
+13	231101	861	1218	8.62	E	Immune excluded	4	Two larger niches	Recurrent	Positive	0	OP	tonsil	CXRT	4	a	0
+15	231110	214	57	13.17	I	Poor infiltration	8	One niche on outer edge, minimal niches throughout whole sample	Primary	not_reported	0	OC	alveolus	none	4a	3b	1
+17	231120	1756	929	13.68	E	High infiltration	21	Many small-medium niches dispersed throughout tumor	Primary	not_reported	40	OC	floor of mouth	none	4a	0	0
+19	240103	795	326	12.01	E	High infiltration	14	Multiple small-medium niches on one half of the tissue section	Primary	not_reported	80	LA	supraglottis	none	3	3b	0
+20	240109	75	3	1.51	I	Immune desert	0	No immune niches observed	Primary	Negative	42	HP	pyriform	8 Gy XRT	3	3b	0
+23	240228	245	14	3.72	M	Poor infiltration/immune excluded	6	Small immune niches on periphery of tumor areas	Primary	not_reported	45	OC	tongue	none	2	0	0
+28	240501	103	145	3.78	I	Poor infiltration/immune excluded	4	Very small niches along edge of tissue section	Recurrent	Positive	0	OP	tongue	CXRT	2	0	0
