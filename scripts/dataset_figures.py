@@ -48,8 +48,10 @@ ORIGIN_LAB.update({"spot_T_transcripts": "spot with T transcripts (T ref)", "spo
                    "spot_near_same_clone": "spot, same clone in next spot", "spot_no_T_evidence": "spot, no T evidence"})
 NEAR = ("nonT_label_near_same_clone_T", "spot_near_same_clone")
 NONE_EV = ("nonT_label_unexplained", "spot_no_T_evidence")
-COL = dict(COARSE_COL, Brain="#9E9AC8", Mural="#7F9C6B", Glia_tumour="#C8B08A")
+COL = dict(COARSE_COL, Brain="#9E9AC8", Mural="#7F9C6B", Glia_tumour="#C8B08A", Tumour="#C9A27E")
 STRUCT_COL.update({"Infiltrating": "#E3D3BF", "LeadingEdge": "#9FB7A3", "Necrosis": "#7A7A7A", "unassigned": "#F4F4F4"})
+# SCP1348 author regions (melanoma pucks): MelA tumour lobes kept as the authors named them
+STRUCT_COL.update({"Lobe1": "#E3C9A8", "Lobe2": "#A9825C", "Fibrostromal": "#9FB7A3", "TLS": "#5A7DA8"})
 UNIT_COL = {"cell_weighted": st.PAL["tcr"], "clonotype_weighted": st.PAL["peptide"], "patient_weighted": st.PAL["model"]}
 
 
