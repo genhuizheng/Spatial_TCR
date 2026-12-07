@@ -22,7 +22,9 @@ SCP1348	niches_B1	outputs/niches/SCP1348/20261207_125324_1200765	invalid	no		poo
 SCP1348	niches_B1	outputs/niches/SCP1348/20261207_125631_1200778	invalid	no		pooled melanoma + RCC
 SCP1348	environment_B2	outputs/b2/SCP1348/20261207_130408_1200810	invalid	no		pooled melanoma + RCC
 SCP1348	environment_B2	outputs/b2/SCP1348/20261207_125852_1200782	invalid	no		pooled melanoma + RCC (already superseded)
-SCP1348	standard_A	outputs/standard/SCP1348/20261207_143753_1200949	valid	yes	CHY-MEL 1 puck; DAB-RCC 4 pucks	validator 200/200; author donor ids; evidence tiers
+SCP1348	standard_A	outputs/standard/SCP1348/20261207_143753_1200949	valid	yes	DAB-RCC 4 pucks (+ CHY-MEL p09, not used: melanoma analyses use 1201341)	validator 200/200; author donor ids; evidence tiers
 SCP1348	niches_B1	outputs/niches/SCP1348/20261207_145702_1201096/niches	valid	yes	DAB-RCC lung metastasis only (1 patient, 4 pucks)	K = 12; leave-one-section-out stability (not cross-patient); provisional (RCTD reference incomplete)
 SCP1348	environment_B2	outputs/b2/SCP1348/20261207_151826_1201150	valid	yes	DAB-RCC lung metastasis only	descriptive only (one patient); figures in figures_v2 (figures/ SUPERSEDED)
-SCP1348	niches_B1	melanoma CHY-MEL	pending	no	CHY-MEL 7 pucks	needs the 6 CELLxGENE h5ad files not yet local (plus p09 for the cross-check; download not approved)
+SCP1348	standard_A	outputs/standard/SCP1348/20261207_160202_1201341	valid	yes	CHY-MEL 7 pucks (melanoma only)	validator 280/280; 6 pucks from CELLxGENE h5ad (cellxgene_check PASS, outputs/qc/20261207_154554_cellxgene_check), p09 from SCP npz; RCC stays in 1200949
+SCP1348	niches_B1	melanoma CHY-MEL (scan 1201435, K run 1201505)	pending	no	CHY-MEL 7 pucks	running
+SCP1348	environment_B2	melanoma CHY-MEL	pending	no	CHY-MEL 7 pucks	after B1
