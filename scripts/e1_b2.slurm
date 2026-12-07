@@ -27,4 +27,6 @@ echo "$(date) $(hostname) std $STD niches $NICHES names $NAMES -> $RUN"
 "$P" -u -W ignore scripts/xenium_boundaries.py --standard "$STD" --niches "$NICHES" --groups "$NAMES" --out "$RUN/boundaries" || exit 1
 "$P" -u -W ignore scripts/xenium_b2.py --standard "$STD" --niches "$NICHES" --names "$NAMES" --boundaries "$RUN/boundaries" \
     --out "$RUN/b2" --perms ${PERMS:-1000} || exit 1
+# depth-matched null (TCR detection may track transcript depth)
+"$P" -u -W ignore scripts/xenium_b2.py --standard "$STD" --niches "$NICHES" --names "$NAMES" --boundaries "$RUN/boundaries"     --out "$RUN/b2_depth5" --perms ${PERMS:-1000} --depth-strata 5 || exit 1
 echo "$(date) done -> $RUN"

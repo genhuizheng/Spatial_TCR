@@ -27,7 +27,8 @@ patient's T-cluster cells in the eligible sections.
     - frac_T = share of all T cells in the niche;
     - delta = frac_TCR - frac_T.
   * Null model: TCR labels are permuted among the T cells of each section, keeping the per-section
-    TCR-cell count. --perms draws give a null mean, a 95% interval and a two-sided permutation p.
+    TCR-cell count. With --depth-strata k, the permutation is within section x k total-count bins
+    of the T cells, so TCR-bearing cells are compared with T cells of the same transcript depth. --perms draws give a null mean, a 95% interval and a two-sided permutation p.
   * Patient-balanced summary:
     - the equal-weight mean of patient deltas over patients with >= --min-tcr-cells TCR cells;
     - its null comes from the same permutation index averaged over patients;
@@ -94,6 +95,9 @@ def main():
     ap.add_argument("--perms", type=int, default=1000)
     ap.add_argument("--min-tcr-cells", type=int, default=20, help="patients with fewer TCR cells (per tier) are listed, not summarised")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--depth-strata", type=int, default=0,
+                    help="> 0: permute TCR labels within section x quantile bin (this many) of the T cells' total counts, "
+                         "so the null keeps the detection-depth distribution of TCR-bearing cells")
     args = ap.parse_args()
     import anndata as ad
     t0 = time.time()
@@ -162,6 +166,11 @@ def main():
         uni.append(u)
         Cc = B[["unit_key", "section", "cell_type", "niche", "nni_boundary", "tmo_region", "tni_compartment", "tni_interface"]].copy()
         Cc["patient"] = pat
+        eo = ad.read_h5ad(os.path.join(args.standard, s, "expression.h5ad"), backed="r").obs
+        Cc["total_counts"] = eo["total_counts"].reindex(B["unit_key"]).to_numpy() if "total_counts" in eo else np.nan
+        Cc["stratum"] = 0
+        if args.depth_strata > 0 and isT.sum() >= args.depth_strata:
+            Cc.loc[isT, "stratum"] = pd.qcut(Cc.loc[isT, "total_counts"].rank(method="first"), args.depth_strata, labels=False).to_numpy()
         for t in TIERS:
             Cc[f"tcr_{t}"] = cflag[t]; Cc[f"eligible_{t}"] = elig[t]
         cell_rows.append(Cc)
@@ -242,7 +251,7 @@ def main():
             nullN = np.zeros((args.perms, len(niches)))
             nullF = np.zeros((args.perms, len(feats)))
             fmat = np.c_[[FEATURES[f][1](cp[FEATURES[f][0]]).to_numpy() for f in feats]].T.astype(np.int8)
-            for s, cs in cp.groupby("section"):
+            for (s, _st), cs in cp.groupby(["section", "stratum"]):
                 ks = int(cs[f"tcr_{t}"].sum())
                 if not ks:
                     continue
@@ -336,7 +345,7 @@ def main():
                                       tni_interface_flag=("tni_interface", "sum"), has_tni=("has_tni", "sum"),
                                       tni_distance_zero=("tni_signed_distance_um", lambda r: int((r == 0).sum()))).reset_index()
     SS.to_csv(os.path.join(args.out, "b2_section_summary.tsv"), sep="\t", index=False)
-    prov.update(perms=args.perms, seed=args.seed, min_tcr_cells=args.min_tcr_cells, created=time.strftime("%Y-%m-%dT%H:%M:%S"))
+    prov.update(perms=args.perms, seed=args.seed, depth_strata=args.depth_strata, min_tcr_cells=args.min_tcr_cells, created=time.strftime("%Y-%m-%dT%H:%M:%S"))
     json.dump(prov, open(os.path.join(args.out, "provenance.json"), "w"), indent=1)
     with pd.option_context("display.width", 250, "display.max_columns", 30, "display.max_colwidth", 60):
         print(U.to_string(index=False)); print(); print(TT.drop(columns=["sections"]).to_string(index=False)); print()

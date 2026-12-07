@@ -35,7 +35,8 @@ def section(name, pat, valid, tcr_mode):
     tcell = rng.random(n) < 0.15
     ct[tcell] = "T"
     keys = [f"D:{name}:c{i}" for i in range(n)]
-    obs = pd.DataFrame(dict(unit_id=[f"c{i}" for i in range(n)], x_um=xy[:, 0], y_um=xy[:, 1], cell_type=ct), index=keys)
+    obs = pd.DataFrame(dict(unit_id=[f"c{i}" for i in range(n)], x_um=xy[:, 0], y_um=xy[:, 1], cell_type=ct,
+                            total_counts=rng.integers(20, 400, n)), index=keys)
     d = os.path.join(OUT, "std", name)
     os.makedirs(d, exist_ok=True)
     ad.AnnData(X=np.zeros((n, 1), np.float32), obs=obs).write_h5ad(os.path.join(d, "expression.h5ad"))
@@ -102,6 +103,16 @@ def main():
         fails.append(f"denominator {r['T_cells_patient']} != T cells of s1+s2 {nT}")
     if not (r["frac_TCR"] == 1.0 and r["p_perm"] < 0.01):
         fails.append(f"planted enrichment not detected: {r.to_dict()}")
+    rc, log = run([os.path.join(SCR, "xenium_b2.py"), "--standard", os.path.join(OUT, "std"), "--niches", nd, "--names", g,
+                   "--boundaries", os.path.join(OUT, "bnd"), "--out", os.path.join(OUT, "b2d"), "--perms", "200",
+                   "--min-tcr-cells", "5", "--depth-strata", "5"])
+    if rc:
+        print(log[-2000:]); fails.append("b2 --depth-strata failed")
+    else:
+        r2 = pd.read_csv(os.path.join(OUT, "b2d", "b2_niche_by_patient.tsv"), sep="\t")
+        r2 = r2[(r2["tier"] == "TRB") & (r2["patient"] == 1) & (r2["niche"] == 0)].iloc[0]
+        if not r2["p_perm"] < 0.01:
+            fails.append("depth-stratified null lost the planted enrichment")
     TT = pd.read_csv(os.path.join(OUT, "b2", "b2_tiers.tsv"), sep="\t").set_index("tier")
     if TT.loc["all_chain", "tcr_cells"] != 40 or TT.loc["TRB", "tcr_cells"] != 40 or TT.loc["all_chain", "cells_TRA_and_TRB_codetected"] != 10:
         fails.append("tier counts")
