@@ -1,0 +1,5 @@
+chain	probes	section_probe_rows	rows_peak_in_T	median_rate_T	median_T_vs_nonT	median_T_rate_vs_negctrl	rows_T_rate_ge10x_negctrl	peak_in_T_if_shares_last4	peak_in_T_if_not_last4	T_cells_detecting_any_q1	T_cells_detecting_any_q2	T_cells_detecting_any_q3	T_cells_detecting_any_q4
+TRA	off_patient	449	0.3096	0.000654	0.7414	0.6897	0.1403	0.52	0.2832	0.03318	0.09177	0.1209	0.1774
+TRA	own	139	0.5396	0.00346	2.647	2.857	0.1655	0.4375	0.5528	0.03361	0.03419	0.05263	0.07908
+TRB	off_patient	504	0.09524	0.0003897	0.5252	0.2857	0.007937	0.1111	0.08832	0.01407	0.01994	0.01241	0.02716
+TRB	own	204	0.348	0.001679	1.677	1.324	0.07353	0.4091	0.3017	0.01769	0.03774	0.04186	0.06524

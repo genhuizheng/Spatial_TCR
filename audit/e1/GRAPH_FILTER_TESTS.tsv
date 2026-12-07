@@ -1,0 +1,22 @@
+layout	edge_filter	cells	edges	kept	removed_p99	removed_gap	cross_piece_edges	focal_reaching_other_piece	max_dist_per_hop_um	components	largest_component_frac	check
+two_islands_gap30	none	5800	17376	17376	0	0	77	40	334.4	1	1	baseline (not checked)
+two_islands_gap30	cellcharter	5800	17376	17202	174	0	33	25	37.6	1	1	baseline (not checked)
+two_islands_gap30	cellcharter+gap	5800	17376	17169	174	77	0	0	29.3	2	0.5	PASS
+two_islands_gap60	none	5800	17375	17375	0	0	69	39	273.5	1	1	baseline (not checked)
+two_islands_gap60	cellcharter	5800	17375	17201	174	0	0	0	27.3	2	0.5	baseline (not checked)
+two_islands_gap60	cellcharter+gap	5800	17375	17201	174	69	0	0	27.3	2	0.5	PASS
+two_islands_gap150	none	5800	17380	17380	0	0	65	40	218.5	1	1	baseline (not checked)
+two_islands_gap150	cellcharter	5800	17380	17206	174	0	0	0	43.6	2	0.5	baseline (not checked)
+two_islands_gap150	cellcharter+gap	5800	17380	17206	174	66	0	0	43.6	2	0.5	PASS
+two_islands_gap500	none	5800	17373	17373	0	0	51	40	402.2	1	1	baseline (not checked)
+two_islands_gap500	cellcharter	5800	17373	17199	174	0	0	0	27.8	2	0.5	baseline (not checked)
+two_islands_gap500	cellcharter+gap	5800	17373	17199	174	51	0	0	27.8	2	0.5	PASS
+island_and_speck	none	2930	8767	8767	0	0	33	38	251.9	1	1	baseline (not checked)
+island_and_speck	cellcharter	2930	8767	8679	88	0	0	0	38.7	2	0.9898	baseline (not checked)
+island_and_speck	cellcharter+gap	2930	8767	8679	88	36	0	0	38.7	2	0.9898	PASS
+sparse_stroma	none	1943	5805	5805	0	0	0	0	250.7	1	1	baseline (not checked)
+sparse_stroma	cellcharter	1943	5805	5746	59	0	0	0	41.8	1	1	baseline (not checked)
+sparse_stroma	cellcharter+gap	1943	5805	5746	59	0	0	0	41.8	1	1	PASS
+hole	none	4905	14692	14692	0	0	0	0	120.4	1	1	baseline (not checked)
+hole	cellcharter	4905	14692	14545	147	0	0	0	24.7	1	1	baseline (not checked)
+hole	cellcharter+gap	4905	14692	14545	147	17	0	0	24.7	1	1	PASS

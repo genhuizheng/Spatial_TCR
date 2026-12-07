@@ -1,0 +1,19 @@
+section	patient	valid_probes	valid_TRA	valid_TRB	strict_TRB_probes	has_boundaries	n_cells_with_niche	n_T_cells	all_chain_tcr_cells	all_chain_status	all_chain_eligible	TRB_tcr_cells	TRB_status	TRB_eligible	strict_TRB_tcr_cells	strict_TRB_status	strict_TRB_eligible
+p10_run1	10	3	3	0	0	True	36484	1529	38	eligible_detected	True	0	ineligible: no own probe valid for this tier	False	0	ineligible: no own probe valid for this tier	False
+p12_run1	12	4	1	3	1	True	63349	257	15	eligible_detected	True	11	eligible_detected	True	6	eligible_detected	True
+p12_run2	12	4	1	3	1	True	43266	471	20	eligible_detected	True	20	eligible_detected	True	15	eligible_detected	True
+p13_run1	13	4	1	3	1	True	22465	1199	12	eligible_detected	True	10	eligible_detected	True	5	eligible_detected	True
+p13_run2	13	4	1	3	1	True	25928	1436	29	eligible_detected	True	15	eligible_detected	True	9	eligible_detected	True
+p15_run1	15	0	0	0	0	True	28942	1766	0	ineligible: no own probe valid for this tier	False	0	ineligible: no own probe valid for this tier	False	0	ineligible: no own probe valid for this tier	False
+p17_run1	17	8	1	7	6	True	51669	5383	394	eligible_detected	True	165	eligible_detected	True	157	eligible_detected	True
+p17_run2	17	8	1	7	6	True	74678	9385	497	eligible_detected	True	200	eligible_detected	True	139	eligible_detected	True
+p19_run1	19	11	6	5	1	True	21321	862	52	eligible_detected	True	18	eligible_detected	True	10	eligible_detected	True
+p19_run2	19	11	6	5	5	True	54516	2883	180	eligible_detected	True	47	eligible_detected	True	47	eligible_detected	True
+p1_run1	1	8	5	3	3	True	24856	2966	233	eligible_detected	True	30	eligible_detected	True	30	eligible_detected	True
+p20_run1	20	5	3	2	0	True	21177	153	2	eligible_detected	True	0	eligible_zero_detected	True	0	ineligible: no own probe valid for this tier	False
+p20_run2	20	5	3	2	2	True	32651	214	28	eligible_detected	True	10	eligible_detected	True	10	eligible_detected	True
+p23_run1	23	3	2	1	1	True	63981	1430	19	eligible_detected	True	7	eligible_detected	True	7	eligible_detected	True
+p28_run1	28	8	5	3	1	True	28562	471	26	eligible_detected	True	13	eligible_detected	True	10	eligible_detected	True
+p28_run2	28	8	5	3	3	True	44432	578	67	eligible_detected	True	36	eligible_detected	True	36	eligible_detected	True
+p9_run1	9	11	5	6	5	True	165224	8173	939	eligible_detected	True	462	eligible_detected	True	440	eligible_detected	True
+p9_run2	9	11	5	6	4	True	265897	17161	2125	eligible_detected	True	1184	eligible_detected	True	1065	eligible_detected	True

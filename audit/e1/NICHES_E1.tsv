@@ -1,0 +1,9 @@
+niche	name	group	compartment_value	compartment_meaning	n_cells	patients_ge5pct_of_niche	patients_with_ge1pct_of_their_cells	top_patient	top_patient_share	one_patient_niche	neighbourhood_cells_median	frac_B_plasma	frac_Endothelial	frac_Epithelial	frac_Fibroblast	frac_Myeloid	frac_T
+4	Epithelial core	Epithelial	tumour	epithelial-dominant	660689	7	11	9	0.4432	False	20	0.0005	0.0013	0.9751	0.0043	0.0065	0.0125
+0	Epithelial, immune-admixed	Epithelial	tumour	epithelial-dominant	203696	3	10	9	0.5127	False	18	0.0051	0.0162	0.7762	0.0503	0.051	0.1011
+2	Epithelial-stroma admixed (near cut)	Interface	non_tumour	non-epithelial	62039	5	11	17	0.3394	False	14	0.028	0.0762	0.4818	0.2493	0.0653	0.0994
+7	Fibroblast stroma	Stroma	non_tumour	non-epithelial	52732	5	10	23	0.2174	False	10	0.0379	0.097	0.0592	0.6632	0.0704	0.0724
+3	Vascular (endothelial-rich)	Stroma	non_tumour	non-epithelial	24127	9	10	23	0.2097	False	11	0.0801	0.5535	0.0531	0.2186	0.0459	0.0488
+1	T-cell-rich	Immune	non_tumour	non-epithelial	26688	6	7	17	0.4346	False	14	0.1035	0.0521	0.0746	0.179	0.1044	0.4862
+5	Myeloid-rich	Immune	non_tumour	non-epithelial	14430	5	6	19	0.2439	False	7	0.0269	0.0352	0.1461	0.1118	0.5896	0.0905
+6	B/plasma-rich lymphoid aggregate	Immune	non_tumour	non-epithelial	24997	3	4	1	0.695	False	11	0.779	0.0588	0.014	0.0405	0.0237	0.0839

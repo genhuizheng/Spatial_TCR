@@ -1,0 +1,4 @@
+tier	observations	tcr_cells	clonotype_labels	labels_TRA	labels_TRB	cells_TRA_and_TRB_codetected	patients_with_cells	patients_eligible	sections_with_cells	sections_eligible	sections_eligible_zero_detected	sections_ineligible	patients	sections	largest_patient_share	largest_patient
+all_chain	5121	4676	65	32	33	380	10	10	17	17	0	1	1,9,10,12,13,17,19,20,23,28	p10_run1,p12_run1,p12_run2,p13_run1,p13_run2,p17_run1,p17_run2,p19_run1,p19_run2,p1_run1,p20_run1,p20_run2,p23_run1,p28_run1,p28_run2,p9_run1,p9_run2	0.6553	9
+TRB	2257	2228	33	0	33	0	9	9	15	16	1	2	1,9,12,13,17,19,20,23,28	p12_run1,p12_run2,p13_run1,p13_run2,p17_run1,p17_run2,p19_run1,p19_run2,p1_run1,p20_run2,p23_run1,p28_run1,p28_run2,p9_run1,p9_run2	0.7388	9
+strict_TRB	2002	1986	31	0	31	0	9	9	15	15	0	3	1,9,12,13,17,19,20,23,28	p12_run1,p12_run2,p13_run1,p13_run2,p17_run1,p17_run2,p19_run1,p19_run2,p1_run1,p20_run2,p23_run1,p28_run1,p28_run2,p9_run1,p9_run2	0.7578	9
