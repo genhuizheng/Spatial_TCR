@@ -28,7 +28,9 @@ export OMP_NUM_THREADS=$NT OPENBLAS_NUM_THREADS=$NT MKL_NUM_THREADS=$NT LOKY_MAX
 echo "$(date) $(hostname) threads $NT standard $STD -> $RUN"
 "$P" -u -W ignore scripts/xenium_niches.py --standard "$STD" --out "$RUN/niches" --k-range "${K_RANGE:-${K:-4,6,8,10,12,14,16}}" \
     ${K:+--K $K} ${NICHE_ARGS:-} || exit 1
-if [ -n "${K:-}" ]; then
-    "$P" -u -W ignore scripts/xenium_boundaries.py --standard "$STD" --niches "$RUN/niches" --out "$RUN/boundaries" || exit 1
+# boundaries need niche names with a tumour / non_tumour compartment, which are written after the
+# niches are inspected: NAMES=<file> runs them here; otherwise run scripts/e1_b2.slurm later.
+if [ -n "${K:-}" ] && [ -n "${NAMES:-}" ]; then
+    "$P" -u -W ignore scripts/xenium_boundaries.py --standard "$STD" --niches "$RUN/niches" --groups "$NAMES" --out "$RUN/boundaries" || exit 1
 fi
 echo "$(date) done -> $RUN"
