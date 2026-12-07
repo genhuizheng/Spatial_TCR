@@ -314,15 +314,19 @@ def main():
                "boundary" if c.startswith(("tmo_", "tni_", "nni_", "distance_to")) else "flag/QC")
         dic.append(dict(column=c, group=grp, dtype=str(E[c].dtype), non_missing=int(E[c].notna().sum())))
     pd.DataFrame(dic).to_csv(os.path.join(a.out, "tcr_environment_dictionary.tsv"), sep="\t", index=False)
+    # summary columns that only exist on some platforms (Stereo: same-clone distance, author structure) are skipped when absent
+    tum = lambda v: float((v == "Tumor").mean())
+    opt = {k: v for k, v in dict(median_dist_same_clone_T_um=("dist_nearest_same_clone_T_um", "median"),
+                                 frac_author_Tumor=("author_structure", tum)).items() if v[0] in E}
+    if "niche_compartment" in E:
+        opt["frac_tumour_niche"] = ("niche_compartment", lambda v: float((v == "tumour").mean()))
     nonT = E[~E["tier_T"]].groupby(["patient", "chain", "origin_evidence"]).agg(
-        observations=("unit_key", "size"), units=("unit_key", "nunique"), clonotypes=("clonotype_id", "nunique"),
-        median_dist_same_clone_T_um=("dist_nearest_same_clone_T_um", "median"),
-        frac_author_Tumor=("author_structure", lambda v: float((v == "Tumor").mean()))).reset_index()
+        observations=("unit_key", "size"), units=("unit_key", "nunique"), clonotypes=("clonotype_id", "nunique"), **opt).reset_index()
     nonT.to_csv(os.path.join(a.out, "b2_nonT_summary.tsv"), sep="\t", index=False, float_format="%.4g")
     clo = E[E["tier_T"]].groupby("clonotype_id").agg(patient=("patient", "first"), chain=("chain", "first"), cdr3_aa=("cdr3_aa", "first"),
                                                      T_units=("unit_key", "nunique"),
                                                      niche_counts=("niche", lambda v: ";".join(f"{int(k)}:{n}" for k, n in v.value_counts().items())),
-                                                     frac_author_Tumor=("author_structure", lambda v: float((v == "Tumor").mean()))).reset_index()
+                                                     **{k: v for k, v in opt.items() if k != "median_dist_same_clone_T_um"}).reset_index()
     clo.to_csv(os.path.join(a.out, "b2_clonotypes.tsv"), sep="\t", index=False, float_format="%.4g")
     allR, allS, allP = [], [], []
     for tier, chain in (("TRB_T", "TRB"), ("TRA_T", "TRA")):
