@@ -3,7 +3,7 @@
 # assumed from names: (1) the authors' per-spot table (OSF 65y3t Processed_SPTCR_seq_Histology.rds) has exactly the
 # in-tissue spot set of the listed Dryad section (Jaccard 1.000; best other section <= 0.88); (2) the GEO SPTCR barcodes
 # give Jaccard 0.94-1.00 with the same section; (3) per-spot SPTCR TR UMIs correlate with T transcripts in that
-# section's expression matrix (spearman_same; every other Dryad section <= 0.08, full matrix in outputs/sptcr_match/<run>/match_matrix.tsv). UKF260's GEO file is 0 bytes;
+# section's expression matrix (spearman_same 0.14-0.39; best other Dryad section <= 0.08 except UKF313 vs UKF265_T_ST 0.20; the in-tissue UMI fraction alone does not discriminate, other sections reach 0.95-1.00; full matrix in outputs/sptcr_match/20261207_110436_1200255/match_matrix.tsv). UKF260's GEO file is 0 bytes;
 # its calls come from the OSF processed table only (linked by (1)). UKF334 has the weakest support.
 sample	patient	gsm	geo_csv	dryad_section	histology_sample	sex	age	brain_region	idh	jaccard_hist	jaccard_geo	spearman_same
 UKF248_T	UKF248	GSM7658219	GSE238071/GSM7658219_UKF248_SPTCR15_CORRECTED_UMI_CORRRECTED_IGB_TRABDG.csv.gz	UKF248_T_ST	248_T	m	44	frontal	IDH-WT	1.0000	0.9987	0.390
