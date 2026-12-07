@@ -60,7 +60,7 @@ def main():
         ex = np.asarray(A.X[vi].todense()).ravel()
         o = A.obs.iloc[vi]
         names = np.array(A.var_names)
-        lines.append(f"2. spatial unit {key} ({o['unit_type']}): x {o['x_um']:.1f} um, y {o['y_um']:.1f} um; author label {o['cell_type']} "
+        lines.append(f"2. spatial unit {key} ({o['unit_type']}): x {o['x_um']:.1f} um, y {o['y_um']:.1f} um; {'dominant marker class' if 'comp_T' in o.index else 'author label'} {o['cell_type']} "
                      f"/ {o.get('cell_type_fine', '')}; coarse {o.get('cell_type_coarse', '')}; total counts {int(ex.sum())}; "
                      f"top genes {top_genes(ex, names)}")
         Sp = ad.read_h5ad(os.path.join(a.standard, r["shell_physical_file"]), backed="r")
