@@ -45,7 +45,9 @@ from scipy.spatial import cKDTree
 MARKERS = {
     "T": ["CD3D", "CD3E", "CD2", "CD247", "TRAC", "TRBC1", "TRBC2"],
     "B_plasma": ["MS4A1", "CD19", "CD79A", "MZB1", "TNFRSF17", "JCHAIN"],
-    "Myeloid": ["CD14", "CD68", "CD163", "LYZ", "FCGR3A", "MRC1", "FCER1A", "CD1C", "CD1A", "CD1E", "CLEC10A", "LAMP3"],
+    # CD68 and LAMP3 left out: detected in 30-76% (CD68) and ~59% (LAMP3) of epithelial-cluster cells in p9/p12/p17/p28
+    # (run 1198799 check), so they do not mark myeloid cells in this panel; see markers_specificity.tsv
+    "Myeloid": ["CD14", "CD163", "LYZ", "FCGR3A", "MRC1", "FCER1A", "CD1C", "CD1A", "CD1E", "CLEC10A"],
     "Fibroblast": ["COL1A1", "DCN", "PDGFRB", "PDGFRA", "LUM"],
     "Endothelial": ["PECAM1", "VWF", "CLEC14A"],
     "Epithelial": ["EPCAM", "KRT5", "KRT7", "KRT8", "KRT14", "KRT17", "KRT19", "SFN", "TP63"],
@@ -82,7 +84,7 @@ def main():
     if a.niches:
         nic = pd.read_csv(os.path.join(a.niches, "niches.tsv.gz"), sep="\t", dtype={"unit_key": str}).set_index("unit_key")["niche"]
     secs = sorted(d for d in os.listdir(a.standard) if os.path.exists(os.path.join(a.standard, d, "expression.h5ad")))
-    den, cells, spill, imp, used = [], [], [], [], {}
+    den, cells, spill, imp, used, spec = [], [], [], [], {}, []
     for s in secs:
         A = ad.read_h5ad(os.path.join(a.standard, s, "expression.h5ad"))
         o = A.obs
@@ -97,6 +99,8 @@ def main():
         for L, gs in MARKERS.items():
             used[L] = [g for g in gs if g in col]
         ctrl = np.asarray(X[:, np.where(fc == "control")[0]].sum(axis=1)).ravel()
+        allm = sorted({g for v in MARKERS.values() for g in v} | {"CD68", "LAMP3", "PTPRC", "HLA-DRA"} | set(DC) | set(TUM1))
+        allm = [g for g in allm if g in col]
         gene = o["gene_counts"].to_numpy(float) if "gene_counts" in o else np.asarray(X[:, np.where(fc == "gene")[0]].sum(axis=1)).ravel()
         cl = o["cluster"].astype(str).str.replace(r"\.0$", "", regex=True).replace("nan", "")
         coarse = cl.map(lambda c: cmap.get(c, "exclude"))
@@ -171,6 +175,10 @@ def main():
         if nic is not None:
             C["niche"] = nic.reindex(o.index).to_numpy()
         cells.append(C)
+        det = (X[:, [col[g] for g in allm]] > 0).toarray()
+        for k_ in np.unique(coarse):
+            m_ = coarse == k_
+            spec.append(pd.DataFrame(dict(gene=allm, coarse=k_, cells=int(m_.sum()), detected=det[m_].sum(axis=0))))
         # holes: 20 um bins with cells, all excluded
         b = pd.DataFrame(dict(bx=(xy[:, 0] // 20).astype(int), by=(xy[:, 1] // 20).astype(int), exc=exc, tis=in_tissue))
         bb = b[b["tis"]].groupby(["bx", "by"])["exc"].mean()
@@ -269,6 +277,8 @@ def main():
                                  epithelial_frac_change_addback=("nb_epithelial_frac_addback",
                                                                  lambda x: float((x - lab.loc[x.index, "nb_epithelial_frac"]).abs().mean()))) \
             .reset_index().to_csv(os.path.join(a.out, "exclusion_impact_by_niche.tsv"), sep="\t", index=False, float_format="%.4g")
+    # marker specificity: detection rate of every marker gene (incl. the two left out) per coarse class
+    pd.concat(spec).groupby(["gene", "coarse"])[["cells", "detected"]].sum().assign(rate=lambda d: d["detected"] / d["cells"])         .reset_index().pivot(index="gene", columns="coarse", values="rate").reset_index()         .to_csv(os.path.join(a.out, "markers_specificity.tsv"), sep="	", index=False, float_format="%.4f")
     pd.DataFrame([dict(lineage=k, genes=",".join(v)) for k, v in used.items()]).to_csv(os.path.join(a.out, "markers_used.tsv"), sep="\t", index=False)
     print("done ->", a.out)
 
