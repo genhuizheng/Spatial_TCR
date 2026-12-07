@@ -6,6 +6,12 @@ coordinates, integer raw counts, TCR observations pointing at existing units, sh
 expression var, exactly one shell-0 row per focal unit, and shell-0 counts equal the focal unit's
 own counts. With --raw/--sheet/--calls/--shells (Xenium) it also compares with the sources: raw
 counts and centroids, TCR-bearing cells (= tier_mccord of cell_calls.tsv), and shell matrices.
+Independent checks (2026-12-07): shells files are required wherever a section has TCR-bearing cells
+(missing = FAIL); layers["lognorm"] is recomputed from the raw shell counts (log1p(raw / gene total x
+1e4), gene total over feature_class == gene); physical rings are re-summed from the expression matrix
+and the centroids for --ring-sample focal cells (no shell code involved); graph shells must satisfy
+the triangle bound dist_max <= hop x longest kept edge (edge_filter QC); manifest sources are
+re-hashed (sha256 / size) and the shells' calls folder must be the --calls folder.
 Exit code 1 if any check fails.
 """
 import argparse
@@ -30,6 +36,7 @@ def main():
     ap.add_argument("dir")
     ap.add_argument("--sheet"); ap.add_argument("--raw", default="data/raw")
     ap.add_argument("--calls"); ap.add_argument("--shells")
+    ap.add_argument("--ring-sample", type=int, default=20, help="focal cells per section re-summed from scratch")
     args = ap.parse_args()
     import anndata as ad
     results = []
@@ -68,9 +75,29 @@ def main():
             probe_cols = np.where(A.var["feature_class"].to_numpy() == "tcr_probe")[0]
             check(sec, "every probe detection listed", int((X[:, probe_cols] > 0).sum()) == len(T))
         focal = set(T.loc[T["tcr_bearing_cell"], "unit_key"]) if len(T) else set()
+        man = json.load(open(os.path.join(d, "manifest.json"))) if files["manifest.json"] else {}
+        for src in man.get("sources", []):
+            pth = src.get("path")
+            if not pth:
+                continue
+            ok = os.path.exists(pth)
+            det = pth
+            if ok and src.get("bytes") is not None:
+                ok = os.path.getsize(pth) == src["bytes"]; det += " size"
+            if ok and src.get("sha256"):
+                import hashlib
+                h = hashlib.sha256()
+                with open(pth, "rb") as fh:
+                    for b in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(b)
+                ok = h.hexdigest() == src["sha256"]; det += " sha256"
+            check(sec, f"manifest source intact: {os.path.basename(pth)}", ok, det)
+        gene = A.var["feature_class"].to_numpy() == "gene"
         for scheme in ("physical", "graph"):
             f = os.path.join(d, f"shells_{scheme}.h5ad")
             if not os.path.exists(f):
+                check(sec, f"{scheme}: shells file present", not focal,
+                      f"missing with {len(focal)} TCR-bearing cells" if focal else "no TCR-bearing cells: not applicable")
                 continue
             S = ad.read_h5ad(f)
             check(sec, f"{scheme}: obs columns", all(c in S.obs for c in SHELL_REQ))
@@ -86,7 +113,51 @@ def main():
             if args.shells:
                 from xenium_to_standard import read_csr
                 src = read_csr(os.path.join(args.shells, sec, "shells", f"shells_{scheme}.h5"), "raw")
-                check(sec, f"{scheme}: shells = source", src.shape == S.X.shape and abs(src - S.X).sum() == 0)
+                check(sec, f"{scheme}: shells = source copy", src.shape == S.X.shape and abs(src - S.X).sum() == 0)
+            # lognorm recomputed from the raw shell counts
+            raw = S.X.tocsr().astype(np.float64)
+            gt = np.asarray(raw[:, gene].sum(axis=1)).ravel()
+            ln = raw.multiply(np.divide(1e4, gt, out=np.zeros_like(gt), where=gt > 0)[:, None]).tocsr()
+            ln.data = np.log1p(ln.data)
+            L = S.layers["lognorm"].tocsr() if "lognorm" in S.layers else None
+            check(sec, f"{scheme}: lognorm = recomputed", L is not None and L.shape == ln.shape and
+                  (abs(L.astype(np.float64) - ln).max() if L.nnz or ln.nnz else 0) < 1e-4)
+            cfgd = json.loads(S.uns["shell_definition"]) if "shell_definition" in S.uns else {}
+            if args.calls and cfgd.get("calls"):
+                check(sec, f"{scheme}: shells used the --calls folder",
+                      os.path.realpath(cfgd["calls"]).startswith(os.path.realpath(args.calls)), cfgd["calls"])
+            ob = S.obs
+            if scheme == "physical" and cfgd.get("width_um") and len(i0):
+                # independent re-summation of rings from expression + centroids
+                w = float(cfgd["width_um"]); K = int(cfgd["n_physical_rings"])
+                xy = A.obs[["x_um", "y_um"]].to_numpy(float)
+                rng = np.random.default_rng(0)
+                fk = rng.choice(np.array(sorted(set(s0["focal_key"]))), min(args.ring_sample, len(s0)), replace=False)
+                Xr = A.X.tocsr()
+                bad_ = 0
+                for k_ in fk:
+                    fi = A.obs_names.get_loc(k_)
+                    dd = np.linalg.norm(xy - xy[fi], axis=1)
+                    ring = np.maximum(np.ceil(dd / w - 1e-9).astype(int), 1)
+                    ring[fi] = 0
+                    rows_ = np.where(ob["focal_key"].to_numpy() == k_)[0]
+                    for r_ in rows_:
+                        sh = int(ob["shell"].iat[r_])
+                        if sh > K:
+                            continue
+                        mem = np.where((ring == sh) & ((dd <= K * w) | (sh == 0)))[0]
+                        exp_ = np.asarray(Xr[mem].sum(axis=0)).ravel()
+                        bad_ += int(np.abs(exp_ - S.X[r_].toarray().ravel()).sum() > 0)
+                check(sec, "physical: rings re-summed from scratch", bad_ == 0, f"{bad_} rows differ in {len(fk)} focal cells")
+            if scheme == "graph":
+                q = cfgd.get("edge_filter_qc") or {}
+                lm = q.get("length_max_kept_um")
+                if lm:
+                    h = ob["shell"].to_numpy(); dm = pd.to_numeric(ob["dist_max_um"], errors="coerce").to_numpy()
+                    viol = int(np.sum((h > 0) & np.isfinite(dm) & (dm > h * lm + 1e-6)))
+                    check(sec, "graph: dist_max <= hop x longest kept edge", viol == 0, f"{viol} rows; longest kept edge {lm:.1f} um")
+                else:
+                    check(sec, "graph: edge filter recorded", False, "no edge_filter_qc in shell_definition (legacy unfiltered graph)")
         if sheet.get(sec):
             from xenium_shells import read_10x_h5, read_parquet
             pre = os.path.join(args.raw, sheet[sec]["prefix"])
