@@ -5,8 +5,11 @@ Declared before the files were opened for analysis (METHODS.md 7f.10); a FAIL st
 Per puck (author table = SCP1348 other/Puck_<puck>_cell_clones.csv, the authors' annotated beads):
   K1 beads        CELLxGENE obs index == author bead ids (set; order reported)
   K2 coordinates  obsm['spatial'] == author x, y (pixels; max |diff|)
-  K3 author track obs Cell_Type == type, Cell_Type_Max_Weight == maxw, TRB_CDR3 == TRBs, Tissue_Region == spot, RCTD weight
-                  columns == author weights (max |diff|)
+  K3 author track obs Cell_Type == type, Cell_Type_Max_Weight == maxw, Tissue_Region == spot; two representation rules found on
+                  the first run of this check (outputs/qc/20261207_154029_cellxgene_check, logs/scp/cxg_k3diag.txt) and applied
+                  explicitly, both reported: TRB_CDR3 = "<4-digit clone index>_<CDR3 aa>" (prefix stripped before comparing
+                  with TRBs; the called bead set must be identical); RCTD weight columns are row-normalised in CELLxGENE
+                  (rows sum to 1), compared with the author weights divided by their row sum
   K4 counts       X has only non-negative integer values (every stored value); no raw/ or layers
   K5 metadata     donor_id / disease / tissue as in metadata/scp1348_cellxgene.tsv (one value per file)
   K6 p09 only     CELLxGENE X vs the SCP npz (Puck_220408_09_sparse_matrix.npz + genenames_barcodes.csv) on the same beads:
@@ -109,13 +112,25 @@ def main():
             ty = (pd.Series(o["Cell_Type"]).astype(str).to_numpy() == D["type"].astype(str).to_numpy()).mean()
             mw = float(np.nanmax(np.abs(pd.to_numeric(pd.Series(o["Cell_Type_Max_Weight"]), errors="coerce").to_numpy() - D["maxw"].to_numpy(float))))
             norm = lambda v: pd.Series(v).fillna("").astype(str).replace({"nan": "", "None": ""}).to_numpy()
-            tr = (norm(o["TRB_CDR3"]) == norm(D["TRBs"])).mean()
+            raw_trb = norm(o["TRB_CDR3"])
+            pref = pd.Series(raw_trb).str.match(r"^\d{4}_").to_numpy()
+            strip = pd.Series(raw_trb).str.replace(r"^\d{4}_", "", regex=True).to_numpy()
+            tr_raw = (raw_trb == norm(D["TRBs"])).mean()
+            tr = (strip == norm(D["TRBs"])).mean()
+            same_called = bool(((strip != "") == (norm(D["TRBs"]) != "")).all())
+            n_pref = int(pref.sum()); n_call = int((raw_trb != "").sum())
             rg = (norm(o["Tissue_Region"]) == norm(D["spot"])).mean()
-            wd = max(float(np.nanmax(np.abs(col(h, c).to_numpy(float)[pos] - D[c].to_numpy(float)))) for c in W if c in D and c in h["obs"])
-            ok = ty == 1 and tr == 1 and rg == 1 and mw < 1e-5 and wd < 1e-5
+            wc = [c for c in W if c in D and c in h["obs"]]
+            Xw = np.column_stack([col(h, c).to_numpy(float)[pos] for c in wc]); Yw = D[wc].to_numpy(float)
+            wd_raw = float(np.nanmax(np.abs(Xw - Yw)))
+            wd = float(np.nanmax(np.abs(Xw - Yw / Yw.sum(1, keepdims=True))))
+            cx_rs = float(np.median(Xw.sum(1))); au_rs = float(np.median(Yw.sum(1)))
+            ok = ty == 1 and tr == 1 and same_called and n_pref == n_call and rg == 1 and mw < 1e-5 and wd < 1e-6
             add(p, "K3_author_track", "PASS" if ok else "FAIL",
-                f"type agree {ty:.4f}; maxw max|diff| {mw:.2g}; TRB agree {tr:.4f} (author called {int((norm(D['TRBs']) != '').sum())}); "
-                f"region agree {rg:.4f}; weights max|diff| {wd:.2g}")
+                f"type agree {ty:.4f}; maxw max|diff| {mw:.2g}; TRB agree {tr:.4f} after stripping the clone-index prefix "
+                f"({n_pref} of {n_call} values prefixed; verbatim agree {tr_raw:.4f}); same called beads {same_called} "
+                f"(author called {int((norm(D['TRBs']) != '').sum())}); region agree {rg:.4f}; weights max|diff| {wd:.2g} vs row-normalised "
+                f"author weights (verbatim {wd_raw:.2g}; row-sum median cellxgene {cx_rs:.3f}, author {au_rs:.3f})")
             X = csr(h)
             dat = X.data
             isint = bool(np.all(dat == np.round(dat))) and bool((dat >= 0).all())
