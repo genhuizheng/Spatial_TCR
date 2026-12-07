@@ -134,7 +134,11 @@ def fig1(a, out, cmap):
 
 
 def niche_colours(names):
-    return {int(n): NICHE_COL[i % len(NICHE_COL)] for i, n in enumerate(names["niche"])}
+    # semantic: each K=8 niche takes the colour of its dominant coarse type (epithelial niches in browns/grey-violet)
+    sem = {"Epithelial core": "#8C6D31", "Epithelial, immune-admixed": "#C49A6C", "Epithelial-stroma admixed (near cut)": "#9E8FB2",
+           "Fibroblast stroma": COARSE_COL["Fibroblast"], "Vascular (endothelial-rich)": COARSE_COL["Endothelial"],
+           "T-cell-rich": COARSE_COL["T"], "Myeloid-rich": COARSE_COL["Myeloid"], "B/plasma-rich lymphoid aggregate": COARSE_COL["B_plasma"]}
+    return {int(r.niche): sem.get(r.name, NICHE_COL[i % len(NICHE_COL)]) for i, r in enumerate(names.itertuples())}
 
 
 def fig2(a, out, cmap, sections):
@@ -169,20 +173,20 @@ def fig2(a, out, cmap, sections):
         edge = bb["tmo_border_on_tissue_edge"].fillna(False).to_numpy().astype(bool)
         iface = bb["tni_interface"].fillna(False).to_numpy().astype(bool)
         scatter(ax, x[iface], y[iface], "#E0A458", s=0.4)
-        scatter(ax, x[bord & ~edge], y[bord & ~edge], st.PAL["tcr"], s=1.2)
+        scatter(ax, x[bord & ~edge], y[bord & ~edge], st.PAL["mutation"], s=1.2)
         scatter(ax, x[bord & edge], y[bord & edge], st.PAL["model"], s=1.2)
         t_ = o.index.isin(trb)
         ax.scatter(x[t_], y[t_], s=1.5, color="black", lw=0, rasterized=True)
         tni = bb["tni_compartment"].dropna().iloc[0] if bb["tni_compartment"].notna().any() else "n/a"
         mapax(ax, f"boundaries; TRB cells {t_.sum()}\n" + ("no epithelial region" if tni == "no_tumour_region" else
-                                                          f"outline border on tissue edge {edge.sum()}/{bord.sum()}"))
+                                                          f"border on tissue edge {edge.sum()}/{bord.sum()}"))
         info[sec] = dict(trb_cells=int(t_.sum()), tmo_border=int(bord.sum()), tmo_border_on_edge=int(edge.sum()),
                          tni_interface=int(iface.sum()))
     legend_patches(sh, 0.12, leg - 0.05, [(k, v) for k, v in COARSE_COL.items()], ncol=1)
     sh.text(1.9, leg - 0.08, "legacy K=10 colours arbitrary;\nnames: xenium_niches_K10_names.tsv", fontsize=st.FS_SUB,
             color=st.SUBTLE, va="top")
     legend_patches(sh, 3.68, leg - 0.05, [(f"{r.niche} {r.name}", col_new[int(r.niche)]) for r in nm_new.itertuples()], ncol=1)
-    legend_patches(sh, 5.46, leg - 0.05, [("tumour-mass outline border", st.PAL["tcr"]),
+    legend_patches(sh, 5.46, leg - 0.05, [("tumour-mass outline border", st.PAL["mutation"]),
                                           ("  same, on tissue edge", st.PAL["model"]),
                                           ("epithelial/non-epithelial\nniche interface (K=8)", "#E0A458"),
                                           ("TRB TCR-bearing cell", "black")], ncol=1)
@@ -221,7 +225,7 @@ def fig3(a, out, cmap):
     bord = (B["tmo_region"] == "Border").to_numpy() & m
     iface = B["tni_interface"].fillna(False).to_numpy().astype(bool) & m
     ax.scatter(xy[iface, 0], xy[iface, 1], s=2, color="#E0A458")
-    ax.scatter(xy[bord, 0], xy[bord, 1], s=4, color=st.PAL["model"])
+    ax.scatter(xy[bord, 0], xy[bord, 1], s=4, color=st.PAL["mutation"])
     allT = pd.read_parquet(os.path.join(a.b2, "b2_observations.parquet"), columns=["unit_key", "tier_TRB", "cdr3_aa"])
     other = o.index.isin(allT.loc[allT["tier_TRB"], "unit_key"]) & m
     same = o.index.isin(kO) & m
@@ -251,7 +255,7 @@ def fig3(a, out, cmap):
                                     ("graph hop 3", mk(marker="^", markeredgecolor=st.INK)),
                                     ("same CDR3", mk(marker="D", markeredgecolor=st.PAL["model"])),
                                     ("other TRB cell", mk(marker="x", markeredgecolor="black")),
-                                    ("outline border", st.PAL["model"]), ("niche interface", "#E0A458")], ncol=2)
+                                    ("outline border", st.PAL["mutation"]), ("niche interface", "#E0A458")], ncol=2)
     sh.panel("a", 0.02, 3.38); sh.panel("b", 3.3, 3.38)
     sh.save(Path(out), "Fig3_TCR_centred_zoom")
     return dict(section=sec, focal=o.index[f], cdr3=a.cdr3, same_cdr3_cells=int(len(kO)))
@@ -275,7 +279,7 @@ def fig4(a, out):
         ax.set_xlabel("probe owner patient")
         if j == 0:
             ax.set_ylabel("section patient")
-        ax.set_title(f"{ch} probes (box = own patient)", fontsize=st.FS_TITLE, loc="left")
+        ax.set_title(f"{ch} probes\nbox = own patient; white = not on panel", fontsize=st.FS_TITLE, loc="left")
     cb = sh.ax(4.35, 0.8, 0.06, 1.5); plt.colorbar(im, cax=cb)
     cb.set_ylabel("log10 mean T-cell\ndetection rate", fontsize=st.FS_SUB)
     ax = sh.ax(5.6, 0.55, 1.5, 2.0); st.tidy(ax)
