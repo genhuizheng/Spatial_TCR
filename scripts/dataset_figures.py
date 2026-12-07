@@ -168,6 +168,8 @@ def fig_examples(a, E, out):
         c = base[m]
         if len(c):
             c = c.sort_values("same_clone_units_within_r", ascending=False)
+            fresh = c[~c["clonotype_id"].isin([p_[1]["clonotype_id"] for p_ in picks])]  # one clonotype per panel when possible
+            c = fresh if len(fresh) else c
             r_ = c.iloc[len(c) // 4]
             if lab.startswith("non-T next") and r_["origin_evidence"] not in NEAR:
                 lab = "non-T, " + ORIGIN_LAB[r_["origin_evidence"]].split(", ", 1)[-1]
@@ -183,7 +185,7 @@ def fig_examples(a, E, out):
         w = json.loads(S.uns["shell_definition"])["width_um"]
         so = S.obs[S.obs["focal_key"] == r["unit_key"]]
         f = o.index.get_loc(r["unit_key"]); c0 = xy[f]
-        half = max(60.0, 4 * w)
+        half = max(60.0, 3.5 * w)
         win = np.where(np.abs(xy - c0).max(1) < half)[0]
         ax = sh.ax(0.1 + j * 1.78, 0.85, 1.65, 1.65)
         tree = cKDTree(xy); occ = float(np.quantile(tree.query(xy, k=2)[0][:, 1], 0.99))
@@ -192,11 +194,11 @@ def fig_examples(a, E, out):
         fi = np.where(win == f)[0][0]
         nb = Aw[fi].indices
         ax.add_collection(LineCollection([[sub[fi], sub[k]] for k in nb], colors=st.INK, linewidths=0.4))
-        ds = 9 if half <= 60 else dot_size(xy, 1.65, 2 * half, 9)
+        ds = 9 if half <= 60 else 0.45 * dot_size(xy, 1.65, 2 * half, 9)
         ax.scatter(sub[:, 0], sub[:, 1], s=ds, c=o["cell_type_coarse"].iloc[win].astype(str).map(COL).fillna("#EEEEEE").to_numpy(), lw=0)
         same = E[(E["section"] == sec) & (E["clonotype_id"] == r["clonotype_id"])]["unit_key"]
         sm = np.isin(o.index[win], same) & (win != f)
-        ax.scatter(sub[sm, 0], sub[sm, 1], s=ds * 2.4, facecolor="none", edgecolor=st.PAL["model"], lw=0.6)
+        ax.scatter(sub[sm, 0], sub[sm, 1], s=ds * (2.4 if half <= 60 else 1.6), facecolor="none", edgecolor=st.PAL["model"], lw=0.5)
         ax.scatter([c0[0]], [c0[1]], marker="*", s=40, color=st.PAL["model"], lw=0, zorder=5)
         for k in (1, 2, 3):
             ax.add_patch(Circle(c0, k * w, fill=False, ls=st.DASH, lw=st.LW_REF, color=st.RULE))
@@ -208,6 +210,7 @@ def fig_examples(a, E, out):
                f"{where}; shells 1-3: {int(n.get(1, 0))}/{int(n.get(2, 0))}/{int(n.get(3, 0))} units",
                f"same-clone units <= {r['clone_radius_um']:.0f} um: {int(r['same_clone_units_within_r'])}"]
         for i_, t_ in enumerate(txt):
+            t_ = t_ if len(t_) <= 46 else t_[:45] + "."
             sh.text(0.12 + j * 1.78, 0.68 - i_ * st.leading(st.FS_ANNOT), t_, fontsize=st.FS_ANNOT, color=st.SUBTLE)
         rows.append(dict(example=lab, row=int(r.name), section=sec, unit_key=r["unit_key"], clonotype=r["clonotype_id"], label=r["cell_type"],
                          niche=r["niche"], author_structure=r.get("author_structure", ""), ring_width_um=w,
