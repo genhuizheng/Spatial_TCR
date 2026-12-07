@@ -45,7 +45,19 @@ def strs(ds):
     return [x.decode() if isinstance(x, bytes) else str(x) for x in ds[:]]
 
 
-def var_names(h):
+def var_names(h, prefer="gene"):
+    """gene symbols of X columns: var `gene` (the authors' symbol, kept by CELLxGENE curation) if present, else feature_name."""
+    v = h["var"]
+    for c in (prefer, "feature_name"):
+        if c in v:
+            o = v[c]
+            if isinstance(o, h5py.Group):
+                cats = np.array(strs(o["categories"]), dtype=object); return list(cats[o["codes"][:]]), c
+            return strs(o), c
+    return strs(v[v.attrs.get("_index", "_index")]), "_index"
+
+
+def _unused(h):
     v = h["var"]
     if "feature_name" in v:
         o = v["feature_name"]
@@ -123,29 +135,29 @@ def main():
                 rp = pd.Index(bcs).get_indexer(D.index)
                 N = M[rp]
                 C = X[pos]
-                cg = var_names(h)
+                cg, cname = var_names(h)
+                fn, _ = var_names(h, prefer="feature_name")
                 gi = pd.Index(cg)
-                if not gi.is_unique:
-                    add(p, "K6_p09_vs_npz", "FAIL", f"feature_name not unique ({gi.duplicated().sum()} duplicates)")
                 npz_g = pd.Index(genes)
-                shared = [g for g in npz_g.unique() if g in set(cg)]
-                if not npz_g.is_unique:
-                    dup = int(npz_g.duplicated().sum())
-                else:
-                    dup = 0
-                ni = npz_g.get_indexer(shared) if npz_g.is_unique else np.array([np.where(npz_g == g)[0][0] for g in shared])
+                dup_c = set(gi[gi.duplicated()]); dup_n = set(npz_g[npz_g.duplicated()])
+                shared = [g for g in npz_g.unique() if g in set(cg) and g not in dup_c and g not in dup_n]
+                dup = f"npz {len(dup_n)}, cellxgene `{cname}` {len(dup_c)} (feature_name duplicated {int(pd.Index(fn).duplicated().sum())}); duplicated names excluded from the entry comparison"
+                ni = npz_g.get_indexer(shared)
                 ci = gi.get_indexer(shared)
                 diff = (N[:, ni] - C[:, ci]); diff.eliminate_zeros()
                 only_npz = [g for g in npz_g.unique() if g not in set(cg)]
                 only_cxg = [g for g in cg if g not in set(npz_g)]
-                tot_n = float(N.sum()); lost = float(N[:, npz_g.get_indexer(only_npz)].sum()) if npz_g.is_unique and only_npz else np.nan
+                onl_idx = [i for i, g in enumerate(npz_g) if g not in set(cg)]
+                tot_n = float(N.sum()); lost = float(N[:, onl_idx].sum()) if onl_idx else 0.0
+                sh_n = float(N[:, ni].sum()); sh_c = float(C[:, ci].sum()); tot_c = float(C.sum())
                 add(p, "K6_p09_vs_npz", "PASS" if diff.nnz == 0 else "FAIL",
-                    f"beads {len(rp)} (all in npz {bool((rp >= 0).all())}); genes npz {len(npz_g)} (duplicated {dup}), cellxgene {len(cg)}, "
+                    f"beads {len(rp)} (all in npz {bool((rp >= 0).all())}); genes npz {len(npz_g)}, cellxgene {len(cg)}; duplicated: {dup}; "
                     f"shared by symbol {len(shared)}; unequal entries on shared genes {diff.nnz}; genes only in npz {len(only_npz)} "
-                    f"carrying {lost:.0f} of {tot_n:.0f} counts ({lost / tot_n:.4%}); genes only in cellxgene {len(only_cxg)}")
-                Nn = N[:, npz_g.get_indexer(only_npz)] if npz_g.is_unique and only_npz else None
-                rows = [dict(gene=g, side="npz_only", counts=float(Nn[:, k].sum()) if Nn is not None else np.nan) for k, g in enumerate(only_npz)]
-                rows += [dict(gene=g, side="cellxgene_only", counts=float(C[:, gi.get_loc(g)].sum())) for g in only_cxg]
+                    f"carrying {lost:.0f} of {tot_n:.0f} counts ({lost / tot_n:.4%}); genes only in cellxgene {len(only_cxg)}; "
+                    f"shared-gene totals npz {sh_n:.0f} / cellxgene {sh_c:.0f}; cellxgene total {tot_c:.0f}; names matched on `{cname}`")
+                rows = [dict(gene=npz_g[i], side="npz_only", counts=float(N[:, i].sum())) for i in onl_idx]
+                rows += [dict(gene=g, side="cellxgene_only", counts=float(C[:, j].sum())) for j, g in enumerate(cg) if g not in set(npz_g)]
+                rows += [dict(gene=g, side="duplicated_name", counts=np.nan) for g in sorted(dup_c | dup_n)]
                 pd.DataFrame(rows).sort_values("counts", ascending=False).to_csv(os.path.join(a.out, "p09_gene_diff.tsv"), sep="\t", index=False)
     RT = pd.DataFrame(R)
     RT.to_csv(os.path.join(a.out, "cellxgene_check.tsv"), sep="\t", index=False)
