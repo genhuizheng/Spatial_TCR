@@ -171,6 +171,93 @@ def main():
                     check(sec, "raw GEO calls copied verbatim", len(Rs) == len(Rg) and all(same_col(Rs[c], Rg[c]) for c in Rg.columns),
                           f"{len(Rs)} vs {len(Rg)} rows, {Rg.shape[1]} columns")
             del Src, SX
+        if man.get("source_slideseq"):
+            # SCP1348 Slide-TCR-seq: re-read the expression file, the author bead table and the per-UMI TCR table
+            from scipy.spatial import cKDTree
+            from slidetcr_to_standard import CLASSES, HARM, UM_PER_PX, UNIFIED
+            ss = man["source_slideseq"]
+            D = pd.read_csv(ss["cell_clones"], index_col=0); D.index = D.index.astype(str)
+            ids = A.obs["unit_id"].astype(str).to_numpy()
+            check(sec, "units = author-annotated beads", set(ids) == set(D.index) and len(ids) == len(D))
+            D = D.loc[ids]
+            check(sec, "coordinates = author x, y x 0.65 um", np.allclose(D["x"].to_numpy(float) * UM_PER_PX, A.obs["x_um"]) and
+                  np.allclose(D["y"].to_numpy(float) * UM_PER_PX, A.obs["y_um"]))
+            xy_ = A.obs[["x_um", "y_um"]].to_numpy(float)
+            nn_ = np.median(cKDTree(xy_).query(xy_, k=2)[0][:, 1])
+            check(sec, "bead pitch 8-11 um (10 um beads)", 8 <= nn_ <= 11, f"median nn {nn_:.2f} um")
+            check(sec, "author type / region / TRB kept", np.array_equal(D["type"].astype(str).to_numpy(), A.obs["author_cell_type"].astype(str).to_numpy())
+                  and np.array_equal(D["spot"].astype(str).to_numpy(), A.obs["author_region"].astype(str).to_numpy())
+                  and np.array_equal(D["TRBs"].fillna("").astype(str).to_numpy(), A.obs["author_trb"].astype(str).to_numpy()))
+            wc = [c for c in D.columns if c in HARM]
+            Wu = np.zeros((len(D), len(CLASSES)))
+            for c in wc:
+                Wu[:, CLASSES.index(UNIFIED[HARM[c]])] += D[c].to_numpy(float)
+            Wu = Wu / np.maximum(Wu.sum(axis=1, keepdims=True), 1e-300)
+            check(sec, "comp_ = RCTD weights by class / row sum", np.allclose(Wu, A.obs[[f"comp_{c}" for c in CLASSES]].to_numpy(float), atol=1e-6))
+            want = set(zip(ids[D["TRBs"].notna().to_numpy()], D["TRBs"].dropna().astype(str)))
+            got = set(zip(T["unit_id"].astype(str), T["cdr3_aa"].astype(str))) if len(T) else set()
+            check(sec, "source: author TRB calls = observations", want == got, f"{len(want)} vs {len(got)}")
+            if ss["expression_format"] == "npz_csc":
+                import ast
+                z = np.load(ss["expression_file"], allow_pickle=False)
+                gb = pd.read_csv(ss["genes_barcodes"]); genes = ast.literal_eval(gb["Genes"].iat[0]); bcs = ast.literal_eval(gb["Barcodes"].iat[0])
+                M = sparse.csc_matrix((z["data"], z["indices"], z["indptr"]), shape=tuple(z["shape"]))
+                M = M.tocsr() if M.shape[0] == len(bcs) else M.T.tocsr()
+                p_ = pd.Index([b if b.endswith("-1") else b + "-1" for b in bcs]).get_indexer(ids)
+                check(sec, "expression = npz counts", (p_ >= 0).all() and abs(M[p_] - A.X.astype(M.dtype)).sum() == 0)
+                check(sec, "genes = npz gene list", list(genes) == list(A.var["feature_name"].astype(str)))
+                if ss.get("dge_text"):
+                    # the deposited text matrix (genes x beads), compared in full on the converted beads
+                    Xc = A.X.tocsc(); bad_g = 0; ng = 0; names_ok = True
+                    with open(ss["dge_text"]) as fh:
+                        hdr = fh.readline().rstrip("\n").split("\t")[1:]
+                        q_ = pd.Index([b if b.endswith("-1") else b + "-1" for b in hdr]).get_indexer(ids)
+                        for g_, line in enumerate(fh):
+                            nm, rest = line.split("\t", 1)
+                            v = np.fromstring(rest, sep="\t")
+                            names_ok &= g_ < len(genes) and nm == genes[g_]
+                            col = np.zeros(len(ids)); s_, e_ = Xc.indptr[g_], Xc.indptr[g_ + 1]
+                            col[Xc.indices[s_:e_]] = Xc.data[s_:e_]
+                            bad_g += int(not np.array_equal(v[q_], col)); ng += 1
+                    check(sec, "expression = deposited DGE text (all genes)", (q_ >= 0).all() and names_ok and bad_g == 0 and ng == A.n_vars,
+                          f"{bad_g} of {ng} genes differ")
+            else:
+                import h5py
+                with h5py.File(ss["expression_file"], "r") as h:
+                    idx = np.array([b.decode() if isinstance(b, bytes) else str(b) for b in h["obs"]["_index"][:]])
+                    idx = np.array([b if b.endswith("-1") else b + "-1" for b in idx])
+                    p_ = pd.Index(idx).get_indexer(ids)
+                    check(sec, "source: every bead found", (p_ >= 0).all())
+                    check(sec, "source: x, y = author table", np.allclose(h["obs"]["x"][:][p_], D["x"].to_numpy(float)) and
+                          np.allclose(h["obs"]["y"][:][p_], D["y"].to_numpy(float)))
+                    gn = [g.decode() if isinstance(g, bytes) else str(g) for g in h["var"]["_index"][:]]
+                    check(sec, "genes = h5ad var", gn == list(A.var["feature_name"].astype(str)))
+                    o_ = np.argsort(p_); bad_r = 0; Xr = A.X.tocsr()
+                    for s_ in range(0, len(o_), 1000):
+                        sel = o_[s_:s_ + 1000]; ps = p_[sel]  # increasing file rows
+                        B = h["X"][ps[0]:ps[-1] + 1][ps - ps[0]]
+                        bad_r += int(np.abs(B - Xr[sel].toarray()).sum() > 0)
+                    check(sec, "expression = h5ad X", bad_r == 0, f"{bad_r} blocks differ")
+            if ss.get("clone_bcumi"):
+                U = pd.read_csv(ss["clone_bcumi"]); CLx = pd.read_csv(ss["clones_txt"], sep="\t")
+                aa = dict(zip(CLx["cloneId"], CLx["aaSeqImputedCDR3"].astype(str)))
+                tb = U[U["chains"] == "TRB"]
+                um = {}
+                for b_, c_, u_ in zip(tb["bc"].astype(str) + "-1", tb["cloneId"].map(aa), tb["umi"]):
+                    um.setdefault((b_, c_), set()).add(u_)
+                exp_ = np.array([len(um.get((b_, c_), ())) for b_, c_ in zip(T["unit_id"].astype(str), T["cdr3_aa"].astype(str))], float)
+                check(sec, "source: counts = distinct UMIs in clone_bcumi", np.array_equal(exp_, T["count"].to_numpy(float)))
+                rawp = os.path.join(d, "tcr_source_raw.parquet")
+                Rs = pd.read_parquet(rawp) if os.path.exists(rawp) else pd.DataFrame()
+                check(sec, "raw per-UMI table copied verbatim", len(Rs) == len(U) and all(
+                    Rs[c].astype(str).reset_index(drop=True).equals(U[c].astype(str).reset_index(drop=True)) for c in U.columns))
+            for k_, f_ in ss.get("labels", {}).items():
+                with open(f_) as fh:
+                    lb = [x.strip().strip('"') for x in fh.readline().strip().split(",")]
+                    lv = [x.strip().strip('"') for x in fh.readline().strip().split(",")]
+                s_ = pd.Series(lv, index=[x if x.endswith("-1") else x + "-1" for x in lb])
+                check(sec, f"author {k_} kept", np.array_equal(s_.reindex(ids).fillna("").astype(str).to_numpy(),
+                                                             A.obs["author_tcr_" + k_].astype(str).to_numpy()))
         for src in man.get("sources", []):
             pth = src.get("path")
             if not pth:
