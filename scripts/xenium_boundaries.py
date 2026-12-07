@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tumour-stroma and niche-niche boundaries per section (sources: metadata/NICHE_BOUNDARY_METHODS.md).
+"""Tumour-stroma and niche-niche boundaries per section (sources: METHODS.md (local, not in git)).
 
 A. Tumour-stroma interface, SPIAT (Feng et al. 2023 Nat Commun) ported to Python:
    reference cells = --tumour-labels; their alpha hull is computed as the alpha shape (Delaunay

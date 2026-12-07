@@ -10,3 +10,5 @@ __pycache__/
 cfg*.txt
 # reports copied down from TACC with scp (TACC keeps its own copies)
 tacc_reports/
+# markdown notes and reports stay local (user, 2026-12-06)
+*.md

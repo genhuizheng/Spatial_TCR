@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check standardized sections (metadata/STANDARD_FORMAT.md) and, for Xenium, that conversion changed nothing.
+"""Check standardized sections (METHODS.md section 2 (local, not in git)) and, for Xenium, that conversion changed nothing.
 
 Schema checks for every <dir>/<section>/: required files and columns, unique unit keys, numeric
 coordinates, integer raw counts, TCR observations pointing at existing units, shells var equal to

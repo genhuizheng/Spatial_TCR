@@ -3,7 +3,7 @@
 
 Baseline agreed with the lab: cell annotation -> local neighbourhood cell-type composition ->
 K-means -> niche labels. Defaults follow Dai et al. 2025 Nat Genet (Linghua Wang's group); the
-sources and every choice are in metadata/NICHE_BOUNDARY_METHODS.md:
+sources and every choice are in METHODS.md (local, not in git):
   1. For every labelled cell, its neighbourhood is taken within its own section only: all cells
      whose centroid is within --radius um (default 24 um, Dai) of its centroid (--neighbors radius,
      centre included), or its --k nearest cells (--neighbors knn: Schurch k = 10, Seurat k = 30).

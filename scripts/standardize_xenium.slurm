@@ -8,7 +8,7 @@
 #SBATCH -o /scratch/10119/ghzheng/spatial_TCR/logs/standardize_xenium_%j.out
 #SBATCH -e /scratch/10119/ghzheng/spatial_TCR/logs/standardize_xenium_%j.err
 
-# Repackage the Xenium outputs into the standard schema (metadata/STANDARD_FORMAT.md) and check that
+# Repackage the Xenium outputs into the standard schema (METHODS.md section 2 (local, not in git)) and check that
 # nothing changed (scripts/validate_standard.py). Inputs default to the validated runs of 2026-12-03:
 #   CLUSTERS  joint clusters (xenium_cluster_all.py, resolution 0.5)     LABELS  hand labels
 #   CALLS     xenium_probe_validation.py --calls-out                    SHELLS  xenium_shells.slurm run

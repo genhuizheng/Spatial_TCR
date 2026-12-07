@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the existing Xenium outputs to the minimal standard schema (metadata/STANDARD_FORMAT.md).
+"""Convert the existing Xenium outputs to the minimal standard schema (METHODS.md section 2 (local, not in git)).
 
 Nothing is recomputed: the converter only re-packages
   raw counts and centroids   data/raw/GSE300147/<prefix>_{cell_feature_matrix.h5, cells.parquet.gz}

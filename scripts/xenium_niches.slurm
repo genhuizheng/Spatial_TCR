@@ -9,7 +9,7 @@
 #SBATCH -e /scratch/10119/ghzheng/spatial_TCR/logs/xenium_niches_%j.err
 
 # B1 niche atlas (xenium_niches.py) on the standardized Xenium sections, then, when K is given,
-# boundaries (xenium_boundaries.py). Methods and sources: metadata/NICHE_BOUNDARY_METHODS.md.
+# boundaries (xenium_boundaries.py). Methods and sources: METHODS.md (local, not in git).
 #   K scan only:   sbatch scripts/xenium_niches.slurm
 #   chosen K:      K=8 sbatch scripts/xenium_niches.slurm   (fits and scores only that K unless K_RANGE is set)
 # Extra options for xenium_niches.py go in NICHE_ARGS (e.g. NICHE_ARGS="--neighbors knn --k 10 --composition fraction").
