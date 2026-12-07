@@ -219,7 +219,8 @@ def main():
     out = meta.assign(mean_counts=meta["counts_sum"] / meta["n"], mean_area=meta["area_sum"] / meta["n"],
                       top_patient=share.idxmax(1), top_patient_share=share.max(1), patients_ge5pct=(share >= 0.05).sum(1)).join(CM)
     out.index.name = "cluster"
-    out = out.reset_index(); out["cluster_num"] = out["cluster"].astype(int); out = out.sort_values("cluster_num").drop(columns="cluster_num")
+    out = out.reset_index(); out["cluster_num"] = pd.to_numeric(out["cluster"], errors="coerce")  # '' = cells without a cluster
+    out = out.sort_values("cluster_num", na_position="last").drop(columns="cluster_num")
     out.to_csv(os.path.join(a.out, "annot_cluster_markers.tsv"), sep="\t", index=False, float_format="%.4g")
     CP.index.name = "cluster"; CP.to_csv(os.path.join(a.out, "annot_cluster_patient.tsv"), sep="\t")
     N = pd.DataFrame(neigh_rows).fillna(0)
