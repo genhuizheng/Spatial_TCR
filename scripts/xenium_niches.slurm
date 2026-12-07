@@ -21,11 +21,14 @@ P=${PY:-/scratch/10119/ghzheng/conda_envs/confidenceot_20261123/bin/python}
 STD=${STD:-outputs/standard/GSE300147/20261203_123629_1191412}
 RUN=outputs/xenium_niches/$(date +%Y%m%d_%H%M%S)_${SLURM_JOB_ID:-local}
 mkdir -p "$RUN"; git rev-parse HEAD > "$RUN/git_commit.txt" 2>/dev/null
-export OMP_NUM_THREADS=${SLURM_CPUS_ON_NODE:-8} LOKY_MAX_CPU_COUNT=${SLURM_CPUS_ON_NODE:-8}
-echo "$(date) $(hostname) standard $STD -> $RUN"
-"$P" -W ignore scripts/xenium_niches.py --standard "$STD" --out "$RUN/niches" --k-range "${K_RANGE:-4,6,8,10,12,14,16}" \
+# OpenBLAS in this env is built for at most 64 threads; more (gg nodes have 144 cores) segfaults in
+# k-means (job 1191539). Cap every thread pool at 64.
+NT=${SLURM_CPUS_ON_NODE:-8}; [ "$NT" -gt 64 ] && NT=64
+export OMP_NUM_THREADS=$NT OPENBLAS_NUM_THREADS=$NT MKL_NUM_THREADS=$NT LOKY_MAX_CPU_COUNT=$NT
+echo "$(date) $(hostname) threads $NT standard $STD -> $RUN"
+"$P" -u -W ignore scripts/xenium_niches.py --standard "$STD" --out "$RUN/niches" --k-range "${K_RANGE:-4,6,8,10,12,14,16}" \
     ${K:+--K $K} ${NICHE_ARGS:-} || exit 1
 if [ -n "${K:-}" ]; then
-    "$P" -W ignore scripts/xenium_boundaries.py --standard "$STD" --niches "$RUN/niches" --out "$RUN/boundaries" || exit 1
+    "$P" -u -W ignore scripts/xenium_boundaries.py --standard "$STD" --niches "$RUN/niches" --out "$RUN/boundaries" || exit 1
 fi
 echo "$(date) done -> $RUN"
