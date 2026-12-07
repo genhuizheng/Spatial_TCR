@@ -11,7 +11,7 @@
 # B1 niche atlas (xenium_niches.py) on the standardized Xenium sections, then, when K is given,
 # boundaries (xenium_boundaries.py). Methods and sources: metadata/NICHE_BOUNDARY_METHODS.md.
 #   K scan only:   sbatch scripts/xenium_niches.slurm
-#   chosen K:      K=8 sbatch scripts/xenium_niches.slurm
+#   chosen K:      K=8 sbatch scripts/xenium_niches.slurm   (fits and scores only that K unless K_RANGE is set)
 # Extra options for xenium_niches.py go in NICHE_ARGS (e.g. NICHE_ARGS="--neighbors knn --k 10 --composition fraction").
 # Output: outputs/xenium_niches/<time>_<job>/{niches,boundaries}
 
@@ -26,7 +26,7 @@ mkdir -p "$RUN"; git rev-parse HEAD > "$RUN/git_commit.txt" 2>/dev/null
 NT=${SLURM_CPUS_ON_NODE:-8}; [ "$NT" -gt 64 ] && NT=64
 export OMP_NUM_THREADS=$NT OPENBLAS_NUM_THREADS=$NT MKL_NUM_THREADS=$NT LOKY_MAX_CPU_COUNT=$NT
 echo "$(date) $(hostname) threads $NT standard $STD -> $RUN"
-"$P" -u -W ignore scripts/xenium_niches.py --standard "$STD" --out "$RUN/niches" --k-range "${K_RANGE:-4,6,8,10,12,14,16}" \
+"$P" -u -W ignore scripts/xenium_niches.py --standard "$STD" --out "$RUN/niches" --k-range "${K_RANGE:-${K:-4,6,8,10,12,14,16}}" \
     ${K:+--K $K} ${NICHE_ARGS:-} || exit 1
 if [ -n "${K:-}" ]; then
     "$P" -u -W ignore scripts/xenium_boundaries.py --standard "$STD" --niches "$RUN/niches" --out "$RUN/boundaries" || exit 1

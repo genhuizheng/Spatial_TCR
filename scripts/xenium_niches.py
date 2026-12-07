@@ -185,7 +185,7 @@ def main():
     pd.crosstab(niche["niche"], niche["section"]).to_csv(os.path.join(args.out, "niche_by_section.tsv"), sep="\t")
 
     # gene programmes and spatial coherence, section by section
-    gsum, gcnt, coh = None, np.zeros(K), []
+    gsum, gcnt, coh, gnames, gidx, gsec = np.zeros((K, 0)), np.zeros((K, 0)), [], [], {}, {}
     pos = 0
     for s in secs:
         A = ad.read_h5ad(os.path.join(args.standard, s, "expression.h5ad"))
@@ -197,12 +197,22 @@ def main():
         tot = np.asarray(Xg.sum(axis=1)).ravel()
         Xn = Xg.multiply(1e4 / np.maximum(tot, 1)[:, None]).tocsr()
         Xn.data = np.log1p(Xn.data)
-        if gsum is None:
-            gsum = np.zeros((K, int(g.sum()))); gnames = list(A.var_names[g])
+        # gene panels differ between runs (e.g. 399 vs 407 genes): accumulate on the union of gene
+        # names, and count a cell towards a gene's mean only where that gene was measured
+        names_s = list(A.var_names[g])
+        for nm in names_s:
+            if nm not in gidx:
+                gidx[nm] = len(gnames); gnames.append(nm)
+        cols = np.array([gidx[nm] for nm in names_s])
+        for nm in names_s:
+            gsec[nm] = gsec.get(nm, 0) + 1
+        if gsum.shape[1] < len(gnames):
+            pad = len(gnames) - gsum.shape[1]
+            gsum = np.hstack([gsum, np.zeros((K, pad))]); gcnt = np.hstack([gcnt, np.zeros((K, pad))])
         for c in range(K):
             m = l == c
             if m.any():
-                gsum[c] += np.asarray(Xn[m].sum(axis=0)).ravel(); gcnt[c] += m.sum()
+                gsum[c, cols] += np.asarray(Xn[m].sum(axis=0)).ravel(); gcnt[c, cols] += m.sum()
         xy = A.obs[["x_um", "y_um"]].to_numpy(float)
         _, idx = cKDTree(xy).query(xy, k=min(11, n))
         same = (l[idx[:, 1:]] == l[:, None]).mean(axis=1)
@@ -210,12 +220,15 @@ def main():
             m = l == c
             if m.any():
                 coh.append(dict(section=s, niche=c, n_cells=int(m.sum()), mean_same_niche_neighbours=float(same[m].mean())))
-    mean = gsum / np.maximum(gcnt[:, None], 1)
-    allmean = gsum.sum(axis=0) / gcnt.sum()
+    mean = gsum / np.maximum(gcnt, 1)
+    # rank only genes measured in every section: a gene on one panel only would mark whichever niches
+    # that panel's sections dominate (panel effect, not biology)
+    shared = np.array([gsec[nm] == len(secs) for nm in gnames])
+    print(f"genes: {len(gnames)} in the union of panels, {int(shared.sum())} measured in all {len(secs)} sections (ranked)")
     rows = []
     for c in range(K):
-        other = (gsum.sum(axis=0) - gsum[c]) / max(gcnt.sum() - gcnt[c], 1)
-        d = mean[c] - other
+        other = (gsum.sum(axis=0) - gsum[c]) / np.maximum(gcnt.sum(axis=0) - gcnt[c], 1)
+        d = np.where(shared, mean[c] - other, -np.inf)
         for i in np.argsort(-d)[:20]:
             rows.append(dict(niche=c, gene=gnames[i], mean_lognorm=float(mean[c, i]), mean_lognorm_rest=float(other[i]),
                              difference=float(d[i])))
