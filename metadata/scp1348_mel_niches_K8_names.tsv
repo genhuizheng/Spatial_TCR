@@ -1,0 +1,20 @@
+# B1 niche names for SCP1348 melanoma (patient CHY-MEL, axillary lymph-node metastasis before PD-1 inhibitor; pucks 220215_11/13/14,
+#   220408_07/08/09/12; ONE specimen): outputs/niches/SCP1348/20261207_171621_1201505/niches (standard run
+#   outputs/standard/SCP1348/20261207_160202_1201341; 6 pucks from CELLxGENE h5ad, p09 from the SCP npz).
+#   Unit = author-annotated 10 um bead; composition = authors' RCTD weights in 8 classes (comp_*, deconvolution proportions;
+#   Tfh merged into CD4); radius 30 um; fractions; balanced k-means (<= 20000 beads per section); TCR-blind. Same settings as RCC.
+# K rule fixed before the scan (job 1201435): largest K with seed ARI >= 0.9 and mean leave-one-section-out ARI >= 0.9 ->
+#   K = 8 (K 6 and 8 pass; LOSO mean 0.886 / 0.950 / 0.900 / 0.715 / 0.876 for K 4-12; applied mechanically by
+#   logs/adhoc/mel_b1k.sh, decision in <scan run>/k_decision.txt). Between-puck stability within one tumour, NOT cross-patient.
+# compartment: tumour if mean comp_Tumor > 0.5 (niche 0). Author regions (Lobe1 / Lobe2 = the authors' tumour lobes, not
+#   relabelled; Fibrostromal; TLS) and centre-bead author types from logs/scp/mel_K8_regions.txt. The RCTD reference has no
+#   fibroblast / endothelial class. Names describe composition only; no biological claim.
+niche	name	group	compartment	tumour_fraction	top_genes	author_regions
+0	Tumour core	Tumour	tumour	0.52	CALD1,S100B,MLANA,SSBP1,NDUFB2,GBP1,WARS1	Lobe2 0.83, Lobe1 0.16
+1	Myeloid-rich (HLA-II, CXCL9)	Myeloid	non_tumour	0.09	HLA-DRA,CD74,CXCL9,C1QB,HLA-DRB1,APOE,PSAP	Lobe1 0.52, Lobe2 0.35, Fibrostromal 0.14
+2	Plasma-cell-rich stroma	B_plasma	non_tumour	0.02	IGHG1,IGHG3,IGLC2,IGKC,IGLC3,IGHM,IGLV1-47	Fibrostromal 0.69, Lobe1 0.27
+3	Plasma-myeloid mixed	B_plasma	non_tumour	0.04	IGLC2,IGHG3,IGHG1,IGKC,IGLC3,IGHM,IGLV1-47	Lobe1 0.47, Fibrostromal 0.44
+4	Myeloid-tumour mixed (CXCL9, SPP1)	Myeloid	non_tumour	0.22	S100B,CALD1,GBP1,TMSB10,SPP1,NUB1,CXCL9	Lobe2 0.56, Lobe1 0.42
+5	T/B-lymphoid mixed	T	non_tumour	0.06	MALAT1,TXNIP,BTG1,TPT1,RPS3,DCN,PTPRC	Fibrostromal 0.37, Lobe1 0.28, Lobe2 0.19, TLS 0.16
+6	Tumour-rich mixed	Tumour	non_tumour	0.35	CALD1,S100B,GBP1,NUB1,MLANA,SSBP1,WARS1	Lobe2 0.68, Lobe1 0.31
+7	Plasma-myeloid stroma (Lobe1)	B_plasma	non_tumour	0.07	IGLC2,IGKC,IGHG3,IGHG1,IGLC3,IGHM,IGLV1-47	Lobe1 0.66, Fibrostromal 0.20, Lobe2 0.13
