@@ -8,9 +8,20 @@
 #   called MelB melanoma; it is LABEL_ERROR / SUPERSEDED. TRB sharing is never used for identity.
 # Linkage verified before conversion (logs/adhoc/scp_match*.py, outputs logs/scp/): author bead id = barcode + -1 at identical
 #   x, y; clone_bcumi bc + -1 = bead id; mel09 label files = puck 220408_09 (Jaccard 1.0).
-# Not here yet: 220215_11/13/14, 220408_07/08/12 (melanoma; expression only on CELLxGENE, download awaiting approval);
-#   200727_* (TCR only as read-level MiXCR / pickles); normal and mouse pucks (out of scope).
+# Melanoma pucks 220215_11/13/14, 220408_07/08/12 (added 2026-12-07 after the user approved the download): expression = the
+#   CELLxGENE h5ad (data/raw/cellxgene_02b01703/<dataset_version_id>.h5ad, path relative to --root; provenance.tsv has sha256),
+#   checked by scripts/cellxgene_check.py (outputs/qc/20261207_154554_cellxgene_check: beads, coordinates, author track,
+#   integer counts, metadata; p09 CELLxGENE = SCP npz on all shared genes). Author bead table and mel## label files from
+#   SCP1348 (mel07 = 220408_07, mel08 = 220408_08, mel11 = 220215_11, mel12 = 220408_12, mel13 = 220215_13, mel14 =
+#   220215_14; Jaccard 1.0, logs/scp/match.txt). No per-UMI TCR table for any melanoma puck (count = NaN).
+# Not here: 200727_* (TCR only as read-level MiXCR / pickles); normal and mouse pucks (out of scope).
 sample	patient	puck	expression_format	expression_file	genes_barcodes	label_filt_tumor	label_exclusive	clone_bcumi	clones_txt
+Mel_220215_11	CHY-MEL	220215_11	cellxgene_h5ad	../../cellxgene_02b01703/564954ae-1126-47cd-9736-474b61fd390d.h5ad		Fastq/mel11_tcr_labels_filt_tumor.csv	Fastq/mel11_tcr_labels_filt_tumor_exclusive.csv		
+Mel_220215_13	CHY-MEL	220215_13	cellxgene_h5ad	../../cellxgene_02b01703/12115237-b7ac-4295-bd99-0c339e695c24.h5ad		Fastq/mel13_tcr_labels_filt_tumor.csv	Fastq/mel13_tcr_labels_filt_tumor_exclusive.csv		
+Mel_220215_14	CHY-MEL	220215_14	cellxgene_h5ad	../../cellxgene_02b01703/1a25dabe-7559-449d-9db0-3b8d758f6fec.h5ad		Fastq/mel14_tcr_labels_filt_tumor.csv	Fastq/mel14_tcr_labels_filt_tumor_exclusive.csv		
+Mel_220408_07	CHY-MEL	220408_07	cellxgene_h5ad	../../cellxgene_02b01703/ddd93e28-fb8a-491a-b050-76c11fa3d296.h5ad		Fastq/mel07_tcr_labels_filt_tumor.csv	Fastq/mel07_tcr_labels_filt_tumor_exclusive.csv		
+Mel_220408_08	CHY-MEL	220408_08	cellxgene_h5ad	../../cellxgene_02b01703/d799315c-05ca-4d3d-9a85-32647cfaed8a.h5ad		Fastq/mel08_tcr_labels_filt_tumor.csv	Fastq/mel08_tcr_labels_filt_tumor_exclusive.csv		
+Mel_220408_12	CHY-MEL	220408_12	cellxgene_h5ad	../../cellxgene_02b01703/5622f698-5ff3-4e80-969c-006047e08bc3.h5ad		Fastq/mel12_tcr_labels_filt_tumor.csv	Fastq/mel12_tcr_labels_filt_tumor_exclusive.csv		
 Mel_220408_09	CHY-MEL	220408_09	npz_csc	other/Puck_220408_09_sparse_matrix.npz	other/Puck_220408_09_genenames_barcodes.csv	Fastq/mel09_tcr_labels_filt_tumor.csv	Fastq/mel09_tcr_labels_filt_tumor_exclusive.csv
 RCC_220408_13	DAB-RCC	220408_13	h5ad_dense	other/2022-05-15_Puck_220408_13.h5ad				other/Puck_220408_13_clone_bcumi.csv	other/Puck_220408_13_clones.txt
 RCC_220408_14	DAB-RCC	220408_14	h5ad_dense	other/2022-05-17_Puck_220408_14.h5ad				other/Puck_220408_14_clone_bcumi.csv	other/Puck_220408_14_clones.txt

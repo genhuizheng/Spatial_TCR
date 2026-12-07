@@ -10,7 +10,10 @@ x, y; the converter re-checks that every author bead is in the expression file w
 Sources (read only; no pickles):
   expression  MelA_p09: Puck_220408_09_sparse_matrix.npz (+ genenames_barcodes.csv; = matched.digital_expression.txt, which
               validate_standard.py compares in full); MelB: 2022-05-1x_Puck_<puck>.h5ad dense X (integer-valued float32),
-              read in row blocks with h5py and stored as int32 CSR.
+              read in row blocks with h5py and stored as int32 CSR. Melanoma pucks without expression in SCP1348
+              (220215_11/13/14, 220408_07/08/12): CELLxGENE h5ad (expression_format cellxgene_h5ad; sparse raw integer X,
+              symbols = var `gene`, xy = obsm spatial; checked first by scripts/cellxgene_check.py, which found p09 equal to
+              the SCP npz on all 28,747 shared genes; CELLxGENE lacks ~2% of genes, 0.11% of p09 counts).
   author      cell_clones.csv: RCTD weights per type (author_w_*), type (author_cell_type), maxw, TRBs (one CDR3 aa per bead
               or empty), CloneSize (beads of the TRB pooled over the patient's pucks), region `spot` (author_region =
               author_structure, verbatim: MelA Lobe1 / Lobe2 / Fibrostromal / TLS, MelB Tumor / Fibrostromal / TLS; the Lobes
@@ -94,6 +97,29 @@ def expression(root, r, ids, block=2048):
             sys.exit(f"{r['sample']}: {int((pos < 0).sum())} author beads not in {f}")
         X = M[pos]
         n_file, xy = len(bcs), None
+    elif r["expression_format"] == "cellxgene_h5ad":
+        # CELLxGENE curated h5ad (collection 02b01703; scripts/cellxgene_download.py, checked by scripts/cellxgene_check.py):
+        # sparse X of raw integer counts, gene symbols in var `gene` (the authors' symbols), bead xy in obsm['spatial'] (pixels)
+        import h5py
+        with h5py.File(f, "r") as h:
+            dec = lambda ds: [b.decode() if isinstance(b, bytes) else str(b) for b in ds[:]]
+            idx = np.array(dec(h["obs"][h["obs"].attrs.get("_index", "_index")]))
+            g = h["var"]["gene"]
+            genes = list(np.array(dec(g["categories"]), dtype=object)[g["codes"][:]]) if isinstance(g, h5py.Group) else dec(g)
+            if len(set(genes)) != len(genes):
+                sys.exit(f"{r['sample']}: var gene not unique in {f}")
+            x = h["X"]
+            if x.attrs.get("encoding-type") != "csr_matrix":
+                sys.exit(f"{r['sample']}: expected csr X in {f}")
+            M = sparse.csr_matrix((x["data"][:], x["indices"][:], x["indptr"][:]), shape=tuple(x.attrs["shape"]))
+            pos = pd.Index(idx).get_indexer(ids)
+            if (pos < 0).any():
+                sys.exit(f"{r['sample']}: {int((pos < 0).sum())} author beads not in {f}")
+            xy = h["obsm"]["spatial"][:][pos].astype(float)
+            if (M.data < 0).any() or not np.all(M.data == np.round(M.data)):
+                sys.exit(f"{r['sample']}: X is not non-negative integer")
+            X = M[pos]
+            n_file = len(idx)
     else:
         import h5py
         with h5py.File(f, "r") as h:

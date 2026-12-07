@@ -221,6 +221,21 @@ def main():
                             bad_g += int(not np.array_equal(v[q_], col)); ng += 1
                     check(sec, "expression = deposited DGE text (all genes)", (q_ >= 0).all() and names_ok and bad_g == 0 and ng == A.n_vars,
                           f"{bad_g} of {ng} genes differ")
+            elif ss["expression_format"] == "cellxgene_h5ad":
+                import h5py
+                with h5py.File(ss["expression_file"], "r") as h:
+                    dec = lambda ds: [b.decode() if isinstance(b, bytes) else str(b) for b in ds[:]]
+                    idx = np.array(dec(h["obs"][h["obs"].attrs.get("_index", "_index")]))
+                    p_ = pd.Index(idx).get_indexer(ids)
+                    check(sec, "source: every bead found", (p_ >= 0).all())
+                    sxy = h["obsm"]["spatial"][:][p_]
+                    check(sec, "source: x, y = author table", np.allclose(sxy, D[["x", "y"]].to_numpy(float)))
+                    g = h["var"]["gene"]
+                    gn = list(np.array(dec(g["categories"]), dtype=object)[g["codes"][:]]) if isinstance(g, h5py.Group) else dec(g)
+                    check(sec, "genes = cellxgene var gene", gn == list(A.var["feature_name"].astype(str)))
+                    x = h["X"]
+                    M = sparse.csr_matrix((x["data"][:], x["indices"][:], x["indptr"][:]), shape=tuple(x.attrs["shape"]))
+                    check(sec, "expression = cellxgene X", abs(M[p_] - A.X.astype(M.dtype)).sum() == 0)
             else:
                 import h5py
                 with h5py.File(ss["expression_file"], "r") as h:
