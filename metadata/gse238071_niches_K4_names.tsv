@@ -1,0 +1,20 @@
+# B1 niche names for GSE238071 SPTCR-seq + Visium (9 IDH-WT GBM, 1 section each): outputs/niches/GSE238071/20261207_114614_1200501/niches
+#   (job 1200501; standard run outputs/standard/GSE238071/20261207_111706_1200320; unit = spot; each spot's own composition =
+#   marker-score proportions comp_* from metadata/visium_marker_classes_GSE238071.tsv, NOT cell fractions; radius 110 um = centre
+#   spot + 6 neighbours (median 7 spots); fractions; k-means fitted on <= 900 spots per patient (balanced); TCR-blind).
+#   30474 of 31075 in-tissue spots have a niche; the other 601 have no marker counts (no composition).
+# Radius robustness (Spearman, mean over sections): 110-210 um 0.960, 110-310 um 0.944.
+# K rule fixed before the scan (job 1200480, same as GSE328481 / GSE179572): largest K with seed ARI >= 0.9 and LOPO mean >= 0.9;
+#   if none, the K with the highest LOPO mean. No K passed (LOPO mean 0.778 / 0.631 / 0.485 / 0.496 / 0.506 for K 4-12) -> K=4
+#   (seed ARI 0.999, LOPO 0.778, held-out minimum 0.126).
+# compartment: tumour if > 50% of the niche's spots are author IVY cellular tumour (IVY_CT, CTmvp, CTpan, CTpnz, CThbv =
+#   author_structure Tumor). The marker rule of the other datasets is NOT used here: the glial / tumour marker class (GFAP, AQP4,
+#   SOX2, PTPRZ1, BCAN, CHI3L1) is shared by reactive astrocytes and GBM cells, so it is not a tumour call. tumour_fraction below
+#   = fraction of the niche's spots in IVY cellular tumour. The authors' IVY histology itself is a per-spot annotation, not a
+#   cell-level tumour call. No independent H&E check here.
+# Niche 1 is a one-patient niche (UKF313 97%): collagen / mural stroma.
+niche	name	group	compartment	tumour_fraction	top_genes	main_patients
+2	Glial-tumour marker-rich (IVY tumour 56%)	Glia_tumour	tumour	0.56	SEC61G,CHI3L1,PTPRZ1,AQP1,GFAP,EGFR,PTN	UKF259 22%, UKF275 21%, UKF248 18%, UKF260 15%
+0	Oligodendrocyte / white matter	Brain	non_tumour	0.24	MBP,PLP1,TF,PTGDS,PPP1R14A,CNP	UKF334 41%, UKF304 36%, UKF269 12%
+3	Neuronal / grey matter	Brain	non_tumour	0.14	SNAP25,VSNL1,UCHL1,MT-ND2,MT-ND1	UKF296 29%, UKF269 24%, UKF304 22%, UKF334 16%
+1	Collagen / mural stroma (UKF313)	Stroma	non_tumour	0.11	COL3A1,COL1A2,COL1A1,COL6A1,COL6A3,FN1	UKF313 97%
