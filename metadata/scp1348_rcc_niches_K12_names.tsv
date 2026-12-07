@@ -1,0 +1,23 @@
+# B1 niche names for SCP1348 RCC (patient DAB-RCC, lung metastasis after anti-PD-1; pucks 220408_13/14/15/20; ONE specimen):
+#   outputs/niches/SCP1348/20261207_145702_1201096/niches (standard run outputs/standard/SCP1348/20261207_143753_1200949).
+#   Unit = author-annotated 10 um bead; own composition = authors' RCTD weights in 8 classes (comp_*, deconvolution
+#   proportions); radius 30 um (median 19 beads); fractions; balanced k-means (<= 20000 beads per section); TCR-blind.
+# K rule fixed before the scan (job 1200951): largest K with seed ARI >= 0.9 and mean leave-one-out ARI >= 0.9. With one
+#   patient the leave-one-out unit is the SECTION (--group-by section): between-puck stability within one tumour, NOT
+#   cross-patient generalisation. LOSO mean 0.846 / 0.949 / 0.940 / 0.842 / 0.923 for K 4-12 -> K = 12 (K 6 and 8 also pass).
+# compartment: tumour if mean comp_Tumor > 0.5 (niches 1, 8). Author region overlap (fraction of beads) in the names below;
+#   the RCTD reference has no fibroblast / endothelial / alveolar class, so names use the authors' regions and top genes
+#   for those (e.g. niche 6: SFTPC / SFTPB). Names describe composition only; no biological claim.
+niche	name	group	compartment	tumour_fraction	top_genes	author_regions
+0	B-cell / TLS-edge mixed	B_plasma	non_tumour	0.09	IGKC,IGLC2,MALAT1,MGP,IGHA1,IGHG1,IGHG3	Fibrostromal 0.51, TLS 0.47
+1	Tumour core	Tumour	tumour	0.70	IGFBP5,TGFBI,VIM,CP,FRZB,SPP1,ANXA4	Tumor 0.99
+2	Tumour-myeloid mixed	Tumour	non_tumour	0.42	TGFBI,VIM,CP,IGFBP5,SPARCL1,TMSB10,CD74	Tumor 0.88
+3	Plasma-cell-rich stroma	B_plasma	non_tumour	0.09	IGHG1,IGHG3,IGLC2,IGKC,IGHG4,JCHAIN,IGHA1	Fibrostromal 0.90
+4	Myeloid-tumour mixed (CXCL9)	Myeloid	non_tumour	0.27	B2M,CXCL9,TGFBI,TMSB10,CD74,PSAP,TMSB4X	Tumor 0.75, Fibrostromal 0.24
+5	Myeloid-lymphoid stroma	Myeloid	non_tumour	0.10	IGKC,IGHG1,IGLC2,IGHM,IGHG3,PSAP,IGHG4	Fibrostromal 0.71, Tumor 0.26
+6	Alveolar-gene stroma	Epithelial	non_tumour	0.23	SFTPC,SFTPB,MGP,SFTPA2,SFTPA1,MALAT1,IGKC	Fibrostromal 0.75, Tumor 0.24
+7	B-cell-rich (TLS)	B_plasma	non_tumour	0.04	RPLP2,MS4A1,RPS12,LTB,TXNIP,BANK1,RPS3	TLS 0.99
+8	Tumour-rich	Tumour	tumour	0.56	TGFBI,IGFBP5,VIM,CP,FRZB,SPP1,RACK1	Tumor 0.98
+9	Plasma-myeloid stroma	B_plasma	non_tumour	0.11	IGKC,IGHG1,IGLC2,IGHG3,IGHG4,JCHAIN,IGHA1	Fibrostromal 0.84
+10	Myeloid-rich stroma	Myeloid	non_tumour	0.09	PSAP,CTSB,APOE,FTL,B2M,HLA-DRA,CXCL9	Fibrostromal 0.72, Tumor 0.27
+11	T-cell-mixed stroma	T	non_tumour	0.10	MGP,MALAT1,RPS12,IL7R,RPS3,TXNIP,DCN	Fibrostromal 0.92
