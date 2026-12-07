@@ -125,6 +125,7 @@ def load(a):
             T[f"shell_{scheme}_max_shell"] = T["unit_key"].map(n_sh)
             T[f"shell_{scheme}_shell0_key"] = np.where(T["unit_key"].isin(n_sh.index), T["unit_key"] + f":{scheme}:0", "")
         T["expression_file"] = os.path.join(s, "expression.h5ad")
+        T["has_expression"] = T["unit_key"].isin(eo.index)
         obs.append(T)
         print(f"{s}: {len(U)} units with a niche, {len(T)} TCR observations", flush=True)
     return pd.concat(units), pd.concat(obs, ignore_index=True), ncfg, names
@@ -309,6 +310,20 @@ def main():
     E["has_niche"] = E["niche"].notna()
     E["has_shells"] = (E["shell_physical_shell0_key"] != "") & (E["shell_graph_shell0_key"] != "")
     E["complete_A_B1_B2"] = E["has_niche"] & E["has_shells"] & E["nni_boundary_distance_um"].notna()
+    # per-component availability (complete_A_B1_B2 is bookkeeping only; use these for eligibility)
+    E["has_tcr_assignment"] = E["cdr3_aa"].fillna("").astype(str).ne("")
+    E["has_shell_physical"] = E["shell_physical_shell0_key"] != ""; E["has_shell_graph"] = E["shell_graph_shell0_key"] != ""
+    frc = [c for c in E.columns if c.startswith("frac_")]
+    E["has_composition"] = E[frc].notna().any(axis=1) if frc else False
+    for b in ("nni", "tmo", "tni"):
+        bc_ = [c for c in E.columns if c.startswith(b + "_") and ("distance" in c or "region" in c or "compartment" in c)]
+        E[f"has_boundary_{b}"] = E[bc_].notna().any(axis=1) if bc_ else False
+    flg = ["has_tcr_assignment", "has_expression", "has_shell_physical", "has_shell_graph", "has_composition", "has_niche",
+           "has_boundary_nni", "has_boundary_tmo", "has_boundary_tni", "complete_A_B1_B2"]
+    cov = [dict(section=sname, chain=ch, n=len(g), **{f: float(g[f].mean()) for f in flg})
+           for (sname, ch), g in E.groupby(["section", "chain"])]
+    cov.append(dict(section="ALL", chain="ALL", n=len(E), **{f: float(E[f].mean()) for f in flg}))
+    pd.DataFrame(cov).to_csv(os.path.join(a.out, "coverage_by_component.tsv"), sep="	", index=False, float_format="%.4f")
     E.to_parquet(os.path.join(a.out, "tcr_environment.parquet"), index=False)
     E.to_csv(os.path.join(a.out, "tcr_environment.tsv"), sep="\t", index=False, float_format="%.5g")
     dic = []

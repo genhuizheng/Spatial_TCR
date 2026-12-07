@@ -1,24 +1,18 @@
-# SCP1348 Slide-TCR-seq (Liu et al., Broad Single Cell Portal SCP1348), melanoma pucks with both a usable expression matrix
+# SCP1348 Slide-TCR-seq (Liu et al. 2022 Immunity; Broad Single Cell Portal SCP1348): pucks with a usable expression matrix
 # and the authors' per-bead table (other/Puck_<puck>_cell_clones.csv: RCTD weights, type, TRBs, CloneSize, region `spot`).
-# Linkage verified 2026-12-07 before conversion (logs/adhoc/scp_match*.py, outputs logs/scp/), not assumed from names:
-#  - every author bead id is in the expression file with identical x, y (h5ad obs x/y for MelB; npz barcodes = header of
-#    the 3.2 GB matched.digital_expression.txt for p09, 5 genes compared equal); bead ids = barcode + "-1";
-#  - MelB: clone_bcumi bc + "-1" = bead id; the author CDR3 is among the bead's TRB clones (aaSeqImputedCDR3) on 100% of
-#    author TRB beads and is the bead's top-UMI TRB clone on 95-99%; the authors' rule for WHICH beads get a call is not
-#    reproduced (it is neither T type nor a UMI threshold; ~40-60% of called beads are typed Tumor/Myeloid/Plasma);
-#  - patient: inferred, not deposited. TRB Jaccard between pucks 0.11-0.21 within a group and 0.00 between groups;
-#    CloneSize = beads of the TRB pooled over the group's pucks (75-95% exact). Group A = 220215_11/13/14 +
-#    220408_07/08/09/12 (9 RCTD types incl. Tfh), group B = 220408_13/14/15/20 (8 types, "B cell" spelling, no Tfh).
-#  - mel09 label files (Fastq/mel09_tcr_labels_filt_tumor[_exclusive].csv) = puck 220408_09 (Jaccard 1.0 with its beads);
-#    their meaning is undocumented, kept as author_* columns only.
-# Not converted (documented blockers): the other 6 group-A pucks (expression only as pickles, which are not deserialized),
-# the RCC pucks 200727_* (TCR only as read-level MiXCR / pickles / FASTQ), mouse and non-tumour pucks (out of scope).
-# CORRECTION 2026-12-07: MelB_* (220408_13/14/15/20) are renal cell carcinoma lung metastasis after anti-PD-1
-#   (CELLxGENE collection 02b01703-bf1b-48de-b99a-23bef8cccc81; RCC/lung markers in logs/scp/tissue.txt), not melanoma.
-#   The 6 other melanoma pucks have NO expression in SCP1348 (no pickle either); processed h5ad files are on CELLxGENE.
+# Specimen identity (corrected 2026-12-07): patient = the author donor id in the paper's CELLxGENE collection
+#   02b01703-bf1b-48de-b99a-23bef8cccc81 (metadata/scp1348_cellxgene.tsv); full provenance in metadata/specimens.tsv, which the
+#   converter requires. CHY-MEL = cutaneous melanoma, lymph-node metastasis (7 pucks). DAB-RCC = renal cell carcinoma: lung
+#   metastasis after anti-PD-1 (220408_13/14/15/20, 200727_08/09/10) and kidney before anti-PD-1 (200727_12/13).
+#   The first run (outputs/standard/SCP1348/20261207_124742_1200729) used MelA / MelB inferred from TRB sharing and wrongly
+#   called MelB melanoma; it is LABEL_ERROR / SUPERSEDED. TRB sharing is never used for identity.
+# Linkage verified before conversion (logs/adhoc/scp_match*.py, outputs logs/scp/): author bead id = barcode + -1 at identical
+#   x, y; clone_bcumi bc + -1 = bead id; mel09 label files = puck 220408_09 (Jaccard 1.0).
+# Not here yet: 220215_11/13/14, 220408_07/08/12 (melanoma; expression only on CELLxGENE, download awaiting approval);
+#   200727_* (TCR only as read-level MiXCR / pickles); normal and mouse pucks (out of scope).
 sample	patient	puck	expression_format	expression_file	genes_barcodes	label_filt_tumor	label_exclusive	clone_bcumi	clones_txt
-MelA_p09	MelA	220408_09	npz_csc	other/Puck_220408_09_sparse_matrix.npz	other/Puck_220408_09_genenames_barcodes.csv	Fastq/mel09_tcr_labels_filt_tumor.csv	Fastq/mel09_tcr_labels_filt_tumor_exclusive.csv
-MelB_p13	MelB	220408_13	h5ad_dense	other/2022-05-15_Puck_220408_13.h5ad				other/Puck_220408_13_clone_bcumi.csv	other/Puck_220408_13_clones.txt
-MelB_p14	MelB	220408_14	h5ad_dense	other/2022-05-17_Puck_220408_14.h5ad				other/Puck_220408_14_clone_bcumi.csv	other/Puck_220408_14_clones.txt
-MelB_p15	MelB	220408_15	h5ad_dense	other/2022-05-17_Puck_220408_15.h5ad				other/Puck_220408_15_clone_bcumi.csv	other/Puck_220408_15_clones.txt
-MelB_p20	MelB	220408_20	h5ad_dense	other/2022-05-15_Puck_220408_20.h5ad				other/Puck_220408_20_clone_bcumi.csv	other/Puck_220408_20_clones.txt
+Mel_220408_09	CHY-MEL	220408_09	npz_csc	other/Puck_220408_09_sparse_matrix.npz	other/Puck_220408_09_genenames_barcodes.csv	Fastq/mel09_tcr_labels_filt_tumor.csv	Fastq/mel09_tcr_labels_filt_tumor_exclusive.csv
+RCC_220408_13	DAB-RCC	220408_13	h5ad_dense	other/2022-05-15_Puck_220408_13.h5ad				other/Puck_220408_13_clone_bcumi.csv	other/Puck_220408_13_clones.txt
+RCC_220408_14	DAB-RCC	220408_14	h5ad_dense	other/2022-05-17_Puck_220408_14.h5ad				other/Puck_220408_14_clone_bcumi.csv	other/Puck_220408_14_clones.txt
+RCC_220408_15	DAB-RCC	220408_15	h5ad_dense	other/2022-05-17_Puck_220408_15.h5ad				other/Puck_220408_15_clone_bcumi.csv	other/Puck_220408_15_clones.txt
+RCC_220408_20	DAB-RCC	220408_20	h5ad_dense	other/2022-05-15_Puck_220408_20.h5ad				other/Puck_220408_20_clone_bcumi.csv	other/Puck_220408_20_clones.txt

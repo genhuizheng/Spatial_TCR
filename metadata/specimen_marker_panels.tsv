@@ -1,0 +1,11 @@
+# Tumour-lineage marker panels for the sample-level plausibility check (scripts/check_specimens.py). Score = panel CP10k over
+# all units of a section. A panel needs >= 2 of its genes in the feature set, otherwise it is skipped (e.g. Xenium panels).
+# Normal tissue at the site also expresses some of these genes (lung AT2: NKX2-1 / NAPSA; brain glia: SOX2 / OLIG2 / PTPRZ1),
+# so the cross-panel comparison is only a warning; the within-dataset consistency rule is the hard check.
+panel	genes
+melanoma	PMEL,MLANA,TYR,DCT,TYRP1,S100B,MITF
+rcc	CA9,PAX8,PAX2,NDUFA4L2,ANGPTL4
+luad	NKX2-1,NAPSA,SFTA2,SFTA3
+squamous	KRT5,KRT14,KRT6A,KRT17,TP63
+glioma	SOX2,OLIG2,PTPRZ1,OLIG1,EGFR
+breast	GATA3,ESR1,TFF1,SCGB2A2,ANKRD30A

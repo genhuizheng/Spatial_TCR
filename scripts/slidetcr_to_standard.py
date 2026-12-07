@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCP1348 Slide-TCR-seq melanoma pucks (Liu et al., Broad Single Cell Portal SCP1348) -> standard schema (METHODS.md
+"""SCP1348 Slide-TCR-seq pucks, melanoma and RCC (Liu et al., Broad Single Cell Portal SCP1348) -> standard schema (METHODS.md
 section 2) with A shells. Unit = the Slide-seqV2 bead (10 um, near-hexagonal packing) that the authors annotated (a row of
 other/Puck_<puck>_cell_clones.csv); a bead is not a cell and no cell coordinates are made up. Beads in the expression file
 without an author row (failed the authors' RCTD step) are counted in the manifest, not converted.
@@ -23,6 +23,10 @@ Sources (read only; no pickles):
               the full per-UMI table (TRA and TRB) is copied verbatim to tcr_source_raw.parquet. MelA_p09: no per-UMI table
               is deposited, count = NaN (as GSE328481). Co-captured TRA CDR3s on a called bead are listed (co_captured_TRA)
               and are NOT a pairing.
+Specimen identity comes from --specimens (metadata/specimens.tsv, author donor ids via CELLxGENE), never from TRB sharing.
+Evidence: evidence_tier E0-E3 per observation (support for a T cell on the bead; the author call is kept as is) and
+bead_trb_evidence.parquet / qc_trb_evidence.tsv / qc_trb_call_by_umis.tsv (TRB UMIs in the TCR library vs author call vs
+T-cell evidence = author T type or >= 1 T-marker transcript).
 Tiers: tier_all; tier_productive (no * or _ in the CDR3 aa); tier_T = productive AND author T type (CD4, Tfh, Treg, CD8
 Exh., CD8 NonExh.; obs ref_T); tier_T_supported = productive AND (ref_T OR T / TR transcripts on the bead).
 A: shell 0 = focal bead; physical rings of --width um to --max-radius; graph shells = Delaunay hops to --max-hops.
@@ -166,7 +170,12 @@ def main():
     ap.add_argument("--edge-percentile", type=float, default=99.0)
     ap.add_argument("--clone-radius", type=float, default=20.0)
     ap.add_argument("--radii", default="20,30,50")
+    ap.add_argument("--specimens", default="metadata/specimens.tsv",
+                    help="specimen provenance table (scripts/build_specimens.py); every converted section must have a row whose "
+                         "patient_id equals the sheet's patient and whose patient_id_source is not inferred")
     args = ap.parse_args()
+    SP = pd.read_csv(args.specimens, sep="	", comment="#", dtype=str).fillna("")
+    SP = SP[SP["dataset"] == DATASET].set_index("section")
     import anndata as ad
     os.makedirs(args.out, exist_ok=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
@@ -176,6 +185,12 @@ def main():
     for _, r in sheet.iterrows():
         t0 = time.time()
         smp, pat, puck = r["sample"], r["patient"], r["puck"]
+        if smp not in SP.index:
+            sys.exit(f"{smp}: no row in {args.specimens} (specimen provenance is required before conversion)")
+        spec = SP.loc[smp].to_dict()
+        if spec["patient_id"] != pat or spec["section_or_puck"] != puck or "inferred" in spec["patient_id_source"].lower():
+            sys.exit(f"{smp}: sheet patient/puck {pat}/{puck} disagree with {args.specimens} "
+                     f"({spec['patient_id']}/{spec['section_or_puck']}, source {spec['patient_id_source']})")
         d = os.path.join(args.out, smp); os.makedirs(d, exist_ok=True)
         cc_f = os.path.join(args.root, "other", f"Puck_{puck}_cell_clones.csv")
         D, wcols = read_author(cc_f)
@@ -213,6 +228,7 @@ def main():
             "author_region": D["spot"].astype(str).to_numpy(), "author_structure": D["spot"].astype(str).to_numpy(),
             "author_trb": D["TRBs"].fillna("").astype(str).to_numpy(), "author_clone_size": D["CloneSize"].to_numpy(float),
             "unit_T_transcripts": T_cnt, "unit_TR_transcripts": TRc + TRvj, "unit_TR_constant": TRc, "unit_PTPRC": PT, "ref_T": refT,
+            "specimen_id": spec["specimen_id"], "cancer_type": spec["cancer_type"],
         }, index=pd.Index(keys, name="unit_key"))
         for j, c in enumerate(wcols):
             obs["author_w_" + HARM[c]] = Wr[:, j]
@@ -288,6 +304,7 @@ def main():
             for c in ("mixcr_clone_ids", "cdr3_nt", "v_gene", "d_gene", "j_gene", "c_gene", "co_captured_TRA"):
                 Tb[c] = ""
             count_rule = "NaN: no per-UMI table deposited for this puck"
+            G = None
         Tb["clonotype_id"] = DATASET + ":" + pat + ":TRB:" + Tb["cdr3_aa"]
         Tb["clonotype_units"] = Tb["clonotype_id"].map(Tb.groupby("clonotype_id")["i"].nunique()).astype(int)
         isT = refT[Tb["i"].to_numpy()]
@@ -332,6 +349,49 @@ def main():
             paired_chain="", paired_cdr3_aa=""))
         for k in labs:
             O["author_tcr_" + k] = obs["author_tcr_" + k].to_numpy()[ii]
+        # evidence tiers (author calls kept as deposited; the tier only says what independent support the bead has)
+        O["specimen_id"] = spec["specimen_id"]; O["cancer_type"] = spec["cancer_type"]
+        O["t_evidence"] = np.where(isT, "author_T_type", np.where(Tt > 0, "T_marker_transcripts",
+                                   np.where(TR > 0, "TR_transcripts_only", "none")))
+        O["evidence_tier"] = np.where(~prod, "E0_nonproductive", np.where(isT, "E1_called_on_author_T_bead",
+                                      np.where((Tt > 0) | (TR > 0), "E2_called_T_or_TR_transcripts", "E3_called_no_T_evidence")))
+        O["evidence_tier_rule"] = ("E1 productive author call on an author-T (RCTD) bead; E2 productive call on a non-T bead with >= 1 "
+                                   "T-marker or TR transcript; E3 productive call without either; E0 nonproductive CDR3")
+        # bead layer: three separate concepts per author bead (TRB UMIs in the TCR library / author call / T-cell evidence)
+        called = obs["author_trb"].to_numpy() != ""
+        tev = refT | (T_cnt > 0)
+        Bd = pd.DataFrame(dict(section=smp, unit_key=keys, unit_id=ids, author_called=called, author_cdr3=obs["author_trb"].to_numpy(),
+                               ref_T=refT, T_marker_transcripts=T_cnt, TR_transcripts=TRc + TRvj, total_counts=tot,
+                               t_cell_evidence=tev, cell_type=typ))
+        if G is not None:
+            gb = G.sort_values(["uid", "umis"], ascending=[True, False]).groupby("uid")
+            top = gb.first()
+            Bd["trb_umis"] = Bd["unit_id"].map(G.groupby("uid")["umis"].sum()).fillna(0).to_numpy(float)
+            Bd["n_trb_clones"] = Bd["unit_id"].map(G.groupby("uid").size()).fillna(0).to_numpy(float)
+            Bd["top_cdr3"] = Bd["unit_id"].map(top["cdr3_aa"]).fillna("").to_numpy()
+            Bd["top_cdr3_umis"] = Bd["unit_id"].map(top["umis"]).fillna(0).to_numpy(float)
+            Bd["has_trb_umi"] = Bd["trb_umis"] > 0
+            Bd["trb_umi_layer"] = "clone_bcumi.csv (TRB rows, distinct umi per bead x CDR3)"
+        else:
+            for c in ("trb_umis", "n_trb_clones", "top_cdr3_umis"):
+                Bd[c] = np.nan
+            Bd["top_cdr3"] = ""; Bd["has_trb_umi"] = pd.array([pd.NA] * len(Bd), dtype="boolean")
+            Bd["trb_umi_layer"] = "not deposited for this puck"
+        keep_b = Bd["author_called"] | (Bd["has_trb_umi"].fillna(False).astype(bool)) | (Bd["TR_transcripts"] > 0)
+        Bd[keep_b.to_numpy()].to_parquet(os.path.join(d, "bead_trb_evidence.parquet"), index=False)
+        hu = Bd["has_trb_umi"].astype("string").fillna("not_deposited")
+        qe = (pd.DataFrame(dict(has_trb_umi=hu, author_called=Bd["author_called"], t_cell_evidence=Bd["t_cell_evidence"]))
+              .value_counts().rename("beads").reset_index())
+        qe.insert(0, "section", smp)
+        qe.to_csv(os.path.join(d, "qc_trb_evidence.tsv"), sep="	", index=False)
+        if G is not None:
+            bins = pd.cut(Bd["trb_umis"], [-0.5, 0.5, 1.5, 2.5, 4.5, 9.5, np.inf], labels=["0", "1", "2", "3-4", "5-9", ">=10"])
+            qu = Bd.groupby([bins, Bd["t_cell_evidence"]], observed=False).agg(beads=("unit_id", "size"),
+                                                                          called=("author_called", "sum")).reset_index()
+            qu = qu.rename(columns={"trb_umis": "bead_trb_umis_bin"})
+            qu["called_frac"] = qu["called"] / qu["beads"].where(qu["beads"] > 0)
+            qu.insert(0, "section", smp)
+            qu.to_csv(os.path.join(d, "qc_trb_call_by_umis.tsv"), sep="	", index=False, float_format="%.4f")
         O.to_parquet(os.path.join(d, "tcr_observations.parquet"), index=False)
         O.to_csv(os.path.join(d, "tcr_observations.tsv"), sep="\t", index=False, float_format="%.5g")
         qo = O.groupby(["chain", "origin_evidence", "productive"]).agg(observations=("unit_key", "size"), units=("unit_key", "nunique"),
@@ -410,7 +470,8 @@ def main():
                    beads_in_expression_file=int(n_file), beads_not_annotated_by_authors=int(n_file - A.n_obs),
                    linkage=dict(rule="author bead id = expression barcode + '-1'" + (" at identical x, y (re-checked)" if xy_src is not None else
                                                                                        " (npz barcodes; coordinates only in the author table)"),
-                                patient_rule="inferred from TRB sharing between pucks (metadata/scp1348_samples.tsv)"),
+                                patient_rule=f"author donor id ({spec['patient_id_source']}); TRB sharing between pucks is NOT used for identity"),
+                   specimen=spec,
                    coordinates=dict(unit="um", scale_to_um=UM_PER_PX, scale_rule="Slide-seqV2 0.65 um per pixel",
                                     median_nn_um=float(np.median(nn)), p10_nn_um=float(np.percentile(nn, 10))),
                    author_annotation=dict(types=pd.Series(D["type"]).value_counts().to_dict(), region=obs["author_region"].value_counts().to_dict(),

@@ -91,6 +91,10 @@ def main():
                     help="k-means fitted on all cells (Dai) or on an equal number of cells per patient (then all cells assigned)")
     ap.add_argument("--per-patient", type=int, default=20000, help="cells per patient for --fit balanced and the LOPO check")
     ap.add_argument("--lopo", action="store_true", help="leave-one-patient-out transfer ARI per K (patient generalisation)")
+    ap.add_argument("--group-by", choices=("patient", "section"), default="patient",
+                    help="unit of the balanced fit and the leave-one-out check. section = leave-one-SECTION-out, for single-"
+                         "patient specimens: between-section (repeated-measure) stability, NOT cross-patient generalisation; "
+                         "lopo_by_patient.tsv then holds sections (k_scan lopo_unit says which)")
     ap.add_argument("--lopo-reps", type=int, default=1,
                     help="repeat the LOPO check with this many independent subsamples (seeded per repeat, independent of K; "
                          "before E2 the subsample depended on the K loop, so the same K gave different LOPO minima)")
@@ -155,6 +159,9 @@ def main():
         print(f"  {s}: {len(o)} labelled cells")
     F = np.vstack(feats)
     sec_of = np.array(sec_of); pat_of = np.array(pat_of)
+    if args.group_by == "section":
+        pat_of = sec_of.copy()   # every "patient" below is a section (leave-one-section-out)
+        print("group-by section: balanced fit and leave-one-out are over SECTIONS of the same specimen(s), not patients")
     pd.DataFrame(nb_sizes).to_csv(os.path.join(args.out, "neighbourhood_sizes.tsv"), sep="\t", index=False)
     if robust:
         R_ = pd.DataFrame(robust)
@@ -218,7 +225,8 @@ def main():
                          lopo_ari_mean=float(np.mean(lopo)) if lopo else np.nan,
                          lopo_ari_min=float(np.median(lopo_min_reps)) if lopo else np.nan,
                          lopo_ari_min_lo=float(np.min(lopo_min_reps)) if lopo else np.nan,
-                         lopo_ari_min_hi=float(np.max(lopo_min_reps)) if lopo else np.nan, lopo_reps=args.lopo_reps if lopo else 0))
+                         lopo_ari_min_hi=float(np.max(lopo_min_reps)) if lopo else np.nan, lopo_reps=args.lopo_reps if lopo else 0,
+                         lopo_unit=args.group_by))
         r_ = scan[-1]
         print(f"  K={K:3d} inertia {np.mean(inert):.4g}  silhouette {sil:.3f}  FMI seeds {fmi_seed:.3f}  "
               f"ARI seeds {ari_seed:.3f}  ARI halves {ari_sub:.3f}  one-patient niches {r_['niches_one_patient_ge90']}  "
