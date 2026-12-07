@@ -80,6 +80,12 @@ def main():
     ap.add_argument("--subsample", type=int, default=200000, help="cells for silhouette / subsample stability")
     ap.add_argument("--n-init", type=int, default=10)
     ap.add_argument("--samples", default=None)
+    ap.add_argument("--label-map", default=None, help="TSV cell_type -> coarse (e.g. metadata/celltype_coarse_map.tsv); "
+                    "cell types mapped to exclude / unmapped take no part")
+    ap.add_argument("--fit", choices=("all", "balanced"), default="all",
+                    help="k-means fitted on all cells (Dai) or on an equal number of cells per patient (then all cells assigned)")
+    ap.add_argument("--per-patient", type=int, default=20000, help="cells per patient for --fit balanced and the LOPO check")
+    ap.add_argument("--lopo", action="store_true", help="leave-one-patient-out transfer ARI per K (patient generalisation)")
     args = ap.parse_args()
     import anndata as ad
     from sklearn.cluster import KMeans
@@ -94,12 +100,20 @@ def main():
     obs_all = {}
     for s in secs:
         o = ad.read_h5ad(os.path.join(args.standard, s, "expression.h5ad"), backed="r").obs
-        obs_all[s] = o[["unit_id", "section", "patient", "x_um", "y_um", "cell_type"]].copy()
+        obs_all[s] = o[["unit_id", "section", "patient", "x_um", "y_um", "cell_type", "cluster"]].copy()
+        if args.label_map:
+            # map by joint cluster (column `cluster`) or by fine label (column `cell_type`); unmapped -> exclude
+            lm = pd.read_csv(args.label_map, sep="\t", comment="#", dtype=str)
+            key = "cluster" if "cluster" in lm else "cell_type"
+            mp = dict(zip(lm[key], lm["coarse"]))
+            obs_all[s]["cell_type_fine"] = obs_all[s]["cell_type"].astype(str)
+            kv = obs_all[s][key].astype(str).str.replace(r"\.0$", "", regex=True)
+            obs_all[s]["cell_type"] = kv.map(lambda t: mp.get(t, "exclude"))
     types = sorted({t for o in obs_all.values() for t in o["cell_type"].unique() if t not in SKIP})
     tcode = {t: i for i, t in enumerate(types)}
     print(f"{len(secs)} sections; cell types: {', '.join(types)}")
 
-    feats, keys, sec_of, nb_sizes, robust = [], [], [], [], []
+    feats, keys, sec_of, pat_of, nb_sizes, robust, nbsz = [], [], [], [], [], [], []
     for s in secs:
         o = obs_all[s]
         o = o[~o["cell_type"].isin(SKIP)]
@@ -107,6 +121,7 @@ def main():
         codes = np.array([tcode[t] for t in o["cell_type"].astype(str)], dtype=np.int64)
         M = neighbourhoods(xy, codes, len(types), args.neighbors, args.k, args.radius, not args.exclude_center)
         size = M.sum(axis=1)
+        nbsz.append(np.asarray(size).ravel())  # cells within the radius incl. the centre (density)
         nb_sizes.append(dict(section=s, n_cells=len(o), median_neighbourhood=float(np.median(size)),
                              p10=float(np.percentile(size, 10)), p90=float(np.percentile(size, 90))))
         if args.robust_radii and args.neighbors == "radius":
@@ -121,10 +136,10 @@ def main():
         if args.composition == "fraction":
             tot = M.sum(axis=1, keepdims=True)
             M = np.divide(M, tot, out=np.zeros_like(M), where=tot > 0)
-        feats.append(M); keys += list(o.index); sec_of += [s] * len(o)
+        feats.append(M); keys += list(o.index); sec_of += [s] * len(o); pat_of += list(o["patient"].astype(str))
         print(f"  {s}: {len(o)} labelled cells")
     F = np.vstack(feats)
-    sec_of = np.array(sec_of)
+    sec_of = np.array(sec_of); pat_of = np.array(pat_of)
     pd.DataFrame(nb_sizes).to_csv(os.path.join(args.out, "neighbourhood_sizes.tsv"), sep="\t", index=False)
     if robust:
         R_ = pd.DataFrame(robust)
@@ -140,13 +155,18 @@ def main():
 
     rng = np.random.default_rng(0)
     sub = rng.choice(len(F), min(args.subsample, len(F)), replace=False)
+    pats = sorted(set(pat_of), key=lambda x: int(x) if x.isdigit() else x)
+    pidx = {p: np.where(pat_of == p)[0] for p in pats}
+    bal = np.concatenate([rng.choice(pidx[p], min(args.per_patient, len(pidx[p])), replace=False) for p in pats])
+    print(f"patients {len(pats)}; cells per patient " + ", ".join(f"{p}:{len(pidx[p])}" for p in pats) +
+          ("; fit on all cells" if args.fit == "all" else f"; fit on {len(bal)} cells (<= {args.per_patient} per patient)"))
     scan = []
     fits = {}
     for K in [int(x) for x in args.k_range.split(",")]:
         labs, inert = [], []
         for seed in range(args.seeds):
-            km = KMeans(n_clusters=K, n_init=args.n_init, random_state=seed).fit(F)
-            labs.append(km.labels_); inert.append(km.inertia_)
+            km = KMeans(n_clusters=K, n_init=args.n_init, random_state=seed).fit(F if args.fit == "all" else F[bal])
+            labs.append(km.labels_ if args.fit == "all" else km.predict(F)); inert.append(km.inertia_)
             if seed == 0:
                 fits[K] = km
         ari_seed = np.mean([adjusted_rand_score(labs[0], l) for l in labs[1:]]) if len(labs) > 1 else np.nan
@@ -158,12 +178,28 @@ def main():
         kb = KMeans(n_clusters=K, n_init=args.n_init, random_state=12).fit(F[b])
         ari_sub = adjusted_rand_score(ka.predict(F[sub]), kb.predict(F[sub]))
         sil = silhouette_score(F[sub[:50000]], labs[0][sub[:50000]])
+        # patient diagnostics: patient-specific niches, per-patient seed stability, leave-one-patient-out
+        share = pd.crosstab(labs[0], pat_of, normalize="index")
+        per_pat_ari = [adjusted_rand_score(labs[0][pidx[p]], labs[1][pidx[p]]) for p in pats] if len(labs) > 1 else [np.nan]
+        lopo = []
+        if args.lopo:
+            for p in pats:
+                tr = np.concatenate([rng.choice(pidx[q], min(args.per_patient, len(pidx[q])), replace=False) for q in pats if q != p])
+                te = rng.choice(pidx[p], min(args.per_patient, len(pidx[p])), replace=False)
+                kl = KMeans(n_clusters=K, n_init=args.n_init, random_state=21).fit(F[tr])
+                lopo.append(adjusted_rand_score(labs[0][te], kl.predict(F[te])))
         scan.append(dict(K=K, inertia=float(np.mean(inert)), silhouette=float(sil), fmi_between_seeds=float(fmi_seed),
                          ari_between_seeds=float(ari_seed),
-                         ari_between_halves=float(ari_sub), min_niche_fraction=float(np.bincount(labs[0], minlength=K).min() / len(F))))
+                         ari_between_halves=float(ari_sub), min_niche_fraction=float(np.bincount(labs[0], minlength=K).min() / len(F)),
+                         niches_one_patient_ge90=int((share.max(axis=1) >= 0.9).sum()),
+                         niches_ge3_patients_ge5pct=int(((share >= 0.05).sum(axis=1) >= 3).sum()),
+                         per_patient_seed_ari_min=float(np.nanmin(per_pat_ari)),
+                         lopo_ari_mean=float(np.mean(lopo)) if lopo else np.nan, lopo_ari_min=float(np.min(lopo)) if lopo else np.nan))
+        r_ = scan[-1]
         print(f"  K={K:3d} inertia {np.mean(inert):.4g}  silhouette {sil:.3f}  FMI seeds {fmi_seed:.3f}  "
-              f"ARI seeds {ari_seed:.3f}  ARI halves {ari_sub:.3f} "
-              f"({time.time() - t0:.0f} s)")
+              f"ARI seeds {ari_seed:.3f}  ARI halves {ari_sub:.3f}  one-patient niches {r_['niches_one_patient_ge90']}  "
+              f"per-patient seed ARI min {r_['per_patient_seed_ari_min']:.3f}  LOPO ARI mean {r_['lopo_ari_mean']:.3f} "
+              f"min {r_['lopo_ari_min']:.3f} ({time.time() - t0:.0f} s)", flush=True)
     pd.DataFrame(scan).to_csv(os.path.join(args.out, "k_scan.tsv"), sep="\t", index=False)
     cfg = dict(vars(args), cell_types=types, n_cells=int(len(F)), sections=secs, scan=scan,
                created=time.strftime("%Y-%m-%dT%H:%M:%S"))
@@ -173,8 +209,8 @@ def main():
         return
 
     K = args.K
-    km = fits.get(K) or KMeans(n_clusters=K, n_init=args.n_init, random_state=0).fit(F)
-    lab = km.labels_
+    km = fits.get(K) or KMeans(n_clusters=K, n_init=args.n_init, random_state=0).fit(F if args.fit == "all" else F[bal])
+    lab = km.predict(F) if args.fit == "balanced" else km.labels_
     niche = pd.DataFrame({"unit_key": keys, "section": sec_of, "niche": lab})
     niche.to_csv(os.path.join(args.out, "niches.tsv.gz"), sep="\t", index=False)
     tot_ = Fc.sum(axis=1, keepdims=True)
@@ -183,13 +219,19 @@ def main():
     comp.index.name = "niche"
     comp.to_csv(os.path.join(args.out, "niche_composition.tsv"), sep="\t", float_format="%.4f")
     pd.crosstab(niche["niche"], niche["section"]).to_csv(os.path.join(args.out, "niche_by_section.tsv"), sep="\t")
+    pb = pd.crosstab(lab, pat_of)
+    pb.index.name = "niche"
+    pb.to_csv(os.path.join(args.out, "niche_by_patient.tsv"), sep="\t")
+    dens = pd.DataFrame({"niche": lab, "nb": np.concatenate(nbsz)}).groupby("niche")["nb"].describe()[["mean", "25%", "50%", "75%"]]
+    dens.columns = ["neighbourhood_cells_mean", "p25", "median", "p75"]
+    dens.to_csv(os.path.join(args.out, "niche_density.tsv"), sep="\t", float_format="%.2f")
 
     # gene programmes and spatial coherence, section by section
     gsum, gcnt, coh, gnames, gidx, gsec = np.zeros((K, 0)), np.zeros((K, 0)), [], [], {}, {}
     pos = 0
     for s in secs:
         A = ad.read_h5ad(os.path.join(args.standard, s, "expression.h5ad"))
-        A = A[~A.obs["cell_type"].isin(SKIP)]
+        A = A[A.obs_names.isin(set(obs_all[s].index[~obs_all[s]["cell_type"].isin(SKIP)]))]
         n = A.n_obs
         l = lab[pos:pos + n]; pos += n
         g = A.var["feature_class"].to_numpy() == "gene"

@@ -1,0 +1,45 @@
+# Shared coarse cell-type ontology v1 (2026-12-07) for the joint Leiden clusters r0.5 (job 1187208).
+# Used by xenium_niches.py --label-map (mapping by cluster). Fine hand labels (metadata/xenium_joint_labels_r0.5.tsv)
+# are kept unchanged as cell_type_fine; author Xenium annotations were not released, so every label is derived.
+# Evidence: outputs/audit/20261206_203409_e1_tcr_annot (annot_cluster_markers / _neighbours / _coexpression /
+# _patient_immune; downloaded to tacc_reports/e1/annot_1198749).
+# Epithelial = malignant + non-malignant epithelium: every epithelial/tumour cluster is >= 94% one patient,
+#   no CNV / histology is available, so "Tumor" vs "Epithelial" is not separable here (fine labels kept as putative).
+# Cluster 10 (fine label Myeloid) moved to Epithelial: 99.8% DC-marker detection but 97.9% Tumor-1 markers and 88.6%
+#   epithelial markers in the same cells, p9 only, 63% Tumor-1 neighbours (tumour cells with DC-probe signal or
+#   doublets; flagged). Cluster 1 and the median-1-count clusters stay excluded (low quality, mixed neighbours).
+cluster	fine_label	coarse	confidence	evidence
+0	B	B_plasma	medium	MS4A1/CD79A/MZB1 42%; also stromal/endothelial genes; 96% p1 (tonsil, lymphoid tissue)
+1	exclude	exclude	low_quality	113k cells, mean 25 counts; neighbours mixed (Tumor 2 35%, Myeloid 14%)
+2	Myeloid	Myeloid	high	CD14/CD68/CD163 81%; 7 patients
+3	Fibroblast	Fibroblast	high	PDGFRB 94%; 5 patients >= 5%
+4	Epithelial 2	Epithelial	medium	EPCAM/KRT7/SOX2 91%; 99% p23
+5	B	B_plasma	medium	B/plasma 80%; mast genes 29% (mixed); 7 patients
+6	T	T	high	CD3D/CD3E/CD2 76%; epithelial transcripts in 48% (spillover); 4 patients >= 5%
+7	Tumor 1	Epithelial	medium	epithelial 90%, proliferation 99.8%; 99.8% p9
+8	Endothelial	Endothelial	high	PECAM1/VWF/CLEC14A 90%; 9 patients
+9	Tumor 2	Epithelial	medium	epithelial 63%; myeloid/DC genes 48-63%; neighbours 79% Tumor 2; p17 78%
+10	Myeloid	Epithelial	low_flagged	DC markers 99.8% + Tumor-1 markers 97.9% + epithelial 88.6% in the same cells; p9 only
+11	Tumor 2	Epithelial	medium	epithelial 60%; myeloid genes 76%; 94% p28
+12	Tumor 2	Epithelial	medium	epithelial 64%, proliferation 96%; 99% p9; neighbours Tumor 2 59% / Tumor 1 31%
+13	Epithelial 1	Epithelial	medium	epithelial 97%; PTPRC 26% (immune cells likely absorbed); 99.6% p12
+14	Epithelial 2	Epithelial	medium	epithelial 87%; 99% p13
+15	Tumor 2	Epithelial	medium	epithelial 95%; 99% p19
+16	Tumor 2	Epithelial	low	epithelial 39%; 97% p20
+17	Tumor 2	Epithelial	low	epithelial 31%; 98% p10
+18	exclude	exclude	low_quality	median 1 count
+19	exclude	exclude	low_quality	median 1 count
+20	exclude	exclude	low_quality	median 1 count
+21	exclude	exclude	low_quality	median 1 count
+22	exclude	exclude	low_quality	median 1 count
+23	exclude	exclude	low_quality	median 1 count
+24	exclude	exclude	low_quality	median 1 count
+25	exclude	exclude	low_quality	median 1 count
+26	exclude	exclude	low_quality	median 1 count
+27	exclude	exclude	low_quality	median 1 count
+28	exclude	exclude	low_quality	median 1 count
+29	exclude	exclude	low_quality	median 1 count
+30	exclude	exclude	low_quality	median 1 count
+31	exclude	exclude	low_quality	median 1 count
+32	exclude	exclude	low_quality	median 1 count
+33	exclude	exclude	low_quality	median 1 count
