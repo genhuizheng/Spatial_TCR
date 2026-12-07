@@ -7,8 +7,10 @@ Read-only on data/raw and outputs/visium_tcr; writes --out/<section>/ only. One 
 Sources (checked 2026-12-07): filtered_feature_bc_matrix.h5 (in-tissue spots, integer UMI counts, 36,601 genes with
 some duplicated names: var_names made unique, gene_ids kept as feature_id); spatial.tar.gz (tissue_positions_list.csv
 without header = barcode, in_tissue, array_row, array_col, pxl_row_in_fullres, pxl_col_in_fullres; scalefactors_json
-spot_diameter_fullres). Coordinates: x_um = pxl_col * 55 / spot_diameter_fullres, y_um = pxl_row * the same (10x spot
-diameter 55 um). TRB: outputs/visium_tcr/<pt>/spot_clone_long.tsv (our reproduction of the published pipeline,
+spot_diameter_fullres). Coordinates: x_um = pxl_col * s, y_um = pxl_row * s, s = 100 um / median pixel distance between
+lattice neighbours (same array_row, array_col + 2; Visium centre spacing 100 um). The scalefactors' spot_diameter_fullres
+is NOT used for the scale: at the lattice scale it is ~65 um, not the 55 um spot (first run 1200154 used 55 / diameter and
+gave an 84.5 um spacing; superseded). It is kept in the manifest. TRB: outputs/visium_tcr/<pt>/spot_clone_long.tsv (our reproduction of the published pipeline,
 whhudson/spatialTCR + MiXCR, test output matched the authors'); rows with chain TRB only (IG chains are BCR). Spots
 outside the tissue are counted in the manifest and not kept. Matched scTCR links: outputs/sctcr_link/spot_links.tsv
 (exact TRB CDR3 nt match to the patient's own 10x VDJ; gives the cell-level TRA of the linked clonotype).
@@ -69,6 +71,15 @@ def read_spatial(tar_path):
     for c in P.columns[1:]:
         P[c] = P[c].astype(int)
     return P.set_index("barcode"), sf, pos_name
+
+
+def lattice_um_per_px(P):
+    """100 um / median pixel distance between horizontal lattice neighbours (array_col + 2, same array_row), all spots."""
+    q = P.reset_index().set_index(["array_row", "array_col"])[["pxl_row", "pxl_col"]]
+    nb = q.copy(); nb.index = pd.MultiIndex.from_arrays([q.index.get_level_values(0), q.index.get_level_values(1) - 2])
+    j = q.join(nb, rsuffix="_nb", how="inner")
+    d = np.hypot(j["pxl_row"] - j["pxl_row_nb"], j["pxl_col"] - j["pxl_col_nb"])
+    return 100.0 / float(np.median(d)), int(len(d))
 
 
 def main():
@@ -137,7 +148,8 @@ def main():
         Pp = P.loc[bc]
         if (Pp["in_tissue"] != 1).any():
             print(f"  {smp}: {(Pp['in_tissue'] != 1).sum()} matrix spots flagged out of tissue (kept as in the matrix)")
-        scale = SPOT_UM / float(sf["spot_diameter_fullres"])
+        scale, n_pairs = lattice_um_per_px(P)
+        diam_um = float(sf["spot_diameter_fullres"]) * scale
         xy = np.c_[Pp["pxl_col"].to_numpy(float), Pp["pxl_row"].to_numpy(float)] * scale
         keys = np.array([f"{DATASET}:{smp}:{b}" for b in bc])
         W = np.minimum(S / q99, 1.0)
@@ -165,8 +177,9 @@ def main():
         var = pd.DataFrame({"feature_id": gid, "feature_name": sym, "feature_class": "gene",
                             "tcr_gene": [bool(TR_VJ.match(g) or g in TR_CONST) for g in sym]}, index=pd.Index(vn, name="feature"))
         A = ad.AnnData(X=X, obs=obs, var=var)
-        A.uns["coordinates"] = json.dumps(dict(unit="um", scale_to_um=scale, source=f"{pos_name} pxl_col / pxl_row x 55 um / "
-                                               f"spot_diameter_fullres {sf['spot_diameter_fullres']:.4f}", spot_diameter_um=SPOT_UM))
+        A.uns["coordinates"] = json.dumps(dict(unit="um", scale_to_um=scale, source=f"{pos_name} pxl_col / pxl_row x 100 um / median "
+                                               f"lattice-neighbour pixel distance ({n_pairs} pairs)", spot_diameter_um=SPOT_UM,
+                                               spot_diameter_fullres_at_lattice_scale_um=diam_um))
         A.uns["provenance"] = json.dumps(dict(dataset=DATASET, section=smp, patient=pat, converter="visium_to_standard.py",
                                               git_commit=commit, source=os.path.join(args.raw, r["h5"])))
         A.write_h5ad(os.path.join(d, "expression.h5ad"), compression="gzip")
@@ -302,7 +315,9 @@ def main():
                    platform="10x Visium (55 um spots) + spatial TRB-seq from the same cDNA (Sudmeier/Hudson 2022)", unit_type="visium_spot",
                    n_units=int(A.n_obs), n_features=int(A.n_vars), source_10x_h5=os.path.join(args.raw, r["h5"]),
                    source_spatial_tar=os.path.join(args.raw, r["spatial_tar"]), source_tcr_long=tsrc,
-                   coordinates=dict(unit="um", scale_to_um=scale, spot_diameter_fullres=float(sf["spot_diameter_fullres"]),
+                   coordinates=dict(unit="um", scale_to_um=scale, scale_rule="100 um / median lattice-neighbour pixel distance",
+                                    lattice_pairs=n_pairs, spot_diameter_fullres=float(sf["spot_diameter_fullres"]),
+                                    spot_diameter_fullres_um_at_lattice_scale=diam_um,
                                     median_nn_um=float(np.median(nn))),
                    author_annotation="none deposited", marker_classes=used, marker_q99=dict(zip(classes, map(float, q99))),
                    tcr=dict(call_rule="spatial TRB-seq UMIs per spot barcode", n_observations=int(len(O)), n_tcr_bearing_cells=int(O["unit_key"].nunique()),

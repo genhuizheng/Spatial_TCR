@@ -104,18 +104,21 @@ def main():
         if man.get("source_10x_h5") and os.path.exists(man["source_10x_h5"]):
             # Visium (GSE179572): compare with the 10x matrix, the spatial tar and the TRB spot table
             import scanpy as sc
-            from visium_to_standard import read_spatial
+            from scipy.spatial import cKDTree
+            from visium_to_standard import lattice_um_per_px, read_spatial
             Src = sc.read_10x_h5(man["source_10x_h5"])
             bc = np.array(Src.obs_names.astype(str))
             pos_ = pd.Index(bc).get_indexer(A.obs["unit_id"].astype(str))
+            nn_ = cKDTree(A.obs[["x_um", "y_um"]].to_numpy(float)).query(A.obs[["x_um", "y_um"]].to_numpy(float), k=2)[0][:, 1]
+            check(sec, "spot spacing 100 um", abs(np.median(nn_) - 100) < 1, f"median nn {np.median(nn_):.2f} um")
             check(sec, "source: every spot found", (pos_ >= 0).all() and len(pos_) == Src.n_obs)
             check(sec, "source: gene ids equal", list(Src.var["gene_ids"].astype(str)) == list(A.var["feature_id"].astype(str)))
             SX = sparse.csr_matrix(Src.X)[pos_]
             check(sec, "expression = source counts", abs(SX - A.X.astype(SX.dtype)).sum() == 0)
             P, sf, _ = read_spatial(man["source_spatial_tar"])
-            sc_ = 55.0 / float(sf["spot_diameter_fullres"])
+            sc_ = lattice_um_per_px(P)[0]
             Pp = P.loc[A.obs["unit_id"].astype(str)]
-            check(sec, "coordinates = tissue positions x 55 um / spot diameter",
+            check(sec, "coordinates = tissue positions x lattice scale (100 um spacing)",
                   np.allclose(Pp["pxl_col"].to_numpy(float) * sc_, A.obs["x_um"]) and np.allclose(Pp["pxl_row"].to_numpy(float) * sc_, A.obs["y_um"]),
                   f"scale {sc_:.5f}")
             Lg = pd.read_csv(man["source_tcr_long"], sep="\t", dtype={"barcode": str, "cdr3_nt": str})
