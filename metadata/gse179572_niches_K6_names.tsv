@@ -1,0 +1,20 @@
+# B1 niche names for GSE179572 Visium brain metastases (6 patients, 1 section each): outputs/niches/GSE179572/20261207_102945_1200161/niches
+#   (job 1200161; standard run outputs/standard/GSE179572/20261207_102458_1200156; unit = spot; each spot's own composition =
+#   marker-score proportions comp_* from metadata/visium_marker_classes_GSE179572.tsv, NOT cell fractions; radius 110 um = centre
+#   spot + 6 neighbours (median 7 spots); fractions; k-means fitted on <= 900 spots per patient (balanced); TCR-blind).
+# Radius robustness (Spearman): 110-210 um 0.952, 110-310 um 0.928.
+# K rule fixed before the scan (job 1200159, same as GSE328481): largest K with seed ARI >= 0.9 and LOPO mean >= 0.9; if none, the
+#   K with the highest LOPO mean. No K passed (LOPO mean 0.62 / 0.67 / 0.46 / 0.39 / 0.43 for K 4-12) -> K=6 (seed ARI 0.994,
+#   LOPO 0.672; held-out pt19 0.36, pt24 0.39). Six different primaries (lung adeno x3, melanoma, clear-cell RCC, breast) make the
+#   niches largely patient-specific: 4 of 6 niches have >= 64% of their spots from one patient.
+# compartment: mean Tumour marker-score proportion > 0.5 = tumour (same rule as the other datasets, not hand-edited). KNOWN
+#   MISCALL: niches 0 and 5 (pt24, clear-cell RCC) carry a renal tumour programme (GPX3, SAA1, CRYAB, FXYD2, NUPR1) but the pooled
+#   tumour markers (EPCAM/KRT/CA9/PAX8/melanocytic) score low there, so they are "Myeloid" and non_tumour by the rule; tni for pt24
+#   and pt15 (no tumour niche) is therefore not interpretable. No H&E check.
+niche	name	group	compartment	tumour_fraction	top_genes	main_patients
+3	Tumour-rich	Tumour	tumour	0.68	MUCL1,S100A7,AZGP1,S100A8,APOD,PIP,ERBB2	pt26 64%, pt27 25%, pt16 11%
+1	Tumour/stroma mixed (borderline)	Tumour	non_tumour	0.44	AZGP1,S100A9,S100A6,MUCL1,MT2A	pt26 46%, pt27 29%, pt16 18%
+2	Plasma/myeloid/stroma	Lymphoid	non_tumour	0.09	IGKC,IGHG3,IGHG4,IGHG1,IGLC1	pt15 68%, pt16 25%
+4	Brain parenchyma (glia)	Brain	non_tumour	0.21	MBP,PLP1,GFAP,SERPINA3,CLU	pt19 67%, pt26 28%
+0	Myeloid-marker, renal tumour programme (pt24)	Myeloid	non_tumour	0.24	GPX3,SAA1,CRYAB,SOD2,SAA2,FXYD2	pt24 94%
+5	Myeloid-rich, renal tumour programme (pt24)	Myeloid	non_tumour	0.13	GPX3,SAA1,CRYAB,SPP1,HP,SOD2	pt24 92%
