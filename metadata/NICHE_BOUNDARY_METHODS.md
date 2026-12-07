@@ -59,7 +59,54 @@ graph hops to the nearest boundary cell of its own niche region, and the nearest
 Spatially connected niche regions = connected components of the same-niche subgraph with ≥ 250
 cells (`connected_components`, min_cells = 250); smaller pieces are reported as fragments.
 
-The two boundaries are kept as separate fields everywhere (tumour–stroma: `ts_*`; niche: `niche_*`).
+**C. Local tumour–stroma interface (added 2026-12-06, `tsi_*`).** On the real data, A traces only
+the outline of the tumour mass: in the 12 tumour-rich sections 86–99% of all cells are Inside at
+the default alpha (70–98% at alpha 45 µm), and border cells lie along the tissue edge, so stroma
+within the tumour is not resolved. A is kept as the tumour-mass (invasive) margin, and C applies
+B's graph operations to two compartments, tumour niches vs non-tumour niches (`compartment` in
+`metadata/xenium_niches_K10_names.tsv`; niches are TCR-blind, so the interface is too):
+- tumour compartment = connected tumour-niche pieces with ≥ 250 cells (the B region rule); smaller
+  pieces are `tumour_fragment` and count as outside; sections without such a piece are
+  `no_tumour_region` and get no tsi distances (p1, p12, p13, p23: almost no tumour cells).
+- `tsi_interface` = a Delaunay edge (long links removed) to the other compartment;
+  `tsi_signed_distance_um` = distance to the nearest cell of the other compartment, + tumour side,
+  − outside; `tsi_signed_hops` = the same in graph hops.
+
+The boundaries are kept as separate fields everywhere (tumour mass: `ts_*`; local tumour–stroma
+interface: `tsi_*`; niche–niche: `niche_*`).
+
+## 3b. K and niche names (2026-12-06)
+
+K scan (job 1198489; 1,069,398 labelled cells, 18 sections; 5 seeds, 200k subsample):
+
+| K | silhouette | FMI seeds | ARI seeds | ARI halves |
+|---|---|---|---|---|
+| 4 | 0.467 | 1.000 | 1.000 | 0.998 |
+| 6 | 0.431 | 0.999 | 0.999 | 0.986 |
+| 8 | 0.406 | 0.957 | 0.948 | 0.996 |
+| 10 | 0.400 | 0.921 | 0.909 | 0.914 |
+| 12 | 0.350 | 0.750 | 0.718 | 0.693 |
+| 14 | 0.342 | 0.747 | 0.720 | 0.568 |
+| 16 | 0.328 | 0.683 | 0.655 | 0.765 |
+
+Radius robustness (Spearman of composition matrices, mean over sections): 12–24 µm 0.839,
+24–48 µm 0.827, 12–48 µm 0.702. Neighbourhood size at 24 µm: median 9–23 cells per section (Dai:
+about 10–20).
+
+Chosen: K = 10, the largest K with every stability score ≥ 0.9 (stability drops sharply at 12).
+Compared with K = 8 (cross-tab of labels), K = 10 splits K = 8's stroma niche into stroma and a
+B-cell-rich niche (B 0.74, T 0.11; CD79A, MZB1, CXCR4) and rearranges the Tumour 1 niches; the two
+Tumour 2 niches are already separate at K = 8. All ten niches are therefore kept, with a coarser
+`group` column as the Dai-style merge (`metadata/xenium_niches_K10_names.tsv`). Names are
+provisional (composition + genes measured in all sections; panels differ: 399 shared of 407 genes),
+not checked against pathology.
+
+Several niches are patient-specific (niche_by_section.tsv), because the joint clustering gave
+patient-specific tumour and epithelial cell types: Tumour 1 niches 0, 7, 9 are only in patient 9
+(apart from 21 cells in p13); Epithelial 1 (2) only in p12; Epithelial 2 (4, 5) only in p13 and
+p23; the B-cell-rich niche (8) is 62% from p1. Shared across patients: Tumour 2 (1, 3), stroma (6)
+and the B-rich niche (8). Consequence for B2: pooled TCR-vs-T niche ratios mix patient identity
+with niche, so B2 also reports the ratios within each patient (b2_niche_enrichment_by_patient.tsv).
 
 ## 4. Not adopted, and why
 
