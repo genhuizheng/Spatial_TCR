@@ -1,0 +1,28 @@
+# Canonical runs per dataset and component (TACC /scratch/10119/ghzheng/spatial_TCR). Atlas-level aggregation reads ONLY rows
+# with use_in_atlas = yes. status: valid / valid_with_review_flags (metadata/specimen_review_flags.tsv) / superseded / invalid /
+# pending. Folders marked invalid or superseded carry INVALID.txt / SUPERSEDED.txt / LABEL_ERROR.txt and are kept for provenance.
+# QC added 2026-12-07 (job 1200948, outputs/qc/20261207_143316_1200948): specimen_check/, tcr_evidence/GSE238071, availability/.
+dataset	component	run	status	use_in_atlas	specimen_scope	notes
+GSE300147	standard_A	outputs/standard/GSE300147/20261206_202240_1198733	valid	yes	11 HNSCC patients	specimen check PASS (marker panel absent from the Xenium panel: SKIP)
+GSE300147	niches_B1	outputs/xenium_niches/20261206_211235_1198804/niches	valid	yes	11 HNSCC patients	E2 unified atlas
+GSE300147	environment_B2	outputs/e2_tcr/20261206_213638_1198908	valid	yes	11 HNSCC patients	availability: outputs/qc/20261207_143316_1200948/availability/GSE300147
+GSE328481	standard_A	outputs/standard/GSE328481/20261206_233204_stereo_std	valid_with_review_flags	yes	11 LUAD patients	C7 REVIEW: P4 / P8 / P9 / P10 low LUAD lineage panel
+GSE328481	niches_B1	outputs/niches/GSE328481/20261206_234558_1199186/niches	valid_with_review_flags	yes	11 LUAD patients	K = 8
+GSE328481	environment_B2	outputs/b2/GSE328481/20261206_234959_1199201	valid_with_review_flags	yes	11 LUAD patients	B2 exploratory
+GSE179572	standard_A	outputs/standard/GSE179572/20261207_102458_1200156	valid_with_review_flags	yes	6 brain metastases, 4 primaries	C6 pooling of primaries must be declared (ALLOW_POOL); C7 REVIEW pt27; composition = marker scores (provisional niches)
+GSE179572	niches_B1	outputs/niches/GSE179572/20261207_102945_1200161/niches	valid_with_review_flags	yes	6 brain metastases, 4 primaries	pooled brain-metastasis atlas; provisional (marker-score composition)
+GSE179572	environment_B2	outputs/b2/GSE179572/20261207_103450_1200164	valid_with_review_flags	yes	B2 on 4 of 6 patients
+GSE179572	environment_B2	outputs/b2/GSE179572/20261207_103138_1200162	superseded	no
+GSE179572	standard_A	outputs/standard/GSE179572/20261207_102112_1200154	superseded	no
+GSE238071	standard_A	outputs/standard/GSE238071/20261207_111706_1200320	valid_with_review_flags	yes	9 IDH-WT GBM patients	C7 REVIEW UKF313 (no glial lineage expression); TRB evidence tiers: outputs/qc/20261207_143316_1200948/tcr_evidence/GSE238071
+GSE238071	niches_B1	outputs/niches/GSE238071/20261207_114614_1200501/niches	valid_with_review_flags	yes	9 GBM patients	provisional (marker-score composition)
+GSE238071	environment_B2	outputs/b2/GSE238071/20261207_114845_1200507	valid_with_review_flags	yes	B2 on 7 of 9 patients	469 observations (0.21%) lack composition / niche / boundary; use has_* flags
+SCP1348	standard_A	outputs/standard/SCP1348/20261207_124742_1200729	superseded	no		wrong patient labels (MelA / MelB inferred); numbers identical to 1200949
+SCP1348	niches_B1	outputs/niches/SCP1348/20261207_125324_1200765	invalid	no		pooled melanoma + RCC
+SCP1348	niches_B1	outputs/niches/SCP1348/20261207_125631_1200778	invalid	no		pooled melanoma + RCC
+SCP1348	environment_B2	outputs/b2/SCP1348/20261207_130408_1200810	invalid	no		pooled melanoma + RCC
+SCP1348	environment_B2	outputs/b2/SCP1348/20261207_125852_1200782	invalid	no		pooled melanoma + RCC (already superseded)
+SCP1348	standard_A	outputs/standard/SCP1348/20261207_143753_1200949	valid	yes	CHY-MEL 1 puck; DAB-RCC 4 pucks	validator 200/200; author donor ids; evidence tiers
+SCP1348	niches_B1	outputs/niches/SCP1348/20261207_145702_1201096/niches	valid	yes	DAB-RCC lung metastasis only (1 patient, 4 pucks)	K = 12; leave-one-section-out stability (not cross-patient); provisional (RCTD reference incomplete)
+SCP1348	environment_B2	outputs/b2/SCP1348/<job 1201150>	valid	yes	DAB-RCC lung metastasis only	descriptive only (one patient)
+SCP1348	niches_B1	melanoma CHY-MEL	pending	no	CHY-MEL 7 pucks	needs the 6 CELLxGENE h5ad files (download not approved)

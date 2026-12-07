@@ -26,6 +26,12 @@ import time
 import numpy as np
 import pandas as pd
 
+
+def txt(x):
+    """str values with missing -> '' (works for categorical / object / string columns)."""
+    return x.astype(object).where(x.notna(), "").astype(str)
+
+
 ID = ["dataset", "patient", "section", "unit_key", "chain", "cdr3_aa", "clonotype_id", "productive", "count", "evidence_tier",
       "specimen_id", "cancer_type", "origin_evidence"]
 
@@ -54,7 +60,7 @@ def main():
         E["dataset"] = a.dataset
     rules = []
     F = pd.DataFrame(index=E.index)
-    F["has_tcr_assignment"] = E["cdr3_aa"].fillna("").astype(str).ne("") & E["chain"].fillna("").astype(str).ne("")
+    F["has_tcr_assignment"] = txt(E["cdr3_aa"]).ne("") & txt(E["chain"]).ne("")
     rules.append(dict(flag="has_tcr_assignment", rule="chain and cdr3_aa non-empty"))
     he, hp, hg = np.zeros(len(E), bool), np.zeros(len(E), bool), np.zeros(len(E), bool)
     for s, idx in E.groupby("section").groups.items():
@@ -81,7 +87,7 @@ def main():
         F[f"has_boundary_{b}"] = E[cols].notna().any(axis=1) if cols else False
         rules.append(dict(flag=f"has_boundary_{b}", rule=f"any of {cols} non-missing" if cols else f"no {b}_* column"))
     ac = [c for c in ("author_cell_type", "author_structure", "cell_type") if c in E]
-    F["has_author_annotation"] = E[ac].fillna("").astype(str).ne("").any(axis=1) if ac else False
+    F["has_author_annotation"] = pd.concat([txt(E[c]).ne("") for c in ac], axis=1).any(axis=1) if ac else False
     rules.append(dict(flag="has_author_annotation", rule=f"any of {ac} non-empty"))
     if "complete_A_B1_B2" in E:
         F["complete_A_B1_B2_original"] = E["complete_A_B1_B2"].astype(bool)
