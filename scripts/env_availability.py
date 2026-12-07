@@ -70,8 +70,10 @@ def main():
               dict(flag="has_shell_physical", rule="unit_key is a shell-0 focal_key in shells_physical.h5ad"),
               dict(flag="has_shell_graph", rule="unit_key is a shell-0 focal_key in shells_graph.h5ad")]
     fr = [c for c in E.columns if c.startswith("frac_")]
+    if not fr:   # Xenium E2 environment tables carry neighbourhood counts (n_cells_r, n_T_r, epi_frac_r) instead of frac_*
+        fr = [c for c in ("n_cells_r", "n_T_r", "epi_frac_r") if c in E]
     F["has_composition"] = E[fr].notna().any(axis=1) if fr else False
-    rules.append(dict(flag="has_composition", rule=f"any of {len(fr)} frac_* columns non-missing" if fr else "no frac_* column"))
+    rules.append(dict(flag="has_composition", rule=f"any of {fr} non-missing" if fr else "no composition column"))
     F["has_niche"] = E["niche"].notna() if "niche" in E else False
     rules.append(dict(flag="has_niche", rule="niche non-missing" if "niche" in E else "no niche column"))
     for b in ("nni", "tmo", "tni"):

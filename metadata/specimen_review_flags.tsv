@@ -1,0 +1,11 @@
+# Open specimen-plausibility flags raised by scripts/check_specimens.py C7 (QC job 1200948, outputs/qc/20261207_143316_1200948;
+# diagnostic logs/adhoc/spec_diag.py -> specimen_check/diagnostic/). A listed section's C7 FAIL becomes REVIEW (does not block),
+# and the flag travels with the section. None of these has metadata contradicting the declared cancer type, so none is
+# relabelled; each stays open until resolved from the authors' metadata or histology.
+dataset	section	check	evidence	interpretation	status
+GSE328481	LUAD_P4_D06047E1	C7_markers_consistency	LUAD panel CP10k 0.58 (NAPSA 0.19, NKX2-1 0.04) vs 35.4 in P1; same on author Tumor bins	consistent with NKX2-1/NAPSA-low LUAD or low capture; GEO title says LUAD; unresolved	open
+GSE328481	LUAD_P8_D06047D4	C7_markers_consistency	LUAD panel 2.63 (NAPSA 0.95) vs 35.4 in P1	as P4	open
+GSE328481	LUAD_P9_D06047E2	C7_markers_consistency	LUAD panel 2.50 (NAPSA 1.39) vs 35.4 in P1	as P4	open
+GSE328481	LUAD_P10_D06050D4	C7_markers_consistency	LUAD panel 2.51 (NAPSA 0.79 on Tumor bins) vs 35.4 in P1	as P4	open
+GSE179572	pt27	C7_markers_consistency	declared lung adenocarcinoma: NAPSA 0.02, NKX2-1 0.14; KRT6A 1.85, ANGPTL4 7.5, EGFR 1.5	primary-site label not supported by lineage markers in the metastasis; GEO says lung adenocarcinoma; unresolved	open
+GSE238071	UKF313_T	C7_markers_consistency	glioma panel 0.38 vs 24-45 in the other sections; GFAP 0.01 (others 19-120), OLIG1/2 0, PTPRZ1 0; VIM 53; author IVY 87% infiltrating tumour	section lacks glial lineage expression (e.g. mesenchymal / gliosarcoma-like tissue, or a non-representative region); linkage to the authors' spot set is exact; unresolved	open

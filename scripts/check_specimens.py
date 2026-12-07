@@ -16,6 +16,9 @@ biological identity. This check does, for every section of a standardized run th
                declared the same cancer (would have flagged the RCC pucks: melanoma panel 0.5-0.8 vs 82.6 on Tumor beads);
                WARN if another cancer panel scores higher than the declared one (normal tissue can cause this)
 
+Open flags (--review, metadata/specimen_review_flags.tsv) turn a listed C7 FAIL into REVIEW: reported, not blocking,
+never a relabel. C1-C6 failures cannot be waived this way.
+
 Outputs (--out): specimen_check.tsv (section, check, status, detail), marker_scores.tsv, specimen_check.json (PASS / FAIL).
 Exit 1 on FAIL.
 """
@@ -53,6 +56,8 @@ def main():
     ap.add_argument("--panels", default="metadata/specimen_marker_panels.tsv")
     ap.add_argument("--allow-pool", default="", help="reason for pooling more than one cancer_type (recorded); empty = refuse")
     ap.add_argument("--min-ratio", type=float, default=0.1)
+    ap.add_argument("--review", default="metadata/specimen_review_flags.tsv",
+                    help="open plausibility flags; a listed (dataset, section, check) FAIL becomes REVIEW (non-blocking, reported)")
     ap.add_argument("--no-markers", action="store_true", help="skip C7 (recorded as SKIP)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -127,9 +132,17 @@ def main():
             add(s, "C7_markers_dominance", "WARN" if len(hi) else "PASS",
                 ";".join(f"{r.panel} {r.cp10k:.3g}" for r in hi.itertuples()) + (f" > declared {v:.3g}" if len(hi) else ""))
     RT = pd.DataFrame(R)
+    if a.review and os.path.exists(a.review):
+        RV = pd.read_csv(a.review, sep="	", comment="#", dtype=str).fillna("")
+        RV = RV[RV["dataset"] == a.dataset]
+        key = set(zip(RV["section"], RV["check"]))
+        hit = RT.apply(lambda r: r["status"] == "FAIL" and r["check"].startswith("C7") and (r["section"], r["check"]) in key, axis=1)
+        RT.loc[hit, "status"] = "REVIEW"
+        RT.loc[hit, "detail"] = RT.loc[hit, "detail"] + " [open flag in " + a.review + "]"
     RT.to_csv(os.path.join(a.out, "specimen_check.tsv"), sep="\t", index=False)
     verdict = "FAIL" if (RT["status"] == "FAIL").any() else "PASS"
     json.dump(dict(verdict=verdict, dataset=a.dataset, standard=a.standard, sections=secs, allow_pool=a.allow_pool,
+                   review_flags=RT.loc[RT["status"] == "REVIEW", "section"].tolist(),
                    min_ratio=a.min_ratio, counts=RT["status"].value_counts().to_dict(), created=time.strftime("%Y-%m-%dT%H:%M:%S")),
               open(os.path.join(a.out, "specimen_check.json"), "w"), indent=1)
     with pd.option_context("display.width", 250, "display.max_colwidth", 140):
