@@ -1,0 +1,23 @@
+run_folder	job	git_commit	script	purpose	status	superseded_by	note	root
+standard/GSE300147/20261203_123629_1191412	1191412	unknown (no git_commit.txt)	standardize_*.py	standard format, 18 sections	current		input to every later run	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261201_191026_1187034	1187034	cd4de99	xenium_validation	first validation	superseded	20261201_202434_1187208		/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261201_202434_1187208	1187208	0012da6	xenium_cluster_all.py	joint Leiden clusters r0.5 (cell labels)	current		hand labels: metadata/xenium_joint_labels_r0.5.tsv	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261201_213449_1187336	1187336	cebafc2	xenium_probe_validation.py	probe validation	superseded	20261203_114510_login_main		/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261201_213453_1187337	1187337	cebafc2	xenium_probe_validation.py	probe validation	superseded	20261203_114510_login_main		/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261203_114149_login_keep_low	login	c373876	xenium_probe_validation.py	sensitivity: keep cluster 1	sensitivity			/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261203_114149_login_main	login	c373876	xenium_probe_validation.py	probe validation	superseded	20261203_114510_login_main		/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261203_114510_login_main	login	dc50b7d	xenium_probe_validation.py	McCord Fig. S10 reproduction (180/85/62)	current		probe_table.tsv used by audit	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_validation/20261203_121610_login_calls	login	0df68f3	xenium_probe_validation.py --calls	per-section TCR calls (>=5 T, RE=1, patient pooled)	current			/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_shells/20261108_151023_1130524	1130524	f69eae1	xenium_shells.py	early shells	superseded	20261203_121712_1191358		/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_shells/20261108_153659_1130551	1130551	d1d6848	xenium_shells.py	early shells	superseded	20261203_121712_1191358		/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_shells/20261203_121712_1191358	1191358	0df68f3	xenium_shells.py	A shells: physical rings + Delaunay graph shells	current_FLAGGED		graph shells have no long-edge filter (FAIL beyond ~5 hops); physical rings OK	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_niches/20261203_200450_1191539	1191539	f76015f	xenium_niches.py	K scan	failed		OpenBLAS segfault >64 threads	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_niches/20261206_185334_1198489	1198489	6da78fd	xenium_niches.py	K scan 4..16	current		k_scan.tsv, radius_robustness.tsv	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_niches/20261206_185858_1198518	1198518	6da78fd	xenium_niches.py	K=8	failed		gene panel mismatch 407 vs 399	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_niches/20261206_185901_1198519	1198519	6da78fd	xenium_niches.py	K=10	failed		gene panel mismatch 407 vs 399	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_niches/20261206_190722_1198544	1198544	69ffb61	xenium_niches.py + xenium_boundaries.py	K=8	alternative			/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_niches/20261206_190724_1198545	1198545	69ffb61	xenium_niches.py + xenium_boundaries.py	K=10 niches + boundaries (legacy B1 baseline)	current_LEGACY		boundaries built before tsi; see b2 runs	/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_b2/20261206_192718_1198588	1198588	77bed32	xenium_b2.py	B2	superseded	20261206_193102_1198605		/scratch/10119/ghzheng/spatial_TCR/outputs
+xenium_b2/20261206_193102_1198605	1198605	330b7d1	xenium_b2.py + xenium_boundaries.py (tsi)	B2 TCR-niche relations	current_FLAGGED		per-patient denominator bug (sections without TCR cells dropped)	/scratch/10119/ghzheng/spatial_TCR/outputs
+audit/20261206_195331_1198680	1198680	d90210b	audit_e0.py	E0 audit	failed	20261206_195744_1198691	crashed on p15 (no shells)	/scratch/10119/ghzheng/spatial_TCR/outputs
+audit/20261206_195744_1198691	1198691	e37f167	audit_e0.py	E0 audit: claims, QC, TCR-blind refit	current		downloaded to tacc_reports/audit/e0_1198691	/scratch/10119/ghzheng/spatial_TCR/outputs

@@ -1,0 +1,795 @@
+patient	probe	chain	kind	owner_patient	count	T_count	ours_RE	T_vs_nonT_fold	selected	selected_ge5_T	rule_count_gt5_vs_ge5T_disagree	paper_RE	abs_diff	paper_panelF	value_pairing_status	discrepancy_class	identity_check
+1	230322_CAAQNSGYSTLTF_TRA	TRA	matched	1	406	143	1	4.013	yes	yes	no	1	0	5.828	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CAASIIGGSQGNLIF_TRA	TRA	matched	1	21	8	0.6244	4.542	no	no	no	0.6068	0.01762	3.537	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CAASLADGQKLLF_TRA	TRA	matched	1	18	12	1	14.76	yes	yes	no	1	0	14.95	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CAFMKPRQWGGSQGNLIF_TRA	TRA	matched	1	12	3	1	2.46	yes	no	yes	1	0	9.281	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CAMRESPHNTDKLIF_TRA	TRA	matched	1	9	4	1	5.904	yes	no	yes	0.8011	0.1989	4.366	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CAPENSGNTPLVF_TRA	TRA	matched	1	23	5	1	2.05	yes	yes	no	1	0	4.337	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CASSGDGTFEAFF_TRB	TRB	matched	1	9	5	1	9.225	yes	yes	no	1	0	7.59	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CASSGQVCNQPQHF_TRB	TRB	matched	1	3	0	0	0	no	no	no	0.1502	0.1502	0.473	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CASSLEQGTQYF_TRB	TRB	matched	1	4	1	1	2.46	no	no	no	1	0	24.6	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CASSLGTSGFSYEQYF_TRB	TRB	matched	1	30	19	1	12.75	yes	yes	no	0.6009	0.3991	1.655	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CASSNWSPGNTIYF_TRB	TRB	matched	1	23	2	0.3611	0.7029	no	no	no	0.3004	0.06067	2.117	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CASTVSSDRNEQYF_TRB	TRB	matched	1	9	2	0.7222	2.109	no	no	no	0.6009	0.1213	1.084	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CAVMDSNYQLIW_TRA	TRA	matched	1	128	50	1	4.731	yes	yes	no	1	0	4.136	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CIVRVVIGGSQGNLIF_TRA	TRA	matched	1	3	0	0	0	no	no	no				ours_only	ours_only_not_plotted_by_paper	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CSARDEGQGGYGYTF_TRB	TRB	matched	1	19	6	1	3.406	yes	yes	no				ours_only	ours_only_not_plotted_by_paper	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CVVNIRTNAGKSTF_TRA	TRA	matched	1	8	1	0.3611	1.054	no	no	no	0.6009	0.2398	3.176	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230322_CVVSDPGGSQGNLIF_TRA	TRA	matched	1	22	6	1	2.768	yes	yes	no				ours_only	ours_only_not_plotted_by_paper	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAASDYNNNDMRF_TRA	TRA	mismatched	10	4	1	0.3611	2.46	no	no	no	0.2723	0.08883	0.6537	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAAVRINTGTASKLTF_TRA	TRA	mismatched	10	4	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAESGNFGNEKLTF_TRA	TRA	mismatched	10	1	0	0	0	no	no	no	0.1009	0.1009	3.253	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAMREGGGSYIPTF_TRA	TRA	mismatched	10	32	2	0.3611	0.492	no	no	no	0.3293	0.0318	11.51	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAMSAYSGAGSYQLTF_TRA	TRA	mismatched	10	269	100	1	4.367	no	no	no	1	0	4.966	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CASRETGTNYGYTF_TRB	TRB	mismatched	10	6	1	0.3611	1.476	no	no	no	0.2903	0.07081	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CASSFGLAGSYNEQFF_TRB	TRB	mismatched	10	7	0	0	0	no	no	no	0.1138	0.1138	1.898	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CASSLGDTEYF_TRB	TRB	mismatched	10	2	1	1	7.38	no	no	no	1	0	4.956	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CASSLSTSGSSYNEQFF_TRB	TRB	mismatched	10	1	0	0	0	no	no	no	0	0	1.23	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CASSPSYEQYF_TRB	TRB	mismatched	10	2	0	0	0	no	no	no	0.1502	0.1502	2.893	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CASSQGTYNSPLHF_TRB	TRB	mismatched	10	6	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAVSSNQAGTALIF_TRA	TRA	mismatched	10	11	2	0.65	1.64	no	no	no	0.6773	0.02734	1.518	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAVVGLMDSSYKLIF_TRA	TRA	mismatched	10	1	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAVYYGQNFVF_TRA	TRA	mismatched	10	5	1	0.5706	1.845	no	no	no	0.4638	0.1068	1.103	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CAYNRKLIW_TRA	TRA	mismatched	10	185	74	1	4.92	no	no	no	1	0	1.059	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CSALPYLAAGVDNEQFF_TRB	TRB	mismatched	10	3	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CSVESFRQGEGNTQYF_TRB	TRB	mismatched	10	4	1	1	2.46	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CSVIPYIDRGTDYGYTF_TRB	TRB	mismatched	10	7	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	230925_CSVLTGSSYNSPLHF_TRB	TRB	mismatched	10	16	5	1	3.355	no	no	no	1	0	0.5357	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CAASVAGIARQLTF_TRA	TRA	mismatched	12	8	4	1	7.38	no	no	no	0.9879	0.0121	1.858	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CAGDDKLNTGNQFYF_TRA	TRA	mismatched	12	1	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CAGSKAGYALNF_TRA	TRA	mismatched	12	1	1	1	inf	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CALDDYGQNFVF_TRA	TRA	mismatched	12	8	1	0.325	1.054	no	no	no	0.3004	0.02457	1.359	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CALRTPGGSYIPTF_TRA	TRA	mismatched	12	15	8	1	8.435	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CALSAPSGNTPLVF_TRA	TRA	mismatched	12	8	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASRDSPSTDTQYF_TRB	TRB	mismatched	12	17	4	1	2.271	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASSLDRNEAFF_TRB	TRB	mismatched	12	0	0			no	no	no					not_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASSLGLAGDLYNEQFF_TRB	TRB	mismatched	12	4	1	1	2.46	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASSLLLASIDTQYF_TRB	TRB	mismatched	12	11	1	0.5396	0.738	no	no	no	0.503	0.03664	12.67	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASSLSGAYEQYF_TRB	TRB	mismatched	12	9	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASSPGSHNEQFF_TRB	TRB	mismatched	12	11	1	0.5996	0.738	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASSPLTQGISYNEQFF_TRB	TRB	mismatched	12	3	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CASYWTHTTYNEQFF_TRB	TRB	mismatched	12	21	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CAVGSGQKLLF_TRA	TRA	mismatched	12	11	1	0.1805	0.738	no	no	no	0.254	0.0735	0.453	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CAVPYSSASKIIF_TRA	TRA	mismatched	12	9	2	1	2.109	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	231004B_CSVEAGLFEAFF_TRB	TRB	mismatched	12	5	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CAARTNDYKLSF_TRA	TRA	mismatched	28	11	4	0.3611	4.217	no	no	no	0.3004	0.06067	1.359	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CAASAYISNYQLIW_TRA	TRA	mismatched	28	27	9	1	3.69	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CAASINQGGKLIF_TRA	TRA	mismatched	28	8	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CAGQNNNARLMF_TRA	TRA	mismatched	28	84	23	1	2.783	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CASSDSGTSIFADTQYF_TRB	TRB	mismatched	28	3	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CASSEGQGDQHF_TRB	TRB	mismatched	28	339	30	0.3611	0.7165	no	no	no	0.3026	0.05852	0.5626	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CASSGQDTQYF_TRB	TRB	mismatched	28	76	9	0.5416	0.9914	no	no	no	0.3792	0.1624	3.458	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CASSLTLLAGGDNEQFF_TRB	TRB	mismatched	28	8	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CAVCDSNYQLIW_TRA	TRA	mismatched	28	72	19	1	2.646	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CAVKGFGNVLHC_TRA	TRA	mismatched	28	15	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CAVTAPSGGSYIPTF_TRA	TRA	mismatched	28	13	2	1	1.342	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CIALTDSWEKLQF_TRA	TRA	mismatched	28	7	1	1	1.23	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CIVRSDSWEKLQF_TRA	TRA	mismatched	28	6	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CIVSADSWEKLQF_TRA	TRA	mismatched	28	4	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CSVGSGGTNEKLFF_TRB	TRB	mismatched	28	2	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+1	240501_CVVSGGGSQGNLIF_TRA	TRA	mismatched	28	4	1	1	2.46	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CAARGHNTDKLIF_TRA	TRA	matched	9	1045	425	1	10.98	yes	yes	no	1	0	11.7	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CAASKPPYNNNDMRF_TRA	TRA	matched	9	380	44	1	2.098	yes	yes	no	1	0	1.589	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CAELAGNQFYF_TRA	TRA	matched	9	760	425	1	20.32	yes	yes	no	1	0	23.45	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CAPRGDNNARLMF_TRA	TRA	matched	9	1443	575	1	10.61	yes	yes	no	1	0	16.03	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASEASGRKTNTGELFF_TRB	TRB	matched	9	2888	186	0.4581	1.103	no	no	no	0.4494	0.008704	9.806	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASNDRVDQPQHF_TRB	TRB	matched	9	974	57	0.4995	0.9956	no	no	no	1	0.5005	1.894	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASRPLSYNEQFF_TRB	TRB	matched	9	409	47	0.4452	2.08	no	no	no	0.3315	0.1137	8.037	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSFFKGFYNEQFF_TRB	TRB	matched	9	228	19	0.3449	1.456	no	no	no	0.1798	0.1651	1.815	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSFGLAGAPPYEQYF_TRB	TRB	matched	9	728	54	0.4732	1.283	no	no	no	0.765	0.2918	21.9	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSLDGSYEQYF_TRB	TRB	matched	9	471	129	0.6874	6.042	no	no	no	0.7425	0.05513	4.135	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSLPGATNEKLFF_TRB	TRB	matched	9	880	321	1	9.198	yes	yes	no	1	0	1.648	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSLVGGNEQFF_TRB	TRB	matched	9	231	27	0.3325	2.12	no	no	no	0.2782	0.0543	2.849	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSQDDRGRAGETQYF_TRB	TRB	matched	9	263	20	0.1599	1.318	no	no	no	0.02988	0.13	1.679	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSQDLGLASEQFF_TRB	TRB	matched	9	480	88	0.7711	3.596	no	no	no	0.8808	0.1097	1.32	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSQNSAKNIQYF_TRB	TRB	matched	9	795	170	1	4.357	yes	yes	no	1	0	17.75	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSRGQASEAFF_TRB	TRB	matched	9	994	81	0.4988	1.421	no	no	no	0.6693	0.1705	0.8585	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSRHSLTYEQYF_TRB	TRB	matched	9	113	17	1	2.836	yes	yes	no	1	0	9.001	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSTGLRGRTQYF_TRB	TRB	matched	9	242	73	1	6.919	yes	yes	no	1	0	6.059	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASSYKLGTDTQYF_TRB	TRB	matched	9	926	89	1	1.703	yes	yes	no	1	0	1.115	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CASTTGATNEKLFF_TRB	TRB	matched	9	2453	999	1	11.01	yes	yes	no	1	0	0.7471	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CATRKVPGGEQYF_TRB	TRB	matched	9	277	81	0.9976	6.619	no	no	no	1	0.0024	2.976	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CAVDRYGNKLVF_TRA	TRA	matched	9	389	49	0.7833	2.308	no	no	no	1	0.2167	17.24	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CAVEKYSGNTPLVF_TRA	TRA	matched	9	660	298	1	13.19	yes	yes	no	1	0	2.346	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CSARDPEGTDTQYF_TRB	TRB	matched	9	6187	392	0.8952	1.083	no	no	no	1	0.1048	8.624	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CSARSRLAGSFSYEQYF_TRB	TRB	matched	9	1229	88	0.9193	1.235	no	no	no	0.9423	0.02296	4.617	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	230913_CSVDLLQGTYNEQFF_TRB	TRB	matched	9	218	12	0.8447	0.9331	no	no	no	0.8515	0.006777	4.059	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CAGGRGSQGNLIF_TRA	TRA	mismatched	13	2222	173	0.379	1.352	no	no	no	0.425	0.04603	1.959	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASKPRREGKDTQYF_TRB	TRB	mismatched	13	230	36	0.5602	2.972	no	no	no	0.5738	0.01359	3.254	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASLGMTQETQYF_TRB	TRB	mismatched	13	207	19	0.3763	1.619	no	no	no	0.9934	0.6171	1.649	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASNGDESNYGYTF_TRB	TRB	mismatched	13	812	61	0.5345	1.301	no	no	no	0.595	0.06054	2.787	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASRAQDREAGYTF_TRB	TRB	mismatched	13	278	40	0.7922	2.692	no	no	no	0.9609	0.1687	2.535	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASRGTGANEKLFF_TRB	TRB	mismatched	13	1440	77	0.1355	0.9049	no	no	no	0.1428	0.007294	1.804	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASRQDRESNQPQHF_TRB	TRB	mismatched	13	361	19	0.6899	0.8899	no	no	no	1	0.3101	0.7755	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASRTSGREEQFF_TRB	TRB	mismatched	13	195	16	0.3169	1.432	no	no	no	0.3188	0.00187	1.579	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSAGTGTFGRAEAFF_TRB	TRB	mismatched	13	1460	79	0.1622	0.9163	no	no	no	0.1517	0.01048	1.654	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSAMTGDNSPLHF_TRB	TRB	mismatched	13	131	10	0.4357	1.324	no	no	no	0.4534	0.01766	1.199	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSDLDKPPEF_TRB	TRB	mismatched	13	2133	84	0.1724	0.6566	no	no	no	0.1785	0.006092	2.654	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSEGLPNTGELFF_TRB	TRB	mismatched	13	178	21	0.3357	2.142	no	no	no	0.3709	0.03523	1.832	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSEGTSVNEQFF_TRB	TRB	mismatched	13	135	9	0.06127	1.144	no	no	no	0.05544	0.005832	2.649	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSFHRSTNEKLFF_TRB	TRB	mismatched	13	528	48	0.5911	1.602	no	no	no	0.5913	0.0002033	0.8904	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSIDHRSYNSPLHF_TRB	TRB	mismatched	13	223	24	0.2956	1.932	no	no	no	0.2975	0.001919	0.9959	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSLSLVGNQPQHF_TRB	TRB	mismatched	13	440	32	0.238	1.256	no	no	no	0.241	0.002965	4.14	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSPGHKDQPQHF_TRB	TRB	mismatched	13	375	33	0.4493	1.546	no	no	no	0.4736	0.0243	3.47	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSPGTPNTEAFF_TRB	TRB	mismatched	13	650	45	0.2771	1.191	no	no	no	0.2876	0.01051	1.678	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CASSWSNQGMWQPQHF_TRB	TRB	mismatched	13	253	19	0.1665	1.301	no	no	no	0.1785	0.01199	2.249	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CAVLYGNNRLAF_TRA	TRA	mismatched	13	628	95	0.4162	2.855	no	no	no	0.5033	0.08712	2.31	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CSAREVNNRDRGYQPQHF_TRB	TRB	mismatched	13	300	20	0.2421	1.144	no	no	no	0.3	0.05792	4.94	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231101_CSVELDSSYEQYF_TRB	TRB	mismatched	13	101	13	0.603	2.366	no	no	no	0.6292	0.02615	1.657	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CALSGTLTGKLIF_TRA	TRA	mismatched	17	183	19	1	1.856	no	no	no	1	0	1.693	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASGGGADGLTF_TRA	TRA	mismatched	17	1119	702	1	26.96	no	no	no	1	0	5.031	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASLDKRISGANVLTF_TRB	TRB	mismatched	17	368	21	0.1293	0.9694	no	no	no	0.1258	0.003469	1.255	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASNGYNQPQHF_TRB	TRB	mismatched	17	457	34	0.5291	1.287	no	no	no	0.8073	0.2782	1.23	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASQGYGQPQHF_TRB	TRB	mismatched	17	448	33	0.5276	1.274	no	no	no	0.8278	0.3002	2.244	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASRLAGTGSYNEQFF_TRB	TRB	mismatched	17	325	32	0.5116	1.749	no	no	no	0.595	0.08344	1.022	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASRRDPSGGDEQFF_TRB	TRB	mismatched	17	359	25	0.3079	1.199	no	no	no	0.3139	0.005966	0.8322	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSDPQSTDTQYF_TRB	TRB	mismatched	17	1131	60	0.2463	0.8973	no	no	no	0.2517	0.005361	2.069	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSFGGNQPQHF_TRB	TRB	mismatched	17	116	7	0.3812	1.029	no	no	no	0.4548	0.07365	0.4843	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSLAVGRGSAGYTF_TRB	TRB	mismatched	17	360	37	0.1919	1.835	no	no	no	0.2142	0.02231	1.711	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSLGGTGSGANVLTF_TRB	TRB	mismatched	17	404	40	0.4926	1.76	no	no	no	0.6659	0.1733	3.045	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSLSGPANYGYTF_TRB	TRB	mismatched	17	118	20	0.3197	3.269	no	no	no	0.9351	0.6154	1.859	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSNRGWSGELFF_TRB	TRB	mismatched	17	204	14	0.704	1.18	no	no	no	0.765	0.06105	1.075	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSPRQGSLNSPLHF_TRB	TRB	mismatched	17	957	98	0.1825	1.827	no	no	no	0.1785	0.004008	2.047	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSPRQTGKLFF_TRB	TRB	mismatched	17	161	8	0.09852	0.8375	no	no	no	0.09371	0.004812	1.166	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSQQVGFTEAFF_TRB	TRB	mismatched	17	157	15	0.4085	1.692	no	no	no	1	0.5915	31.48	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSSTSGVPTDTQYF_TRB	TRB	mismatched	17	1313	72	0.5409	0.9293	no	no	no	0.5465	0.005563	0.8833	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSTTGDTEAFF_TRB	TRB	mismatched	17	1181	60	0.7282	0.8573	no	no	no	0.8161	0.08785	4.016	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASSYSGTRFEQFF_TRB	TRB	mismatched	17	427	27	0.3325	1.081	no	no	no	0.3595	0.02702	3.847	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CASWSGNTEAFF_TRB	TRB	mismatched	17	216	41	0.3593	3.753	no	no	no	0.887	0.5277	2.032	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CAWSVLSYEAFF_TRB	TRB	mismatched	17	729	36	0.2217	0.8321	no	no	no	0.306	0.08432	0.9227	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+9	231120_CSANGLADTQYF_TRB	TRB	mismatched	17	634	92	0.6465	2.719	no	no	no	0.765	0.1185	2.178	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CAAQNSGYSTLTF_TRA	TRA	mismatched	1	245	25	1	2.598	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CAASIIGGSQGNLIF_TRA	TRA	mismatched	1	222	2	0.1714	0.2078	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CAASLADGQKLLF_TRA	TRA	mismatched	1	33	2	1	1.475	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CAFMKPRQWGGSQGNLIF_TRA	TRA	mismatched	1	35	1	0.4726	0.6724	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CAMRESPHNTDKLIF_TRA	TRA	mismatched	1	33	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CAPENSGNTPLVF_TRA	TRA	mismatched	1	103	6	1	1.414	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CASSGDGTFEAFF_TRB	TRB	mismatched	1	12	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CASSGQVCNQPQHF_TRB	TRB	mismatched	1	67	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CASSLEQGTQYF_TRB	TRB	mismatched	1	14	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CASSLGTSGFSYEQYF_TRB	TRB	mismatched	1	28	1	0.4658	0.8467	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CASSNWSPGNTIYF_TRB	TRB	mismatched	1	54	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CASTVSSDRNEQYF_TRB	TRB	mismatched	1	57	3	1	1.27	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CAVMDSNYQLIW_TRA	TRA	mismatched	1	47	2	0.4936	1.016	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CIVRVVIGGSQGNLIF_TRA	TRA	mismatched	1	186	3	0.2755	0.3748	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CSARDEGQGGYGYTF_TRB	TRB	mismatched	1	148	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CVVNIRTNAGKSTF_TRA	TRA	mismatched	1	21	2	1	2.406	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230322_CVVSDPGGSQGNLIF_TRA	TRA	mismatched	1	62	1	0.2911	0.3748	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAASDYNNNDMRF_TRA	TRA	matched	10	23	1	0.5553	1.039	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAAVRINTGTASKLTF_TRA	TRA	matched	10	39	7	1	5.001	yes	yes	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAESGNFGNEKLTF_TRA	TRA	matched	10	20	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAMREGGGSYIPTF_TRA	TRA	matched	10	89	1	0.205	0.2598	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAMSAYSGAGSYQLTF_TRA	TRA	matched	10	106	14	1	3.479	yes	yes	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CASRETGTNYGYTF_TRB	TRB	matched	10	19	2	1	2.69	yes	no	yes					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CASSFGLAGSYNEQFF_TRB	TRB	matched	10	67	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CASSLGDTEYF_TRB	TRB	matched	10	79	12	0.7839	4.095	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CASSLSTSGSSYNEQFF_TRB	TRB	matched	10	32	4	1	3.266	yes	no	yes					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CASSPSYEQYF_TRB	TRB	matched	10	7	1	1	3.81	yes	no	yes					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CASSQGTYNSPLHF_TRB	TRB	matched	10	23	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAVSSNQAGTALIF_TRA	TRA	matched	10	24	2	1	2.078	yes	no	yes					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAVVGLMDSSYKLIF_TRA	TRA	matched	10	72	5	0.5845	1.706	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAVYYGQNFVF_TRA	TRA	matched	10	129	3	0.4243	0.5443	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CAYNRKLIW_TRA	TRA	matched	10	109	17	1	4.224	yes	yes	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CSALPYLAAGVDNEQFF_TRB	TRB	matched	10	11	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CSVESFRQGEGNTQYF_TRB	TRB	matched	10	57	8	0.7725	3.732	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CSVIPYIDRGTDYGYTF_TRB	TRB	matched	10	14	4	1	9.145	yes	no	yes					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	230925_CSVLTGSSYNSPLHF_TRB	TRB	matched	10	77	4	1	1.253	yes	no	yes					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CAASVAGIARQLTF_TRA	TRA	mismatched	12	22	3	1	3.61	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CAGDDKLNTGNQFYF_TRA	TRA	mismatched	12	26	1	0.6735	0.9145	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CAGSKAGYALNF_TRA	TRA	mismatched	12	26	3	1	2.982	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CALDDYGQNFVF_TRA	TRA	mismatched	12	35	2	0.9316	1.386	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CALRTPGGSYIPTF_TRA	TRA	mismatched	12	24	1	0.7444	0.994	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CALSAPSGNTPLVF_TRA	TRA	mismatched	12	100	2	0.416	0.4666	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASRDSPSTDTQYF_TRB	TRB	mismatched	12	42	3	0.8329	1.759	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASSLDRNEAFF_TRB	TRB	mismatched	12	18	1	0.8496	1.345	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASSLGLAGDLYNEQFF_TRB	TRB	mismatched	12	22	1	0.4658	1.089	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASSLLLASIDTQYF_TRB	TRB	mismatched	12	59	1	0.2911	0.3942	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASSLSGAYEQYF_TRB	TRB	mismatched	12	18	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASSPGSHNEQFF_TRB	TRB	mismatched	12	39	2	0.8572	1.236	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASSPLTQGISYNEQFF_TRB	TRB	mismatched	12	60	4	0.7166	1.633	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CASYWTHTTYNEQFF_TRB	TRB	mismatched	12	103	1	0.1861	0.2241	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CAVGSGQKLLF_TRA	TRA	mismatched	12	51	2	0.6654	0.9331	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CAVPYSSASKIIF_TRA	TRA	mismatched	12	10	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	231004B_CSVEAGLFEAFF_TRB	TRB	mismatched	12	23	2	0.5553	2.177	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CAARTNDYKLSF_TRA	TRA	mismatched	28	28	6	1	6.235	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CAASAYISNYQLIW_TRA	TRA	mismatched	28	34	1	0.4658	0.6928	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CAASINQGGKLIF_TRA	TRA	mismatched	28	9	1	0.8496	2.858	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CAGQNNNARLMF_TRA	TRA	mismatched	28	204	10	0.9009	1.178	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CASSDSGTSIFADTQYF_TRB	TRB	mismatched	28	60	2	0.6286	0.7883	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CASSEGQGDQHF_TRB	TRB	mismatched	28	3149	70	0.1373	0.5197	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CASSGQDTQYF_TRB	TRB	mismatched	28	571	8	0.2455	0.3249	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CASSLTLLAGGDNEQFF_TRB	TRB	mismatched	28	34	1	0.1553	0.6928	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CAVCDSNYQLIW_TRA	TRA	mismatched	28	85	12	1	3.758	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CAVKGFGNVLHC_TRA	TRA	mismatched	28	41	1	0.4563	0.5715	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CAVTAPSGGSYIPTF_TRA	TRA	mismatched	28	32	3	1	2.365	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CIALTDSWEKLQF_TRA	TRA	mismatched	28	44	3	0.8496	1.673	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CIVRSDSWEKLQF_TRA	TRA	mismatched	28	66	4	0.5923	1.475	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CIVSADSWEKLQF_TRA	TRA	mismatched	28	45	2	0.8083	1.063	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CSVGSGGTNEKLFF_TRB	TRB	mismatched	28	25	1	0.4658	0.9526	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+10	240501_CVVSGGGSQGNLIF_TRA	TRA	mismatched	28	34	2	1	1.429	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CAAQNSGYSTLTF_TRA	TRA	mismatched	1	1554	72	1	7.066	no	no	no	1	0	14.61	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CAASIIGGSQGNLIF_TRA	TRA	mismatched	1	74	2	1	4.04	no	no	no	1	0	9.827	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CAASLADGQKLLF_TRA	TRA	mismatched	1	29	0	0	0	no	no	no	0.1309	0.1309	6.634	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CAFMKPRQWGGSQGNLIF_TRA	TRA	mismatched	1	118	1	0.2706	1.243	no	no	no	0.3156	0.04501	1.099	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CAMRESPHNTDKLIF_TRA	TRA	mismatched	1	80	1	0.2706	1.841	no	no	no	0.3407	0.07008	3.736	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CAPENSGNTPLVF_TRA	TRA	mismatched	1	128	0	0	0	no	no	no	0.05678	0.05678	1.937	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CASSGDGTFEAFF_TRB	TRB	mismatched	1	29	0	0	0	no	no	no	0.1309	0.1309	13.31	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CASSGQVCNQPQHF_TRB	TRB	mismatched	1	36	0	0	0	no	no	no	0.1184	0.1184	1.447	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CASSLEQGTQYF_TRB	TRB	mismatched	1	81	0	0	0	no	no	no	0.1033	0.1033	0.4716	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CASSLGTSGFSYEQYF_TRB	TRB	mismatched	1	52	1	0.1868	2.852	no	no	no	0.3682	0.1814	1.65	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CASSNWSPGNTIYF_TRB	TRB	mismatched	1	148	0	0	0	no	no	no	0.1309	0.1309	2.467	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CASTVSSDRNEQYF_TRB	TRB	mismatched	1	46	1	1	3.232	no	no	no	1	0	0.6839	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CAVMDSNYQLIW_TRA	TRA	mismatched	1	551	28	1	7.787	no	no	no	1	0	0.9414	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CIVRVVIGGSQGNLIF_TRA	TRA	mismatched	1	107	1	0.3947	1.372	no	no	no	0.4826	0.08793	1.036	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CSARDEGQGGYGYTF_TRB	TRB	mismatched	1	107	0	0	0	no	no	no	0.07364	0.07364	1.451	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CVVNIRTNAGKSTF_TRA	TRA	mismatched	1	42	0	0	0	no	no	no	0.0789	0.0789	0.7473	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230322_CVVSDPGGSQGNLIF_TRA	TRA	mismatched	1	97	2	1	3.062	no	no	no	0.5855	0.4145	2.156	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAASDYNNNDMRF_TRA	TRA	mismatched	10	31	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAAVRINTGTASKLTF_TRA	TRA	mismatched	10	59	1	0.4166	2.508	no	no	no	0.4734	0.05681	1.572	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAESGNFGNEKLTF_TRA	TRA	mismatched	10	70	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAMREGGGSYIPTF_TRA	TRA	mismatched	10	481	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAMSAYSGAGSYQLTF_TRA	TRA	mismatched	10	665	33	1	7.595	no	no	no	0.9286	0.07141	1.572	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CASRETGTNYGYTF_TRB	TRB	mismatched	10	48	2	1	6.324	no	no	no	0.6367	0.3633	0.3999	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CASSFGLAGSYNEQFF_TRB	TRB	mismatched	10	431	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CASSLGDTEYF_TRB	TRB	mismatched	10	79	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CASSLSTSGSSYNEQFF_TRB	TRB	mismatched	10	66	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CASSPSYEQYF_TRB	TRB	mismatched	10	21	1	0.8331	7.272	no	no	no	0.6543	0.1788	0.4472	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CASSQGTYNSPLHF_TRB	TRB	mismatched	10	45	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAVSSNQAGTALIF_TRA	TRA	mismatched	10	127	3	0.6316	3.519	no	no	no	0.6312	0.0003851	1.703	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAVVGLMDSSYKLIF_TRA	TRA	mismatched	10	99	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAVYYGQNFVF_TRA	TRA	mismatched	10	156	1	0.1504	0.9384	no	no	no	0.142	0.008377	2.528	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CAYNRKLIW_TRA	TRA	mismatched	10	720	29	1	6.104	no	no	no	0.7075	0.2925	1.323	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CSALPYLAAGVDNEQFF_TRB	TRB	mismatched	10	31	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CSVESFRQGEGNTQYF_TRB	TRB	mismatched	10	60	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CSVIPYIDRGTDYGYTF_TRB	TRB	mismatched	10	50	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	230925_CSVLTGSSYNSPLHF_TRB	TRB	mismatched	10	72	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CAASVAGIARQLTF_TRA	TRA	matched	12	142	1	0.3158	1.032	no	no	no	1	0.6842	5.443	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CAGDDKLNTGNQFYF_TRA	TRA	matched	12	1128	9	0.3338	1.17	no	no	no	1	0.6662	9.458	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CAGSKAGYALNF_TRA	TRA	matched	12	356	2	0.5405	0.8217	no	no	no	1	0.4595	9.362	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CALDDYGQNFVF_TRA	TRA	matched	12	148	5	1	5.086	yes	yes	no	1	0	2.8	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CALRTPGGSYIPTF_TRA	TRA	matched	12	194	2	0.3608	1.515	no	no	no	0.5394	0.1786	4.93	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CALSAPSGNTPLVF_TRA	TRA	matched	12	223	3	1	1.983	yes	no	yes	1	0	16.02	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASRDSPSTDTQYF_TRB	TRB	matched	12	122	1	0.1544	1.202	no	no	no	0.149	0.005351	6.298	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASSLDRNEAFF_TRB	TRB	matched	12	473	19	1	6.087	yes	yes	no	1	0	11.69	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASSLGLAGDLYNEQFF_TRB	TRB	matched	12	273	1	0.5263	0.5347	no	no	no	1	0.4737	14.64	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASSLLLASIDTQYF_TRB	TRB	matched	12	364	2	0.7884	0.8036	no	no	no	0.9994	0.211	9.913	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASSLSGAYEQYF_TRB	TRB	matched	12	146	2	1	2.02	yes	no	yes	1	0	10.08	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASSPGSHNEQFF_TRB	TRB	matched	12	407	8	1	2.916	yes	yes	no	1	0	5.531	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASSPLTQGISYNEQFF_TRB	TRB	matched	12	53	2	0.7895	5.704	no	no	no	1	0.2105	10.64	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CASYWTHTTYNEQFF_TRB	TRB	matched	12	477	5	1	1.541	yes	yes	no	1	0	8.527	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CAVGSGQKLLF_TRA	TRA	matched	12	231	2	0.7207	1.27	no	no	no	1	0.2793	11.41	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CAVPYSSASKIIF_TRA	TRA	matched	12	41	0	0	0	no	no	no	0.09468	0.09468	1.676	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	231004B_CSVEAGLFEAFF_TRB	TRB	matched	12	207	1	0.2703	0.7061	no	no	no	0.916	0.6457	4.532	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CAARTNDYKLSF_TRA	TRA	mismatched	28	66	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CAASAYISNYQLIW_TRA	TRA	mismatched	28	126	7	1	8.556	no	no	no	0.6721	0.3279	1.865	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CAASINQGGKLIF_TRA	TRA	mismatched	28	24	1	1	6.324	no	no	no	0.5511	0.4489	3.43	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CAGQNNNARLMF_TRA	TRA	mismatched	28	316	4	0.7473	1.865	no	no	no	0.6838	0.06348	1.645	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CASSDSGTSIFADTQYF_TRB	TRB	mismatched	28	42	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CASSEGQGDQHF_TRB	TRB	mismatched	28	2083	1	0.03709	0.06986	no	no	no	0.1136	0.07647	3.84	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CASSGQDTQYF_TRB	TRB	mismatched	28	355	2	0.5412	0.8241	no	no	no	0.5129	0.02834	21.54	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CASSLTLLAGGDNEQFF_TRB	TRB	mismatched	28	73	1	0.1579	2.02	no	no	no	0.1578	9.628e-05	0.6436	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CAVCDSNYQLIW_TRA	TRA	mismatched	28	314	7	0.8842	3.316	no	no	no	0.6175	0.2667	2.998	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CAVKGFGNVLHC_TRA	TRA	mismatched	28	64	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CAVTAPSGGSYIPTF_TRA	TRA	mismatched	28	68	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CIALTDSWEKLQF_TRA	TRA	mismatched	28	26	1	1	5.818	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CIVRSDSWEKLQF_TRA	TRA	mismatched	28	104	1	0.5263	1.412	no	no	no	0.5234	0.002882	0.4816	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CIVSADSWEKLQF_TRA	TRA	mismatched	28	65	1	0.2105	2.273	no	no	no	0.2306	0.02008	3.762	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CSVGSGGTNEKLFF_TRB	TRB	mismatched	28	26	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+12	240501_CVVSGGGSQGNLIF_TRA	TRA	mismatched	28	88	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CAARGHNTDKLIF_TRA	TRA	mismatched	9	15	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CAASKPPYNNNDMRF_TRA	TRA	mismatched	9	24	2	0.1882	1.579	no	no	no	0.2069	0.01872	0.9726	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CAELAGNQFYF_TRA	TRA	mismatched	9	20	1	0.09412	0.914	no	no	no	0.1016	0.007457	2.638	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CAPRGDNNARLMF_TRA	TRA	mismatched	9	76	8	0.7302	2.043	no	no	no	0.6367	0.09347	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASEASGRKTNTGELFF_TRB	TRB	mismatched	9	626	11	0.115	0.3106	no	no	no	0.1879	0.07294	0.505	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASNDRVDQPQHF_TRB	TRB	mismatched	9	116	4	0.3765	0.6202	no	no	no	0.4479	0.07139	1.161	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASRPLSYNEQFF_TRB	TRB	mismatched	9	46	2	0.633	0.7893	no	no	no	0.6095	0.02354	1.734	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSFFKGFYNEQFF_TRB	TRB	mismatched	9	22	1	0.4553	0.8269	no	no	no	0.5012	0.04589	2.876	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSFGLAGAPPYEQYF_TRB	TRB	mismatched	9	157	12	1	1.437	no	no	no	1	0	6.749	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSLDGSYEQYF_TRB	TRB	mismatched	9	28	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSLPGATNEKLFF_TRB	TRB	mismatched	9	22	1	0.1055	0.8269	no	no	no	0.1694	0.06389	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSLVGGNEQFF_TRB	TRB	mismatched	9	48	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSQDDRGRAGETQYF_TRB	TRB	mismatched	9	19	2	0.7302	2.043	no	no	no	0.5888	0.1414	0.3797	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSQDLGLASEQFF_TRB	TRB	mismatched	9	37	3	1	1.532	no	no	no	1	0	10.78	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSQNSAKNIQYF_TRB	TRB	mismatched	9	80	3	0.3798	0.6766	no	no	no	0.4285	0.04869	0.3227	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSRGQASEAFF_TRB	TRB	mismatched	9	131	11	1	1.592	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSRHSLTYEQYF_TRB	TRB	mismatched	9	24	1	0.009108	0.755	no	no	no	0	0.009108	7.586	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSTGLRGRTQYF_TRB	TRB	mismatched	9	17	2	0.907	2.315	no	no	no	0.537	0.37	2.389	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASSYKLGTDTQYF_TRB	TRB	mismatched	9	38	1	0.3165	0.4693	no	no	no	0.3252	0.008661	1.625	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CASTTGATNEKLFF_TRB	TRB	mismatched	9	147	8	0.8717	0.9995	no	no	no	0.5616	0.3101	0.5729	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CATRKVPGGEQYF_TRB	TRB	mismatched	9	13	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CAVDRYGNKLVF_TRA	TRA	mismatched	9	26	3	0.2824	2.265	no	no	no	0.3047	0.02233	0.9712	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CAVEKYSGNTPLVF_TRA	TRA	mismatched	9	53	8	1	3.087	no	no	no	1	0	0.9056	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CSARDPEGTDTQYF_TRB	TRB	mismatched	9	1296	62	0.8336	0.8725	no	no	no	0.5811	0.2525	0.9071	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CSARSRLAGSFSYEQYF_TRB	TRB	mismatched	9	21	0	0	0	no	no	no	0	0	0.6256	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	230913_CSVDLLQGTYNEQFF_TRB	TRB	mismatched	9	28	2	0.6538	1.336	no	no	no	0.6352	0.0186	1.292	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CAGGRGSQGNLIF_TRA	TRA	matched	13	457	28	0.9847	1.133	no	no	no	0.8277	0.157	0.8743	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASKPRREGKDTQYF_TRB	TRB	matched	13	47	3	0.3401	1.184	no	no	no	0.2093	0.1308	2.758	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASLGMTQETQYF_TRB	TRB	matched	13	27	1	0.1825	0.6679	no	no	no	0	0.1825	0.4073	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASNGDESNYGYTF_TRB	TRB	matched	13	85	3	0.4535	0.6353	no	no	no	0.3759	0.07761	5.277	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASRAQDREAGYTF_TRB	TRB	matched	13	37	3	0.6803	1.532	no	no	no	0.6095	0.07084	1.176	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASRGTGANEKLFF_TRB	TRB	matched	13	252	9	0.6183	0.6432	no	no	no	0.5616	0.0567	3.161	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASRQDRESNQPQHF_TRB	TRB	matched	13	97	4	0.6262	0.7469	no	no	no	0.4966	0.1296	1.361	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASRTSGREEQFF_TRB	TRB	matched	13	6	1	0.3651	3.473	no	no	no	0.2921	0.07298	3.613	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSAGTGTFGRAEAFF_TRB	TRB	matched	13	263	7	0.4259	0.4748	no	no	no	0.4212	0.004699	0	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSAMTGDNSPLHF_TRB	TRB	matched	13	30	3	1	1.929	yes	no	yes	1	0	2.288	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSDLDKPPEF_TRB	TRB	matched	13	523	25	0.338	0.8718	no	no	no	0.2142	0.1238	4.109	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSEGLPNTGELFF_TRB	TRB	matched	13	8	2	1	5.788	yes	no	yes	1	0	1.319	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSEGTSVNEQFF_TRB	TRB	matched	13	25	3	0.633	2.368	no	no	no	0.5082	0.1248	0	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSFHRSTNEKLFF_TRB	TRB	matched	13	65	12	1	3.932	yes	yes	no	1	0	0.6236	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSIDHRSYNSPLHF_TRB	TRB	matched	13	24	3	0.7355	2.481	no	no	no	0.6718	0.06367	0	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSLSLVGNQPQHF_TRB	TRB	matched	13	36	6	1	3.473	yes	yes	no	0.6766	0.3234	0.7511	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSPGHKDQPQHF_TRB	TRB	matched	13	18	2	0.1882	2.171	no	no	no	0.05232	0.1359	4.973	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSPGTPNTEAFF_TRB	TRB	matched	13	81	7	1	1.643	yes	yes	no	0.7518	0.2482	0	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CASSWSNQGMWQPQHF_TRB	TRB	matched	13	20	1	0.1583	0.914	no	no	no	0	0.1583	0.2848	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CAVLYGNNRLAF_TRA	TRA	matched	13	88	19	1	4.782	yes	yes	no				ours_only	ours_only_not_plotted_by_paper	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CSAREVNNRDRGYQPQHF_TRB	TRB	matched	13	20	1	0.3415	0.914	no	no	no	0.3234	0.01812	8.429	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231101_CSVELDSSYEQYF_TRB	TRB	matched	13	12	1	0.4535	1.579	no	no	no	0.3759	0.07761	0.453	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CALSGTLTGKLIF_TRA	TRA	mismatched	17	16	0	0	0	no	no	no	0	0	0.8522	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASGGGADGLTF_TRA	TRA	mismatched	17	370	87	1	5.338	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASLDKRISGANVLTF_TRB	TRB	mismatched	17	62	3	0.5476	0.883	no	no	no	0.5173	0.0303	2.529	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASNGYNQPQHF_TRB	TRB	mismatched	17	47	4	1	1.615	no	no	no	1	0	4.366	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASQGYGQPQHF_TRB	TRB	mismatched	17	57	3	0.2824	0.9647	no	no	no	0.3104	0.02798	2.103	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASRLAGTGSYNEQFF_TRB	TRB	mismatched	17	41	6	1	2.977	no	no	no	1	0	7.225	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASRRDPSGGDEQFF_TRB	TRB	mismatched	17	13	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSDPQSTDTQYF_TRB	TRB	mismatched	17	111	6	0.05465	0.9923	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSFGGNQPQHF_TRB	TRB	mismatched	17	9	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSLAVGRGSAGYTF_TRB	TRB	mismatched	17	32	1	0.4809	0.5602	no	no	no	0.4966	0.01571	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSLGGTGSGANVLTF_TRB	TRB	mismatched	17	13	1	0.4535	1.447	no	no	no	0.5082	0.05466	0.4108	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSLSGPANYGYTF_TRB	TRB	mismatched	17	32	3	0.7355	1.796	no	no	no	0.6098	0.1257	0.4184	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSNRGWSGELFF_TRB	TRB	mismatched	17	50	1	0.1217	0.3544	no	no	no	0.3725	0.2508	2.389	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSPRQGSLNSPLHF_TRB	TRB	mismatched	17	87	4	0.1583	0.8369	no	no	no	0.1694	0.01109	0.7975	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSPRQTGKLFF_TRB	TRB	mismatched	17	8	0	0	0	no	no	no	0	0	0.3826	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSQQVGFTEAFF_TRB	TRB	mismatched	17	10	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSSTSGVPTDTQYF_TRB	TRB	mismatched	17	182	5	0.2834	0.4905	no	no	no	0.3047	0.02133	1.488	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSTTGDTEAFF_TRB	TRB	mismatched	17	323	9	0.08197	0.4977	no	no	no	0.3571	0.2751	0.8547	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASSYSGTRFEQFF_TRB	TRB	mismatched	17	50	3	0.9394	1.108	no	no	no	0.9641	0.02471	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CASWSGNTEAFF_TRB	TRB	mismatched	17	31	5	0.9127	3.34	no	no	no	0.5811	0.3316	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CAWSVLSYEAFF_TRB	TRB	mismatched	17	89	7	1	1.482	no	no	no	1	0	1.466	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+13	231120_CSANGLADTQYF_TRB	TRB	mismatched	17	39	4	1	1.985	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAANRGAQKLVF_TRA	TRA	mismatched	19	28	1	0.4346	0.5699	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAASEEVNSGNTPLVF_TRA	TRA	mismatched	19	41	1	0.2897	0.3847	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAASIGNQFYF_TRA	TRA	mismatched	19	1	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAASILKKMDDMRF_TRA	TRA	mismatched	19	5	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAFINQGGKLIF_TRA	TRA	mismatched	19	18	7	1	9.793	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAINNARLMF_TRA	TRA	mismatched	19	777	21	0.07333	0.4275	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAMSKRTSGSARQLTF_TRA	TRA	mismatched	19	6	1	1	3.078	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CASSGISSNEQFF_TRB	TRB	mismatched	19	77	1	0.1487	0.2025	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CASSLEELALGNEQFF_TRB	TRB	mismatched	19	2	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CASSLEGIVNQPQHF_TRB	TRB	mismatched	19	2	1	1	15.39	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CASSLRESSYEQYF_TRB	TRB	mismatched	19	15	1	0.3354	1.099	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CASSLSSGVWQYEQYF_TRB	TRB	mismatched	19	12	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CASSTRQDPTGELFF_TRB	TRB	mismatched	19	1	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CATEASGGSYIPTF_TRA	TRA	mismatched	19	5	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAVDNYGQNFVF_TRA	TRA	mismatched	19	3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAVNPILTGGGNKLTF_TRA	TRA	mismatched	19	54	15	1	5.919	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAWSGIRVYEQYF_TRB	TRB	mismatched	19	3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CAYRSGNTDKLIF_TRA	TRA	mismatched	19	8	1	1	2.198	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CGTALNDYKLSF_TRA	TRA	mismatched	19	6	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CILRDAQGGSEKLVF_TRA	TRA	mismatched	19	7	1	0.7729	2.565	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CSAEIRTGITYEQYF_TRB	TRB	mismatched	19	5	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CSVEFPAPNEQFF_TRB	TRB	mismatched	19	8	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240103_CVVPNILTGGGNKLTF_TRA	TRA	mismatched	19	131	50	1	9.499	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CAASPDGNQFYF_TRA	TRA	mismatched	20	12	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CAESTSDTGNQFYF_TRA	TRA	mismatched	20	4	1	0.8199	5.129	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CAGPSSGYSTLTF_TRA	TRA	mismatched	20	17	2	1	2.052	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CALRLNAGGTSYGKLTF_TRA	TRA	mismatched	20	100	78	1	54.56	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CALSNQAGTALIF_TRA	TRA	mismatched	20	11	2	1	3.42	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CALSQDSNYQLIW_TRA	TRA	mismatched	20	23	5	1	4.275	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CASIPANNEQFF_TRB	TRB	mismatched	20	5	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CASRGLVSIGTQYF_TRB	TRB	mismatched	20	3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CASSIFGELFF_TRB	TRB	mismatched	20	12	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CASSIVTGYGYTF_TRB	TRB	mismatched	20	1	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CASSLGQFYGYTF_TRB	TRB	mismatched	20	8	1	0.8199	2.198	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CASSPDRFGYTF_TRB	TRB	mismatched	20	25	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CATDPRTIIQGAQKLVF_TRA	TRA	mismatched	20	1	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CATDQGNFNKFYF_TRA	TRA	mismatched	20	4	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CAVGNNAGNMLTF_TRA	TRA	mismatched	20	15	9	1	23.08	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CAVQTGANNLFF_TRA	TRA	mismatched	20	66	43	1	28.77	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CAVQTLNTGNQFYF_TRA	TRA	mismatched	20	13	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240109_CAWSVRLWGLFSSGNTIYF_TRB	TRB	mismatched	20	3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CAAQSSGSARQLTF_TRA	TRA	mismatched	23	8	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CAASEGTGNQFYF_TRA	TRA	mismatched	23	16	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CAERNTNAGKSTF_TRA	TRA	mismatched	23	14	13	1	200	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CAGQLNNFNKFYF_TRA	TRA	mismatched	23	4	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CALSDGYNKLIF_TRA	TRA	mismatched	23	45	3	0.8921	1.099	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CALSESSGYSTLTF_TRA	TRA	mismatched	23	9	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CAPNTDKLIF_TRA	TRA	mismatched	23	26	20	1	51.29	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CASRTPVMETQYF_TRB	TRB	mismatched	23	1	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CASSEGYVYEQYF_TRB	TRB	mismatched	23	6	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CASSISGKLDTQYF_TRB	TRB	mismatched	23	3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CASSLEAVNYGYTF_TRB	TRB	mismatched	23	27	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CASSLEETSYGYTF_TRB	TRB	mismatched	23	19	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CASSLTGRYEQYF_TRB	TRB	mismatched	23	13	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CATDSGGSNYKLTF_TRA	TRA	mismatched	23	21	6	1	6.155	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CATSDLSINQPQHF_TRB	TRB	mismatched	23	25	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CATYRANDYKLSF_TRA	TRA	mismatched	23	3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CAVLNQAGTALIF_TRA	TRA	mismatched	23	7	1	1	2.565	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CAVRWGGATNKLIF_TRA	TRA	mismatched	23	8	2	0.8199	5.129	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240228_CVALSGGSYIPTF_TRA	TRA	mismatched	23	6	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAAPRGGYSTLTF_TRA	TRA	mismatched		914	30	0.4346	0.5222	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAATPLSARLMF_TRA	TRA	mismatched		7	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAGQPGSNYKLTF_TRA	TRA	mismatched		2	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAGRLLETSGSRLTF_TRA	TRA	mismatched		10	3	1	6.595	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CASSEGLMVNGYTF_TRB	TRB	mismatched		21	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CASSLGQYNEQFF_TRB	TRB	mismatched		5	1	1	3.847	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CASSQTGVLTLHF_TRB	TRB	mismatched		4	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CASSYSNGQPQHF_TRB	TRB	mismatched		62	1	0.2055	0.2523	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CATEFTGNQFYF_TRA	TRA	mismatched		6	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAVASGGSYIPTF_TRA	TRA	mismatched		281	174	0.1971	25.02	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAVEGIQGAQKLVF_TRA	TRA	mismatched		5	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAVRDNQGAGKSTF_TRA	TRA	mismatched		3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAVSFGNTGNQFYF_TRA	TRA	mismatched		3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAVTYSGAGSYQLTF_TRA	TRA	mismatched		215	130	1	23.54	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CAYKAGGSEKLVF_TRA	TRA	mismatched		172	56	1	7.429	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CIVRSEGNNNDMRF_TRA	TRA	mismatched		3	0	0	0	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+15	240322_CLVGETGGFKTIF_TRA	TRA	mismatched		7	2	1	6.155	no	no	no					patient_not_in_paper_FigS10E	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CAARGHNTDKLIF_TRA	TRA	mismatched	9	49	5	0.221	0.8586	no	no	no	0.1509	0.07008	0.9549	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CAASKPPYNNNDMRF_TRA	TRA	mismatched	9	25	4	1	1.439	no	no	no	1	0	1.445	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CAELAGNQFYF_TRA	TRA	mismatched	9	28	1	0.06668	0.2798	no	no	no	0	0.06668	1.392	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CAPRGDNNARLMF_TRA	TRA	mismatched	9	79	13	0.3715	1.488	no	no	no	0.1006	0.2709	0.5621	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASEASGRKTNTGELFF_TRB	TRB	mismatched	9	511	41	0.5709	0.6591	no	no	no	0.5685	0.002368	3.893	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASNDRVDQPQHF_TRB	TRB	mismatched	9	98	11	0.8469	0.9553	no	no	no	0.5258	0.3211	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASRPLSYNEQFF_TRB	TRB	mismatched	9	105	20	0.4445	1.778	no	no	no	0.1058	0.3387	1.734	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSFFKGFYNEQFF_TRB	TRB	mismatched	9	60	7	0.35	0.9979	no	no	no	0.1996	0.1504	0.4915	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSFGLAGAPPYEQYF_TRB	TRB	mismatched	9	213	11	0.349	0.4114	no	no	no	0.2461	0.1029	0.6856	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSLDGSYEQYF_TRB	TRB	mismatched	9	40	7	0.6188	1.603	no	no	no	0.4025	0.2163	0.5445	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSLPGATNEKLFF_TRB	TRB	mismatched	9	43	8	0.4001	1.727	no	no	no	0.2484	0.1517	1.174	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSLVGGNEQFF_TRB	TRB	mismatched	9	58	8	0.5627	1.209	no	no	no	0.4025	0.1602	0.6197	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSQDDRGRAGETQYF_TRB	TRB	mismatched	9	211	10	0.2	0.3759	no	no	no	0.1499	0.05007	1.833	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSQDLGLASEQFF_TRB	TRB	mismatched	9	86	9	0.7121	0.8831	no	no	no	0.2012	0.5109	1.596	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSQNSAKNIQYF_TRB	TRB	mismatched	9	101	22	1	2.104	no	no	no	0.7382	0.2618	1.357	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSRGQASEAFF_TRB	TRB	mismatched	9	223	24	0.6905	0.9112	no	no	no	0.6211	0.06938	1.248	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSRHSLTYEQYF_TRB	TRB	mismatched	9	26	9	1	4	no	no	no	0.9843	0.01571	1.264	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSTGLRGRTQYF_TRB	TRB	mismatched	9	61	1	0.05001	0.1259	no	no	no	0	0.05001	1.622	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASSYKLGTDTQYF_TRB	TRB	mismatched	9	113	11	0.7023	0.8148	no	no	no	0.164	0.5383	0.6162	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CASTTGATNEKLFF_TRB	TRB	mismatched	9	167	32	1	1.791	no	no	no	0.9617	0.03828	0.61	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CATRKVPGGEQYF_TRB	TRB	mismatched	9	26	8	0.7072	3.358	no	no	no	0.2461	0.4611	0.2775	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CAVDRYGNKLVF_TRA	TRA	mismatched	9	49	8	0.4001	1.474	no	no	no	0.3623	0.03778	2.208	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CAVEKYSGNTPLVF_TRA	TRA	mismatched	9	112	19	0.9501	1.544	no	no	no	0.4232	0.5269	1.104	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CSARDPEGTDTQYF_TRB	TRB	mismatched	9	2683	217	0.1763	0.6649	no	no	no	0.164	0.01225	2.901	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CSARSRLAGSFSYEQYF_TRB	TRB	mismatched	9	47	9	0.5304	1.789	no	no	no	0.5258	0.004592	0.8963	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	230913_CSVDLLQGTYNEQFF_TRB	TRB	mismatched	9	37	7	0.7001	1.763	no	no	no	0.6152	0.08492	0.3733	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CAGGRGSQGNLIF_TRA	TRA	mismatched	13	770	80	0.474	0.876	no	no	no	0.3018	0.1722	0.6871	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASKPRREGKDTQYF_TRB	TRB	mismatched	13	96	16	0.1896	1.511	no	no	no	0.1553	0.03432	0.6106	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASLGMTQETQYF_TRB	TRB	mismatched	13	41	11	0.7334	2.77	no	no	no	0.4921	0.2413	0.5282	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASNGDESNYGYTF_TRB	TRB	mismatched	13	137	15	0.6782	0.9289	no	no	no	0.1006	0.5776	0.7356	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASRAQDREAGYTF_TRB	TRB	mismatched	13	53	12	1	2.211	no	no	no	0.8282	0.1718	0	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASRGTGANEKLFF_TRB	TRB	mismatched	13	213	16	0.01842	0.6136	no	no	no	0	0.01842	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASRQDRESNQPQHF_TRB	TRB	mismatched	13	76	8	0.5064	0.8889	no	no	no	0.1763	0.3301	2.386	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASRTSGREEQFF_TRB	TRB	mismatched	13	74	9	0.9061	1.046	no	no	no	0.2629	0.6432	0.3232	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSAGTGTFGRAEAFF_TRB	TRB	mismatched	13	178	26	0.3081	1.292	no	no	no	0.1294	0.1787	0.921	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSAMTGDNSPLHF_TRB	TRB	mismatched	13	42	6	0.5186	1.259	no	no	no	0.5082	0.01041	0.7115	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSDLDKPPEF_TRB	TRB	mismatched	13	746	57	0.5319	0.6251	no	no	no	0.3206	0.2113	2.78	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSEGLPNTGELFF_TRB	TRB	mismatched	13	74	12	0.7779	1.462	no	no	no	0.5878	0.1901	0.676	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSEGTSVNEQFF_TRB	TRB	mismatched	13	104	9	0.06668	0.7158	no	no	no	0	0.06668	2.229	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSFHRSTNEKLFF_TRB	TRB	mismatched	13	20	11	1	9.234	no	no	no	0.5742	0.4258	1.219	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSIDHRSYNSPLHF_TRB	TRB	mismatched	13	41	6	0.6001	1.295	no	no	no	0.4834	0.1167	0.1975	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSLSLVGNQPQHF_TRB	TRB	mismatched	13	37	3	0.12	0.6667	no	no	no	0.1096	0.01039	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSPGHKDQPQHF_TRB	TRB	mismatched	13	204	22	0.489	0.9133	no	no	no	0.218	0.271	0.309	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSPGTPNTEAFF_TRB	TRB	mismatched	13	105	16	1	1.358	no	no	no	0.7382	0.2618	0.2095	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CASSWSNQGMWQPQHF_TRB	TRB	mismatched	13	62	3	0.3141	0.3842	no	no	no	0.123	0.1911	1.21	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CAVLYGNNRLAF_TRA	TRA	mismatched	13	161	18	0.7788	0.951	no	no	no	0.2468	0.532	0.3997	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CSAREVNNRDRGYQPQHF_TRB	TRB	mismatched	13	50	7	0.28	1.23	no	no	no	0.2012	0.07877	1.326	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231101_CSVELDSSYEQYF_TRB	TRB	mismatched	13	86	15	0.633	1.596	no	no	no	0.4101	0.2229	1.011	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CALSGTLTGKLIF_TRA	TRA	matched	17	56	9	0.8976	1.447	no	no	no	0.748	0.1496	7.71	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASGGGADGLTF_TRA	TRA	matched	17	1018	544	1	8.671	yes	yes	no	1	0	19.87	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASLDKRISGANVLTF_TRB	TRB	matched	17	49	9	0.007313	1.7	no	no	no	0	0.007313	0.4396	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASNGYNQPQHF_TRB	TRB	matched	17	91	21	0.5251	2.267	no	no	no	0.1454	0.3797	1.977	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASQGYGQPQHF_TRB	TRB	matched	17	120	11	0.6696	0.7625	no	no	no	0.5733	0.09626	2.687	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASRLAGTGSYNEQFF_TRB	TRB	matched	17	139	40	1	3.053	yes	yes	no	1	0	1.48	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASRRDPSGGDEQFF_TRB	TRB	matched	17	106	33	1	3.415	yes	yes	no	1	0	4.225	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSDPQSTDTQYF_TRB	TRB	matched	17	148	44	0.5214	3.197	no	no	no	0.4921	0.02926	1.09	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSFGGNQPQHF_TRB	TRB	matched	17	94	20	1	2.042	yes	yes	no	1	0	15.51	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSLAVGRGSAGYTF_TRB	TRB	matched	17	217	24	0.4364	0.9395	no	no	no	0.2116	0.2248	4.238	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSLGGTGSGANVLTF_TRB	TRB	matched	17	40	3	0.2	0.6126	no	no	no	0.07058	0.1294	4.536	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSLSGPANYGYTF_TRB	TRB	matched	17	106	15	0.442	1.245	no	no	no	0.2541	0.1879	4.37	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSNRGWSGELFF_TRB	TRB	matched	17	187	81	1	5.774	yes	yes	no	1	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSPRQGSLNSPLHF_TRB	TRB	matched	17	252	41	0.1302	1.468	no	no	no	0.1058	0.02441	2.807	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSPRQTGKLFF_TRB	TRB	matched	17	71	17	1	2.379	yes	yes	no	1	0	1.541	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSQQVGFTEAFF_TRB	TRB	matched	17	98	19	0.9854	1.817	no	no	no	0.7453	0.2401	1.232	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSSTSGVPTDTQYF_TRB	TRB	matched	17	252	22	0.3143	0.7227	no	no	no	0.1006	0.2137	5.397	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSTTGDTEAFF_TRB	TRB	matched	17	161	15	0.677	0.7762	no	no	no	0.7382	0.06121	0.4785	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASSYSGTRFEQFF_TRB	TRB	matched	17	143	49	1	3.938	yes	yes	no	1	0	1.602	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CASWSGNTEAFF_TRB	TRB	matched	17	298	129	1	5.767	yes	yes	no	1	0	2.936	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CAWSVLSYEAFF_TRB	TRB	matched	17	27	2	0.1768	0.6044	no	no	no	0.09843	0.07837	0	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+17	231120_CSANGLADTQYF_TRB	TRB	matched	17	141	25	0.6251	1.628	no	no	no	0.5742	0.05093	0.5888	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAANRGAQKLVF_TRA	TRA	matched	19	178	8	0.833	0.9059	no	no	no	0.8346	0.001602	13.36	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAASEEVNSGNTPLVF_TRA	TRA	matched	19	197	20	1	2.175	yes	yes	no	1	0	1.31	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAASIGNQFYF_TRA	TRA	matched	19	13	1	1	1.604	yes	no	yes	1	0	6.565	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAASILKKMDDMRF_TRA	TRA	matched	19	45	3	1	1.375	yes	no	yes	1	0	1.543	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAFINQGGKLIF_TRA	TRA	matched	19	30	9	0.3413	8.25	no	no	no	0.4173	0.076	14.97	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAINNARLMF_TRA	TRA	matched	19	4028	145	0.647	0.7188	no	no	no	0.8315	0.1845	12.66	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAMSKRTSGSARQLTF_TRA	TRA	matched	19	53	5	1	2.005	yes	yes	no	1	0	6.172	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CASSGISSNEQFF_TRB	TRB	matched	19	197	19	1	2.055	yes	yes	no	1	0	0.7981	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CASSLEELALGNEQFF_TRB	TRB	matched	19	28	2	0.7306	1.481	no	no	no	0.7891	0.05853	2.818	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CASSLEGIVNQPQHF_TRB	TRB	matched	19	52	21	1	13.04	yes	yes	no	1	0	0.7728	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CASSLRESSYEQYF_TRB	TRB	matched	19	470	46	0.9089	2.088	no	no	no	1	0.0911	6.392	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CASSLSSGVWQYEQYF_TRB	TRB	matched	19	26	9	1	10.19	yes	yes	no	1	0	20.59	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CASSTRQDPTGELFF_TRB	TRB	matched	19	59	9	1	3.465	yes	yes	no	1	0	13.71	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CATEASGGSYIPTF_TRA	TRA	matched	19	102	42	1	13.48	yes	yes	no	1	0	9.011	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAVDNYGQNFVF_TRA	TRA	matched	19	99	40	1	13.05	yes	yes	no	1	0	18.06	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAVNPILTGGGNKLTF_TRA	TRA	matched	19	286	52	1	4.278	yes	yes	no	1	0	9.779	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAWSGIRVYEQYF_TRB	TRB	matched	19	89	8	1	1.901	yes	yes	no	1	0	5.89	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CAYRSGNTDKLIF_TRA	TRA	matched	19	171	14	0.2766	1.717	no	no	no	0.4882	0.2116	22.25	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CGTALNDYKLSF_TRA	TRA	matched	19	50	23	1	16.4	yes	yes	no	1	0	9.794	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CILRDAQGGSEKLVF_TRA	TRA	matched	19	13	1	0.3455	1.604	no	no	no	1	0.6545	5.516	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CSAEIRTGITYEQYF_TRB	TRB	matched	19	97	5	0.9132	1.046	no	no	no	0.9763	0.06311	10.79	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CSVEFPAPNEQFF_TRB	TRB	matched	19	61	1	0.1218	0.3208	no	no	no	0.6088	0.487	4.443	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240103_CVVPNILTGGGNKLTF_TRA	TRA	matched	19	663	94	0.6777	3.18	no	no	no	0.6929	0.01519	5.155	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CAASPDGNQFYF_TRA	TRA	mismatched	20	21	2	0.7306	2.026	no	no	no	0.6618	0.0688	2.069	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CAESTSDTGNQFYF_TRA	TRA	mismatched	20	28	1	0.3653	0.713	no	no	no	0.3895	0.02417	0.7849	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CAGPSSGYSTLTF_TRA	TRA	mismatched	20	54	2	0.2435	0.7404	no	no	no	0.2781	0.03463	1.886	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CALRLNAGGTSYGKLTF_TRA	TRA	mismatched	20	415	138	1	9.59	no	no	no	1	0	0.7802	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CALSNQAGTALIF_TRA	TRA	mismatched	20	11	1	0.3455	1.925	no	no	no	0.359	0.01353	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CALSQDSNYQLIW_TRA	TRA	mismatched	20	114	5	0.1896	0.883	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CASIPANNEQFF_TRB	TRB	mismatched	20	48	2	0.03792	0.837	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CASRGLVSIGTQYF_TRB	TRB	mismatched	20	22	1	0.7343	0.9167	no	no	no	0.7417	0.007381	1.721	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CASSIFGELFF_TRB	TRB	mismatched	20	12	0	0	0	no	no	no	0	0	0.7614	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CASSIVTGYGYTF_TRB	TRB	mismatched	20	15	1	0.9008	1.375	no	no	no	0.8346	0.0662	1.435	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CASSLGQFYGYTF_TRB	TRB	mismatched	20	12	0	0	0	no	no	no	0	0	3.536	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CASSPDRFGYTF_TRB	TRB	mismatched	20	35	1	0.2304	0.5662	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CATDPRTIIQGAQKLVF_TRA	TRA	mismatched	20	26	2	0.2435	1.604	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CATDQGNFNKFYF_TRA	TRA	mismatched	20	12	0	0	0	no	no	no	0	0	1.131	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CAVGNNAGNMLTF_TRA	TRA	mismatched	20	132	6	0.7542	0.9167	no	no	no	0.779	0.02475	3.149	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CAVQTGANNLFF_TRA	TRA	mismatched	20	491	77	1	3.58	no	no	no	1	0	1.888	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CAVQTLNTGNQFYF_TRA	TRA	mismatched	20	47	4	0.1517	1.791	no	no	no	0.122	0.02966	4.686	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240109_CAWSVRLWGLFSSGNTIYF_TRB	TRB	mismatched	20	6	0	0	0	no	no	no	0	0	0.4618	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CAAQSSGSARQLTF_TRA	TRA	mismatched	23	34	0	0	0	no	no	no	0	0	1.414	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CAASEGTGNQFYF_TRA	TRA	mismatched	23	49	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CAERNTNAGKSTF_TRA	TRA	mismatched	23	131	27	1	4.998	no	no	no	1	0	9.293	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CAGQLNNFNKFYF_TRA	TRA	mismatched	23	15	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CALSDGYNKLIF_TRA	TRA	mismatched	23	199	7	0.5114	0.7018	no	no	no	0.5939	0.08251	1.05	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CALSESSGYSTLTF_TRA	TRA	mismatched	23	27	1	0.1826	0.7404	no	no	no	0.1831	0.0004584	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CAPNTDKLIF_TRA	TRA	mismatched	23	117	32	1	7.247	no	no	no	1	0	2.327	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CASRTPVMETQYF_TRB	TRB	mismatched	23	18	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CASSEGYVYEQYF_TRB	TRB	mismatched	23	28	1	0.1728	0.713	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CASSISGKLDTQYF_TRB	TRB	mismatched	23	21	2	0.7306	2.026	no	no	no	0.7844	0.05381	8.406	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CASSLEAVNYGYTF_TRB	TRB	mismatched	23	78	6	0.8293	1.604	no	no	no	0.8344	0.005091	3.07	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CASSLEETSYGYTF_TRB	TRB	mismatched	23	70	2	0.4983	0.5662	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CASSLTGRYEQYF_TRB	TRB	mismatched	23	58	1	0.3033	0.3377	no	no	no	0.2872	0.01607	0.7715	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CATDSGGSNYKLTF_TRA	TRA	mismatched	23	112	14	1	2.75	no	no	no	1	0	16.86	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CATSDLSINQPQHF_TRB	TRB	mismatched	23	24	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CATYRANDYKLSF_TRA	TRA	mismatched	23	19	4	1	5.133	no	no	no	1	0	1.977	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CAVLNQAGTALIF_TRA	TRA	mismatched	23	29	1	0.2304	0.6875	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CAVRWGGATNKLIF_TRA	TRA	mismatched	23	48	5	1	2.238	no	no	no	1	0	1.568	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240228_CVALSGGSYIPTF_TRA	TRA	mismatched	23	37	5	1	3.008	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAAPRGGYSTLTF_TRA	TRA	mismatched		2215	56	0.4037	0.4993	no	no	no	0.4173	0.0136	0.9767	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAATPLSARLMF_TRA	TRA	mismatched		32	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAGQPGSNYKLTF_TRA	TRA	mismatched		15	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAGRLLETSGSRLTF_TRA	TRA	mismatched		22	4	1	4.278	no	no	no	1	0	1.567	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CASSEGLMVNGYTF_TRB	TRB	mismatched		32	1	0.2969	0.621	no	no	no	0.2872	0.009675	1.349	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CASSLGQYNEQFF_TRB	TRB	mismatched		16	1	0.3653	1.283	no	no	no	0.4157	0.05044	1.977	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CASSQTGVLTLHF_TRB	TRB	mismatched		13	1	1	1.604	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CASSYSNGQPQHF_TRB	TRB	mismatched		480	15	0.4712	0.621	no	no	no	0.4727	0.001516	1.327	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CATEFTGNQFYF_TRA	TRA	mismatched		29	3	1	2.221	no	no	no	0.9763	0.02369	0	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAVASGGSYIPTF_TRA	TRA	mismatched		1779	408	1	5.729	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAVEGIQGAQKLVF_TRA	TRA	mismatched		44	4	1	1.925	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAVRDNQGAGKSTF_TRA	TRA	mismatched		36	2	0.03952	1.132	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAVSFGNTGNQFYF_TRA	TRA	mismatched		53	4	0.5001	1.571	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAVTYSGAGSYQLTF_TRA	TRA	mismatched		1240	259	1	5.082	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CAYKAGGSEKLVF_TRA	TRA	mismatched		495	84	1	3.934	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CIVRSEGNNNDMRF_TRA	TRA	mismatched		18	2	0.4607	2.406	no	no	no	0.4173	0.0434	5.188	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+19	240322_CLVGETGGFKTIF_TRA	TRA	mismatched		16	1	0.3455	1.283	no	no	no	0.4173	0.0718	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAANRGAQKLVF_TRA	TRA	mismatched	19	185	0	0	0	no	no	no	0.05698	0.05698	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAASEEVNSGNTPLVF_TRA	TRA	mismatched	19	18	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAASIGNQFYF_TRA	TRA	mismatched	19	14	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAASILKKMDDMRF_TRA	TRA	mismatched	19	30	1	1	5.023	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAFINQGGKLIF_TRA	TRA	mismatched	19	10	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAINNARLMF_TRA	TRA	mismatched	19	5018	19	0.3141	0.5537	no	no	no	0.3297	0.01557	14.68	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAMSKRTSGSARQLTF_TRA	TRA	mismatched	19	50	2	1	6.07	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CASSGISSNEQFF_TRB	TRB	mismatched	19	50	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CASSLEELALGNEQFF_TRB	TRB	mismatched	19	11	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CASSLEGIVNQPQHF_TRB	TRB	mismatched	19	17	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CASSLRESSYEQYF_TRB	TRB	mismatched	19	83	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CASSLSSGVWQYEQYF_TRB	TRB	mismatched	19	12	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CASSTRQDPTGELFF_TRB	TRB	mismatched	19	11	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CATEASGGSYIPTF_TRA	TRA	mismatched	19	16	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAVDNYGQNFVF_TRA	TRA	mismatched	19	10	0	0	0	no	no	no	0	0	17.82	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAVNPILTGGGNKLTF_TRA	TRA	mismatched	19	113	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAWSGIRVYEQYF_TRB	TRB	mismatched	19	28	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CAYRSGNTDKLIF_TRA	TRA	mismatched	19	23	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CGTALNDYKLSF_TRA	TRA	mismatched	19	6	1	1	29.13	no	no	no	1	0	20.12	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CILRDAQGGSEKLVF_TRA	TRA	mismatched	19	13	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CSAEIRTGITYEQYF_TRB	TRB	mismatched	19	22	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CSVEFPAPNEQFF_TRB	TRB	mismatched	19	27	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240103_CVVPNILTGGGNKLTF_TRA	TRA	mismatched	19	206	11	1	8.217	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CAASPDGNQFYF_TRA	TRA	matched	20	61	2	1	4.938	yes	no	yes	1	0	6.74	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CAESTSDTGNQFYF_TRA	TRA	matched	20	28	2	1	11.21	yes	no	yes	1	0	25.66	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CAGPSSGYSTLTF_TRA	TRA	matched	20	108	0	0	0	no	no	no	0	0	11.23	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CALRLNAGGTSYGKLTF_TRA	TRA	matched	20	59	12	1	37.19	yes	yes	no	1	0	6.643	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CALSNQAGTALIF_TRA	TRA	matched	20	5	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CALSQDSNYQLIW_TRA	TRA	matched	20	51	6	1	19.42	yes	yes	no	1	0	41.89	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CASIPANNEQFF_TRB	TRB	matched	20	66	5	1	11.94	yes	yes	no	1	0	26.94	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CASRGLVSIGTQYF_TRB	TRB	matched	20	14	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CASSIFGELFF_TRB	TRB	matched	20	9	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CASSIVTGYGYTF_TRB	TRB	matched	20	11	5	1	121.4	yes	yes	no	1	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CASSLGQFYGYTF_TRB	TRB	matched	20	11	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CASSPDRFGYTF_TRB	TRB	matched	20	33	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CATDPRTIIQGAQKLVF_TRA	TRA	matched	20	23	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CATDQGNFNKFYF_TRA	TRA	matched	20	17	5	1	60.7	yes	yes	no	1	0	59.13	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CAVGNNAGNMLTF_TRA	TRA	matched	20	90	1	0.248	1.637	no	no	no	1	0.752	180.4	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CAVQTGANNLFF_TRA	TRA	matched	20	35	4	1	18.8	yes	no	yes	1	0	8.789	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CAVQTLNTGNQFYF_TRA	TRA	matched	20	37	2	1	8.324	yes	no	yes	1	0	8.842	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240109_CAWSVRLWGLFSSGNTIYF_TRB	TRB	matched	20	5	0	0	0	no	no	no				ours_only	ours_only_not_plotted_by_paper	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CAAQSSGSARQLTF_TRA	TRA	mismatched	23	26	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CAASEGTGNQFYF_TRA	TRA	mismatched	23	52	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CAERNTNAGKSTF_TRA	TRA	mismatched	23	16	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CAGQLNNFNKFYF_TRA	TRA	mismatched	23	11	1	1	14.57	no	no	no	1	0	0.5891	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CALSDGYNKLIF_TRA	TRA	mismatched	23	222	0	0	0	no	no	no	0.1709	0.1709	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CALSESSGYSTLTF_TRA	TRA	mismatched	23	48	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CAPNTDKLIF_TRA	TRA	mismatched	23	32	1	1	4.699	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CASRTPVMETQYF_TRB	TRB	mismatched	23	19	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CASSEGYVYEQYF_TRB	TRB	mismatched	23	14	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CASSISGKLDTQYF_TRB	TRB	mismatched	23	14	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CASSLEAVNYGYTF_TRB	TRB	mismatched	23	67	2	1	4.482	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CASSLEETSYGYTF_TRB	TRB	mismatched	23	38	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CASSLTGRYEQYF_TRB	TRB	mismatched	23	47	0	0	0	no	no	no	0	0	16.2	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CATDSGGSNYKLTF_TRA	TRA	mismatched	23	54	2	0.4959	5.603	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CATSDLSINQPQHF_TRB	TRB	mismatched	23	59	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CATYRANDYKLSF_TRA	TRA	mismatched	23	3	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CAVLNQAGTALIF_TRA	TRA	mismatched	23	11	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CAVRWGGATNKLIF_TRA	TRA	mismatched	23	13	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240228_CVALSGGSYIPTF_TRA	TRA	mismatched	23	18	1	1	8.569	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAAPRGGYSTLTF_TRA	TRA	mismatched		1939	11	0.8125	0.8311	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAATPLSARLMF_TRA	TRA	mismatched		39	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAGQPGSNYKLTF_TRA	TRA	mismatched		10	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAGRLLETSGSRLTF_TRA	TRA	mismatched		9	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CASSEGLMVNGYTF_TRB	TRB	mismatched		52	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CASSLGQYNEQFF_TRB	TRB	mismatched		16	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CASSQTGVLTLHF_TRB	TRB	mismatched		11	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CASSYSNGQPQHF_TRB	TRB	mismatched		324	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CATEFTGNQFYF_TRA	TRA	mismatched		11	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAVASGGSYIPTF_TRA	TRA	mismatched		81	16	1	35.86	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAVEGIQGAQKLVF_TRA	TRA	mismatched		50	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAVRDNQGAGKSTF_TRA	TRA	mismatched		17	1	0.9001	9.104	no	no	no	0.862	0.03812	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAVSFGNTGNQFYF_TRA	TRA	mismatched		10	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAVTYSGAGSYQLTF_TRA	TRA	mismatched		125	12	1	15.47	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CAYKAGGSEKLVF_TRA	TRA	mismatched		241	4	0.9918	2.459	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CIVRSEGNNNDMRF_TRA	TRA	mismatched		7	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+20	240322_CLVGETGGFKTIF_TRA	TRA	mismatched		21	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAANRGAQKLVF_TRA	TRA	mismatched	19	242	3	0.4772	0.5491	no	no	no	0.3558	0.1214	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAASEEVNSGNTPLVF_TRA	TRA	mismatched	19	2	0	0	0	no	no	no	0	0	6.205	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAASIGNQFYF_TRA	TRA	mismatched	19	16	1	1	2.916	no	no	no	1	0	4.933	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAASILKKMDDMRF_TRA	TRA	mismatched	19	16	1	1	2.916	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAFINQGGKLIF_TRA	TRA	mismatched	19	12	0	0	0	no	no	no	0	0	1.034	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAINNARLMF_TRA	TRA	mismatched	19	7216	120	0.3357	0.7397	no	no	no	0.3442	0.008511	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAMSKRTSGSARQLTF_TRA	TRA	mismatched	19	84	2	0.5448	1.067	no	no	no	0.469	0.07584	2.269	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CASSGISSNEQFF_TRB	TRB	mismatched	19	404	6	0.2842	0.6594	no	no	no	0.2864	0.00224	25.53	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CASSLEELALGNEQFF_TRB	TRB	mismatched	19	11	0	0	0	no	no	no	0	0	40.48	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CASSLEGIVNQPQHF_TRB	TRB	mismatched	19	0	0			no	no	no					not_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CASSLRESSYEQYF_TRB	TRB	mismatched	19	181	3	0.61	0.7372	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CASSLSSGVWQYEQYF_TRB	TRB	mismatched	19	4	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CASSTRQDPTGELFF_TRB	TRB	mismatched	19	12	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CATEASGGSYIPTF_TRA	TRA	mismatched	19	13	1	1	3.645	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAVDNYGQNFVF_TRA	TRA	mismatched	19	3	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAVNPILTGGGNKLTF_TRA	TRA	mismatched	19	149	10	1	3.147	no	no	no	1	0	4.829	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAWSGIRVYEQYF_TRB	TRB	mismatched	19	26	0	0	0	no	no	no	0	0	5.426	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CAYRSGNTDKLIF_TRA	TRA	mismatched	19	31	2	1	3.017	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CGTALNDYKLSF_TRA	TRA	mismatched	19	0	0			no	no	no					not_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CILRDAQGGSEKLVF_TRA	TRA	mismatched	19	11	2	1	9.72	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CSAEIRTGITYEQYF_TRB	TRB	mismatched	19	30	0	0	0	no	no	no	0	0	1.303	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CSVEFPAPNEQFF_TRB	TRB	mismatched	19	10	0	0	0	no	no	no	0	0	1.995	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240103_CVVPNILTGGGNKLTF_TRA	TRA	mismatched	19	211	15	1	3.348	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CAASPDGNQFYF_TRA	TRA	mismatched	20	8	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CAESTSDTGNQFYF_TRA	TRA	mismatched	20	13	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CAGPSSGYSTLTF_TRA	TRA	mismatched	20	71	2	0.3113	1.268	no	no	no	0.292	0.01931	0.2749	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CALRLNAGGTSYGKLTF_TRA	TRA	mismatched	20	68	34	1	43.74	no	no	no	0.9541	0.04595	0.5219	paired_RE_differs	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CALSNQAGTALIF_TRA	TRA	mismatched	20	3	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CALSQDSNYQLIW_TRA	TRA	mismatched	20	52	2	1	1.75	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CASIPANNEQFF_TRB	TRB	mismatched	20	17	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CASRGLVSIGTQYF_TRB	TRB	mismatched	20	17	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CASSIFGELFF_TRB	TRB	mismatched	20	21	0	0	0	no	no	no	0	0	1.974	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CASSIVTGYGYTF_TRB	TRB	mismatched	20	9	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CASSLGQFYGYTF_TRB	TRB	mismatched	20	1	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CASSPDRFGYTF_TRB	TRB	mismatched	20	22	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CATDPRTIIQGAQKLVF_TRA	TRA	mismatched	20	38	1	0.7984	1.182	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CATDQGNFNKFYF_TRA	TRA	mismatched	20	9	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CAVGNNAGNMLTF_TRA	TRA	mismatched	20	93	2	0.7838	0.9614	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CAVQTGANNLFF_TRA	TRA	mismatched	20	42	14	1	21.87	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CAVQTLNTGNQFYF_TRA	TRA	mismatched	20	42	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240109_CAWSVRLWGLFSSGNTIYF_TRB	TRB	mismatched	20	1	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CAAQSSGSARQLTF_TRA	TRA	matched	23	29	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CAASEGTGNQFYF_TRA	TRA	matched	23	53	3	1	2.625	yes	no	yes	1	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CAERNTNAGKSTF_TRA	TRA	matched	23	23	4	1	9.209	yes	no	yes	1	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CAGQLNNFNKFYF_TRA	TRA	matched	23	1	0	0	0	no	no	no	0	0	0.5855	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CALSDGYNKLIF_TRA	TRA	matched	23	262	3	0.3913	0.5067	no	no	no	0.4518	0.06054	2.433	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CALSESSGYSTLTF_TRA	TRA	matched	23	39	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CAPNTDKLIF_TRA	TRA	matched	23	26	2	1	3.645	yes	no	yes	1	0	2.73	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CASRTPVMETQYF_TRB	TRB	matched	23	18	7	1	27.84	yes	yes	no	1	0	7.739	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CASSEGYVYEQYF_TRB	TRB	matched	23	10	1	0.5448	4.86	no	no	no	0.8598	0.315	0	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CASSISGKLDTQYF_TRB	TRB	matched	23	20	1	1	2.302	yes	no	yes	1	0	7.202	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CASSLEAVNYGYTF_TRB	TRB	matched	23	91	3	1	1.491	yes	no	yes	1	0	24.39	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CASSLEETSYGYTF_TRB	TRB	matched	23	39	8	0.07273	11.29	no	no	no	0.09993	0.0272	175.8	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CASSLTGRYEQYF_TRB	TRB	matched	23	18	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CATDSGGSNYKLTF_TRA	TRA	matched	23	56	4	1	3.365	yes	no	yes	1	0	23.8	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CATSDLSINQPQHF_TRB	TRB	matched	23	8	0	0	0	no	no	no				ours_only	ours_only_not_plotted_by_paper	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CATYRANDYKLSF_TRA	TRA	matched	23	2	1	1	43.74	no	no	no	1	0	7.202	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CAVLNQAGTALIF_TRA	TRA	matched	23	10	0	0	0	no	no	no				ours_only	ours_only_not_plotted_by_paper	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CAVRWGGATNKLIF_TRA	TRA	matched	23	17	6	1	23.86	yes	yes	no	1	0	21.59	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240228_CVALSGGSYIPTF_TRA	TRA	matched	23	13	7	1	51.03	yes	yes	no	1	0	2.717	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAAPRGGYSTLTF_TRA	TRA	mismatched		3024	36	0.3273	0.527	no	no	no	0.3274	6.044e-05	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAATPLSARLMF_TRA	TRA	mismatched		15	1	0.6699	3.124	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAGQPGSNYKLTF_TRA	TRA	mismatched		14	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAGRLLETSGSRLTF_TRA	TRA	mismatched		11	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CASSEGLMVNGYTF_TRB	TRB	mismatched		27	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CASSLGQYNEQFF_TRB	TRB	mismatched		8	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CASSQTGVLTLHF_TRB	TRB	mismatched		16	1	1	2.916	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CASSYSNGQPQHF_TRB	TRB	mismatched		906	12	0.5094	0.5871	no	no	no	0.4997	0.009745	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CATEFTGNQFYF_TRA	TRA	mismatched		5	1	1	10.94	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAVASGGSYIPTF_TRA	TRA	mismatched		140	72	1	46.32	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAVEGIQGAQKLVF_TRA	TRA	mismatched		30	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAVRDNQGAGKSTF_TRA	TRA	mismatched		9	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAVSFGNTGNQFYF_TRA	TRA	mismatched		5	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAVTYSGAGSYQLTF_TRA	TRA	mismatched		248	69	1	16.86	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CAYKAGGSEKLVF_TRA	TRA	mismatched		342	14	0.1273	1.867	no	no	no	0.09221	0.03509	0.5625	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CIVRSEGNNNDMRF_TRA	TRA	mismatched		4	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+23	240322_CLVGETGGFKTIF_TRA	TRA	mismatched		16	0	0	0	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CAAQNSGYSTLTF_TRA	TRA	mismatched	1	782	36	1	3.31	no	no	no	1	0	5.752	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CAASIIGGSQGNLIF_TRA	TRA	mismatched	1	426	2	0.314	0.3235	no	no	no	0.1091	0.2049	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CAASLADGQKLLF_TRA	TRA	mismatched	1	48	1	0.4795	1.459	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CAFMKPRQWGGSQGNLIF_TRA	TRA	mismatched	1	62	1	0.959	1.124	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CAMRESPHNTDKLIF_TRA	TRA	mismatched	1	56	1	0.606	1.247	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CAPENSGNTPLVF_TRA	TRA	mismatched	1	207	2	0.6247	0.6691	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CASSGDGTFEAFF_TRB	TRB	mismatched	1	32	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CASSGQVCNQPQHF_TRB	TRB	mismatched	1	107	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CASSLEQGTQYF_TRB	TRB	mismatched	1	38	1	1	1.854	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CASSLGTSGFSYEQYF_TRB	TRB	mismatched	1	29	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CASSNWSPGNTIYF_TRB	TRB	mismatched	1	181	1	0.3625	0.381	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CASTVSSDRNEQYF_TRB	TRB	mismatched	1	137	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CAVMDSNYQLIW_TRA	TRA	mismatched	1	99	18	1	15.24	no	no	no	1	0	0.4582	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CIVRVVIGGSQGNLIF_TRA	TRA	mismatched	1	439	2	0.2949	0.3139	no	no	no	0.2182	0.07666	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CSARDEGQGGYGYTF_TRB	TRB	mismatched	1	264	1	0.1515	0.2608	no	no	no	0.1317	0.01982	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CVVNIRTNAGKSTF_TRA	TRA	mismatched	1	79	2	1	1.781	no	no	no	1	0	0	exact_RE	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230322_CVVSDPGGSQGNLIF_TRA	TRA	mismatched	1	329	1	0.1915	0.2091	no	no	no	0.1266	0.06494	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAASDYNNNDMRF_TRA	TRA	mismatched	10	41	1	0.909	1.715	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAAVRINTGTASKLTF_TRA	TRA	mismatched	10	34	1	1	2.078	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAESGNFGNEKLTF_TRA	TRA	mismatched	10	40	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAMREGGGSYIPTF_TRA	TRA	mismatched	10	345	0	0	0	no	no	no	0	0	0.5657	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAMSAYSGAGSYQLTF_TRA	TRA	mismatched	10	98	30	1	30.26	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CASRETGTNYGYTF_TRB	TRB	mismatched	10	38	1	1	1.854	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CASSFGLAGSYNEQFF_TRB	TRB	mismatched	10	202	1	0.3076	0.3412	no	no	no	0.1091	0.1985	49.5	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CASSLGDTEYF_TRB	TRB	mismatched	10	45	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CASSLSTSGSSYNEQFF_TRB	TRB	mismatched	10	64	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CASSPSYEQYF_TRB	TRB	mismatched	10	41	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CASSQGTYNSPLHF_TRB	TRB	mismatched	10	68	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAVSSNQAGTALIF_TRA	TRA	mismatched	10	30	1	0.6393	2.365	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAVVGLMDSSYKLIF_TRA	TRA	mismatched	10	127	2	0.8942	1.097	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAVYYGQNFVF_TRA	TRA	mismatched	10	227	2	0.5769	0.6096	no	no	no	0.5848	0.007928	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CAYNRKLIW_TRA	TRA	mismatched	10	98	9	1	6.935	no	no	no				ours_only	offpatient_detected_T_peak	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CSALPYLAAGVDNEQFF_TRB	TRB	mismatched	10	46	0	0	0	no	no	no	0	0	3.611	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CSVESFRQGEGNTQYF_TRB	TRB	mismatched	10	55	1	0.6393	1.27	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CSVIPYIDRGTDYGYTF_TRB	TRB	mismatched	10	47	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	230925_CSVLTGSSYNSPLHF_TRB	TRB	mismatched	10	151	2	0.8827	0.9206	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CAASVAGIARQLTF_TRA	TRA	mismatched	12	49	2	0.8942	2.918	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CAGDDKLNTGNQFYF_TRA	TRA	mismatched	12	31	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CAGSKAGYALNF_TRA	TRA	mismatched	12	43	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CALDDYGQNFVF_TRA	TRA	mismatched	12	63	1	0.006673	1.106	no	no	no	0.1091	0.1024	0	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CALRTPGGSYIPTF_TRA	TRA	mismatched	12	59	1	0.8653	1.182	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CALSAPSGNTPLVF_TRA	TRA	mismatched	12	230	4	0.7672	1.214	no	no	no	0.7781	0.01089	2.135	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASRDSPSTDTQYF_TRB	TRB	mismatched	12	61	1	0.4795	1.143	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASSLDRNEAFF_TRB	TRB	mismatched	12	24	0	0	0	no	no	no	0	0	0.9786	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASSLGLAGDLYNEQFF_TRB	TRB	mismatched	12	33	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASSLLLASIDTQYF_TRB	TRB	mismatched	12	136	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASSLSGAYEQYF_TRB	TRB	mismatched	12	78	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASSPGSHNEQFF_TRB	TRB	mismatched	12	136	1	0.4471	0.508	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASSPLTQGISYNEQFF_TRB	TRB	mismatched	12	77	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CASYWTHTTYNEQFF_TRB	TRB	mismatched	12	310	1	0.02479	0.222	no	no	no	0.05456	0.02977	1.915	paired_RE_differs	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CAVGSGQKLLF_TRA	TRA	mismatched	12	96	1	0.4795	0.7219	no	no	no				ours_only	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CAVPYSSASKIIF_TRA	TRA	mismatched	12	13	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	231004B_CSVEAGLFEAFF_TRB	TRB	mismatched	12	39	0	0	0	no	no	no	0	0	0	exact_RE	offpatient_detected	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CAARTNDYKLSF_TRA	TRA	matched	28	61	9	1	11.87	yes	yes	no	1	0	19.02	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CAASAYISNYQLIW_TRA	TRA	matched	28	124	10	1	6.016	yes	yes	no	1	0	87.27	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CAASINQGGKLIF_TRA	TRA	matched	28	21	4	1	16.14	yes	no	yes	1	0	4.216	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CAGQNNNARLMF_TRA	TRA	matched	28	723	5	0.4459	0.4776	no	no	no	0.2182	0.2277	0.9256	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CASSDSGTSIFADTQYF_TRB	TRB	matched	28	91	7	1	5.715	yes	yes	no	1	0	6.259	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CASSEGQGDQHF_TRB	TRB	matched	28	6476	44	0.4419	0.4692	no	no	no	0	0.4419	2.235	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CASSGQDTQYF_TRB	TRB	matched	28	978	36	1	2.621	yes	yes	no	1	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CASSLTLLAGGDNEQFF_TRB	TRB	matched	28	91	0	0	0	no	no	no	0	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CAVCDSNYQLIW_TRA	TRA	matched	28	105	5	1	3.429	yes	yes	no	1	0	0	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CAVKGFGNVLHC_TRA	TRA	matched	28	161	2	0.7962	0.8627	no	no	no	0	0.7962	21.69	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CAVTAPSGGSYIPTF_TRA	TRA	matched	28	46	2	1	3.117	yes	no	yes	1	0	21.55	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CIALTDSWEKLQF_TRA	TRA	matched	28	76	1	0.3147	0.9145	no	no	no	0.2455	0.06918	39.57	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CIVRSDSWEKLQF_TRA	TRA	matched	28	80	3	1	2.672	yes	no	yes	0.5456	0.4544	16.43	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CIVSADSWEKLQF_TRA	TRA	matched	28	176	24	1	10.83	yes	yes	no	1	0	7.253	exact_RE	value_pair_exact	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CSVGSGGTNEKLFF_TRB	TRB	matched	28	68	6	1	6.637	yes	yes	no	0.3037	0.6963	0.4018	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
+28	240501_CVVSGGGSQGNLIF_TRA	TRA	matched	28	205	9	1	3.149	yes	yes	no	0.9492	0.05082	10.9	paired_RE_differs	value_pair_differs	BLOCKED: paper gives values without probe names; pairing is by value only
