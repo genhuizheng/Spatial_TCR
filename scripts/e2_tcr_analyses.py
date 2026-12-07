@@ -218,6 +218,7 @@ def detection(a, D, out):
     fit = smf.glm("y ~ " + " + ".join(INTRINSIC) + " + C(section)", data=Z, family=sm.families.Binomial()).fit()
     D["propensity"] = np.nan
     D.loc[d.index, "propensity"] = fit.predict(Z).to_numpy()
+    T["propensity"] = D["propensity"].reindex(T.index)
     # off-patient probes in T cells (exploratory)
     TT = D[D["is_T"]].copy()
     for ch in ("TRA", "TRB"):
