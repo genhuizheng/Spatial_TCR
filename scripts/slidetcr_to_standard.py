@@ -147,6 +147,7 @@ def bead_clones(root, r, ids):
     G["rank"] = G.groupby("uid")["umis"].rank(ascending=False, method="min")
     G["n_trb_clones_on_bead"] = G.groupby("uid")["cdr3_aa"].transform("size")
     G["bead_trb_umis"] = G.groupby("uid")["umis"].transform("sum")
+    G["n_top"] = G.groupby("uid")["rank"].transform(lambda v: int((v == 1).sum()))
     ta = on[on["chains"] == "TRA"]
     tra = ta.groupby("uid")["cdr3_aa"].apply(lambda v: ";".join(sorted(set(v.dropna().astype(str)))))
     return G, tra, u, cl
@@ -260,6 +261,7 @@ def main():
             g = Gi.reindex(k_)
             Tb["count"] = g["umis"].to_numpy(float); Tb["rank_on_bead"] = g["rank"].to_numpy(float)
             Tb["n_trb_clones_on_bead"] = g["n_trb_clones_on_bead"].to_numpy(float); Tb["bead_trb_umis"] = g["bead_trb_umis"].to_numpy(float)
+            Tb["umis_tied_top"] = g["n_top"].to_numpy(float)
             cid = g["clone_ids"].to_numpy()
             nseq = "nSeqImputedCDR3" if "nSeqImputedCDR3" in CL else "nSeqCDR3"
             pick = [max(c, key=lambda x: CL.at[x, "cloneCount"]) if isinstance(c, list) else None for c in cid]
@@ -270,7 +272,8 @@ def main():
                 Tb[col] = [best_hit(CL.at[p, src]) if p is not None else "" for p in pick]
             Tb["co_captured_TRA"] = Tb["uid"].map(tra).fillna("").to_numpy()
             rep = dict(author_cdr3_among_bead_trb_clones=float(found.mean()),
-                       author_cdr3_is_top_clone=float((Tb["rank_on_bead"] == 1).mean()),
+                       author_cdr3_is_top_clone=float((Tb["rank_on_bead"] == 1).mean()),  # ties at the top count as top
+                       author_cdr3_is_unique_top_clone=float(((Tb["rank_on_bead"] == 1) & (Tb["umis_tied_top"] == 1)).mean()),
                        beads_with_trb_umis=int(G["uid"].nunique()), author_trb_beads=int(len(Tb)),
                        author_trb_beads_with_tra=float((Tb["co_captured_TRA"] != "").mean()),
                        selection_rule="not reproduced: the authors call a TRB on a subset of the beads with TRB UMIs; "
@@ -332,7 +335,8 @@ def main():
         O.to_parquet(os.path.join(d, "tcr_observations.parquet"), index=False)
         O.to_csv(os.path.join(d, "tcr_observations.tsv"), sep="\t", index=False, float_format="%.5g")
         qo = O.groupby(["chain", "origin_evidence", "productive"]).agg(observations=("unit_key", "size"), units=("unit_key", "nunique"),
-                                                                       clonotypes=("clonotype_id", "nunique"), umis=("count", "sum")).reset_index()
+                                                                       clonotypes=("clonotype_id", "nunique"),
+                                                                       umis=("count", lambda v: v.sum(min_count=1))).reset_index()
         qo.insert(0, "section", smp)
         qo.to_csv(os.path.join(d, "qc_tcr_origin.tsv"), sep="\t", index=False, float_format="%.4g")
 
@@ -416,7 +420,7 @@ def main():
                    tcr=dict(call_rule="authors' per-bead TRB (cell_clones.csv TRBs)", count_rule=count_rule,
                             n_observations=int(len(O)), n_tcr_bearing_cells=int(O["unit_key"].nunique()), n_units_TRB=int(O["unit_key"].nunique()),
                             n_units_TRB_T=int(O.loc[O["tier_T"], "unit_key"].nunique()), productive_obs=int(O["productive"].sum()),
-                            umis=float(np.nansum(O["count"])), clonotypes=int(O["clonotype_id"].nunique()),
+                            umis=float(O["count"].sum(min_count=1)), clonotypes=int(O["clonotype_id"].nunique()),
                             reproduction=rep, raw_umi_rows=raw_n, origin_evidence=O.groupby("origin_evidence").size().to_dict()),
                    ref_T_rule="author RCTD type in CD4 / Tfh / Treg / CD8 Exh. / CD8 NonExh.", n_ref_T=int(refT.sum()),
                    markers=dict(T=t_used, TR_constant=tr_c), shells=made, shell_width_um=width, shell_rings=K, sources=srcs,
@@ -426,9 +430,10 @@ def main():
         row = dict(dataset=DATASET, section=smp, patient=pat, puck=puck, n_units=A.n_obs, n_genes=A.n_vars, beads_in_file=n_file,
                    median_counts=float(np.median(tot)), median_nn_um=float(np.median(nn)), n_ref_T=int(refT.sum()), frac_ref_T=float(refT.mean()),
                    n_tcr_observations=len(O), n_tcr_units=int(O["unit_key"].nunique()), n_TRB_units_T=man["tcr"]["n_units_TRB_T"],
-                   productive_obs=int(O["productive"].sum()), trb_umis=float(np.nansum(O["count"])), n_clonotypes=int(O["clonotype_id"].nunique()),
+                   productive_obs=int(O["productive"].sum()), trb_umis=float(O["count"].sum(min_count=1)), n_clonotypes=int(O["clonotype_id"].nunique()),
                    raw_umi_rows=raw_n, author_cdr3_in_bead_clones=rep.get("author_cdr3_among_bead_trb_clones", np.nan),
-                   author_cdr3_top_clone=rep.get("author_cdr3_is_top_clone", np.nan), ring_width_um=width, rings=K, shells=",".join(made),
+                   author_cdr3_top_clone=rep.get("author_cdr3_is_top_clone", np.nan),
+                   author_cdr3_unique_top=rep.get("author_cdr3_is_unique_top_clone", np.nan), ring_width_um=width, rings=K, shells=",".join(made),
                    types=";".join(f"{k}:{v}" for k, v in pd.Series(typ).value_counts().items()),
                    regions=";".join(f"{k}:{v}" for k, v in obs["author_region"].value_counts().items()))
         pd.DataFrame([row]).to_csv(os.path.join(d, "section_row.tsv"), sep="\t", index=False)
