@@ -144,7 +144,8 @@ def features(D, K, thr):
                 continue
             F[f"author_{c}"] = (D["author_structure"] == c).astype(float); fam[f"author_{c}"] = "author_structure"
         dd = D["author_tumour_signed_distance_um"]
-        F["author_tumour_interface_25um"] = (dd.abs() <= 25).astype(float).where(dd.notna()); fam["author_tumour_interface_25um"] = "author_structure"
+        iu = getattr(features, "interface_um", 25.0); nm = f"author_tumour_interface_{iu:g}um"
+        F[nm] = (dd.abs() <= iu).astype(float).where(dd.notna()); fam[nm] = "author_structure"
     if "frac_Epithelial" in D:
         F["epi_frac"] = D["frac_Epithelial"]; fam["epi_frac"] = "sensitivity"
         for t in thr:
@@ -292,8 +293,11 @@ def main():
     ap.add_argument("--perms", type=int, default=1000); ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--min-tcr-cells", type=int, default=20); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--thresholds", default="0.3,0.5,0.7")
+    ap.add_argument("--author-interface-um", type=float, default=25.0,
+                    help="author Tumor interface feature: |signed distance| <= this (Stereo 25 um; Visium spots: 110 um = next spot)")
     a = ap.parse_args()
     a.thresholds = [float(x) for x in a.thresholds.split(",")]
+    features.interface_um = a.author_interface_um
     t0 = time.time()
     os.makedirs(a.out, exist_ok=True)
     rng = np.random.default_rng(a.seed)

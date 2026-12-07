@@ -47,7 +47,8 @@ ORIGIN_LAB.update({"spot_T_transcripts": "spot with T transcripts (T ref)", "spo
                    "spot_near_same_clone": "spot, same clone in next spot", "spot_no_T_evidence": "spot, no T evidence"})
 NEAR = ("nonT_label_near_same_clone_T", "spot_near_same_clone")
 NONE_EV = ("nonT_label_unexplained", "spot_no_T_evidence")
-COL = dict(COARSE_COL, Brain="#9E9AC8")
+COL = dict(COARSE_COL, Brain="#9E9AC8", Mural="#7F9C6B", Glia_tumour="#C8B08A")
+STRUCT_COL.update({"Infiltrating": "#E3D3BF", "LeadingEdge": "#9FB7A3", "Necrosis": "#7A7A7A", "unassigned": "#F4F4F4"})
 UNIT_COL = {"cell_weighted": st.PAL["tcr"], "clonotype_weighted": st.PAL["peptide"], "patient_weighted": st.PAL["model"]}
 
 
@@ -123,7 +124,7 @@ def fig_maps(a, E, NI, out):
         y0 = 0.8 + (len(secs) - 1 - r_) * 2.45
         lo, hi = o[["x_um", "y_um"]].quantile(0.002), o[["x_um", "y_um"]].quantile(0.998)
         ds = dot_size(o[["x_um", "y_um"]].to_numpy(float), 1.68, float((hi - lo).max()))
-        second = (("author structure (bin50)", o["author_structure"].astype(str).map(STRUCT_COL).fillna("#F4F4F4"))
+        second = (("author structure", o["author_structure"].astype(str).map(STRUCT_COL).fillna("#F4F4F4"))
                   if "author_structure" in o else ("T reference units (ref_T)", np.where(o["ref_T"].astype(bool), st.PAL["tcr"], "#E6E6E6")))
         first = "author labels (coarse)" if "author_structure" in o else "dominant marker class"
         for j, (title, col) in enumerate(((first, o["cell_type_coarse"].astype(str).map(COL).fillna("#EEEEEE")),
@@ -144,7 +145,7 @@ def fig_maps(a, E, NI, out):
     present_ct = set(pd.concat([load_obs(a, s_, ["cell_type_coarse"]) for s_ in secs])["cell_type_coarse"].astype(str))
     legend_patches(sh, 0.15, 0.62, [(k, v) for k, v in COL.items() if k != "exclude" and k in present_ct], 2)
     if "author_structure" in E:
-        legend_patches(sh, 1.93, 0.62, list(STRUCT_COL.items()), 2)
+        legend_patches(sh, 1.93, 0.62, [(k, v) for k, v in STRUCT_COL.items() if k in set(E["author_structure"].astype(str))], 2)
     K = int(NI.max()) + 1
     legend_patches(sh, 3.71, 0.62, [(f"niche {k}", NICHE_COL[k % len(NICHE_COL)]) for k in range(K)], 3)
     present = set(E["origin_evidence"])
