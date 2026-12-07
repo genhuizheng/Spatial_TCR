@@ -101,6 +101,30 @@ def main():
                 check(sec, f"source: {ch} CDR3 calls = observations", want == got, f"{len(want)} vs {len(got)}")
             check(sec, "author labels kept", np.array_equal(Src.obs["anno"].astype(str).to_numpy()[pos_], A.obs["cell_type"].astype(str).to_numpy()))
             del Src, SX
+        if man.get("source_10x_h5") and os.path.exists(man["source_10x_h5"]):
+            # Visium (GSE179572): compare with the 10x matrix, the spatial tar and the TRB spot table
+            import scanpy as sc
+            from visium_to_standard import read_spatial
+            Src = sc.read_10x_h5(man["source_10x_h5"])
+            bc = np.array(Src.obs_names.astype(str))
+            pos_ = pd.Index(bc).get_indexer(A.obs["unit_id"].astype(str))
+            check(sec, "source: every spot found", (pos_ >= 0).all() and len(pos_) == Src.n_obs)
+            check(sec, "source: gene ids equal", list(Src.var["gene_ids"].astype(str)) == list(A.var["feature_id"].astype(str)))
+            SX = sparse.csr_matrix(Src.X)[pos_]
+            check(sec, "expression = source counts", abs(SX - A.X.astype(SX.dtype)).sum() == 0)
+            P, sf, _ = read_spatial(man["source_spatial_tar"])
+            sc_ = 55.0 / float(sf["spot_diameter_fullres"])
+            Pp = P.loc[A.obs["unit_id"].astype(str)]
+            check(sec, "coordinates = tissue positions x 55 um / spot diameter",
+                  np.allclose(Pp["pxl_col"].to_numpy(float) * sc_, A.obs["x_um"]) and np.allclose(Pp["pxl_row"].to_numpy(float) * sc_, A.obs["y_um"]),
+                  f"scale {sc_:.5f}")
+            Lg = pd.read_csv(man["source_tcr_long"], sep="\t", dtype={"barcode": str, "cdr3_nt": str})
+            Lg = Lg[(Lg["chain"] == "TRB") & Lg["barcode"].isin(set(A.obs["unit_id"].astype(str)))]
+            want = Lg.groupby(["barcode", "cdr3_nt"])["umi_count"].sum()
+            got = T.set_index(["unit_id", "cdr3_nt"])["count"] if len(T) else pd.Series(dtype=float)
+            check(sec, "source: TRB spot calls = observations (UMIs)", set(want.index) == set(got.index) and
+                  np.allclose(want.sort_index().to_numpy(float), got.sort_index().to_numpy(float)), f"{len(want)} vs {len(got)}")
+            del Src, SX
         for src in man.get("sources", []):
             pth = src.get("path")
             if not pth:

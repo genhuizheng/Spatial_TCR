@@ -39,8 +39,9 @@ from scipy.stats import spearmanr
 SKIP = {"exclude", "not clustered", ""}
 
 
-def neighbourhoods(xy, codes, n_types, mode, k, radius, include_center):
-    """cells x cell types counts of each cell's neighbourhood (sparse adjacency @ one-hot)."""
+def neighbourhoods(xy, codes, n_types, mode, k, radius, include_center, weights=None):
+    """cells x cell types counts of each cell's neighbourhood (sparse adjacency @ one-hot); with weights (cells x types,
+    rows summing to 1, e.g. spot marker-score proportions or deconvolution fractions) the soft composition is summed."""
     tree = cKDTree(xy)
     n = len(xy)
     if mode == "knn":
@@ -59,7 +60,8 @@ def neighbourhoods(xy, codes, n_types, mode, k, radius, include_center):
             keep = rows != cols
             rows, cols = rows[keep], cols[keep]
     A = sparse.csr_matrix((np.ones(len(rows), dtype=np.float32), (rows, cols)), shape=(n, n))
-    onehot = sparse.csr_matrix((np.ones(n, dtype=np.float32), (np.arange(n), codes)), shape=(n, n_types))
+    onehot = (sparse.csr_matrix(weights.astype(np.float32)) if weights is not None else
+              sparse.csr_matrix((np.ones(n, dtype=np.float32), (np.arange(n), codes)), shape=(n, n_types)))
     return np.asarray((A @ onehot).todense(), dtype=np.float32)
 
 
@@ -82,6 +84,9 @@ def main():
     ap.add_argument("--samples", default=None)
     ap.add_argument("--label-map", default=None, help="TSV cell_type -> coarse (e.g. metadata/celltype_coarse_map.tsv); "
                     "cell types mapped to exclude / unmapped take no part")
+    ap.add_argument("--soft-prefix", default=None,
+                    help="obs columns <prefix><type> give each unit's own composition (rows sum to 1; e.g. comp_ for Visium "
+                         "marker-score proportions) instead of the one-hot cell_type; units with cell_type exclude take no part")
     ap.add_argument("--fit", choices=("all", "balanced"), default="all",
                     help="k-means fitted on all cells (Dai) or on an equal number of cells per patient (then all cells assigned)")
     ap.add_argument("--per-patient", type=int, default=20000, help="cells per patient for --fit balanced and the LOPO check")
@@ -103,7 +108,8 @@ def main():
     obs_all = {}
     for s in secs:
         o = ad.read_h5ad(os.path.join(args.standard, s, "expression.h5ad"), backed="r").obs
-        obs_all[s] = o[["unit_id", "section", "patient", "x_um", "y_um", "cell_type", "cluster"]].copy()
+        softc = [c for c in o.columns if args.soft_prefix and c.startswith(args.soft_prefix)]
+        obs_all[s] = o[["unit_id", "section", "patient", "x_um", "y_um", "cell_type", "cluster"] + softc].copy()
         if args.label_map:
             # map by joint cluster (column `cluster`) or by fine label (column `cell_type`); unmapped -> exclude
             lm = pd.read_csv(args.label_map, sep="\t", comment="#", dtype=str)
@@ -112,7 +118,11 @@ def main():
             obs_all[s]["cell_type_fine"] = obs_all[s]["cell_type"].astype(str)
             kv = obs_all[s][key].astype(str).str.replace(r"\.0$", "", regex=True)
             obs_all[s]["cell_type"] = kv.map(lambda t: mp.get(t, "exclude"))
-    types = sorted({t for o in obs_all.values() for t in o["cell_type"].unique() if t not in SKIP})
+    if args.soft_prefix:
+        softc = [c for c in next(iter(obs_all.values())).columns if c.startswith(args.soft_prefix)]
+        types = [c[len(args.soft_prefix):] for c in softc]
+    else:
+        types = sorted({t for o in obs_all.values() for t in o["cell_type"].unique() if t not in SKIP})
     tcode = {t: i for i, t in enumerate(types)}
     print(f"{len(secs)} sections; cell types: {', '.join(types)}")
 
@@ -121,8 +131,10 @@ def main():
         o = obs_all[s]
         o = o[~o["cell_type"].isin(SKIP)]
         xy = o[["x_um", "y_um"]].to_numpy(float)
-        codes = np.array([tcode[t] for t in o["cell_type"].astype(str)], dtype=np.int64)
-        M = neighbourhoods(xy, codes, len(types), args.neighbors, args.k, args.radius, not args.exclude_center)
+        Wt = o[softc].to_numpy(np.float32) if args.soft_prefix else None
+        codes = (np.zeros(len(o), np.int64) if args.soft_prefix else
+                 np.array([tcode[t] for t in o["cell_type"].astype(str)], dtype=np.int64))
+        M = neighbourhoods(xy, codes, len(types), args.neighbors, args.k, args.radius, not args.exclude_center, Wt)
         size = M.sum(axis=1)
         nbsz.append(np.asarray(size).ravel())  # cells within the radius incl. the centre (density)
         nb_sizes.append(dict(section=s, n_cells=len(o), median_neighbourhood=float(np.median(size)),
@@ -130,7 +142,7 @@ def main():
         if args.robust_radii and args.neighbors == "radius":
             rr = [float(x) for x in args.robust_radii.split(",")]
             mats = {r: (M if r == args.radius else
-                        neighbourhoods(xy, codes, len(types), "radius", 0, r, not args.exclude_center)) for r in rr}
+                        neighbourhoods(xy, codes, len(types), "radius", 0, r, not args.exclude_center, Wt)) for r in rr}
             sub_ = np.random.default_rng(1).choice(len(o), min(20000, len(o)), replace=False)
             for i_, a in enumerate(rr):
                 for b in rr[i_ + 1:]:

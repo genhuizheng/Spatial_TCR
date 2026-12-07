@@ -1,0 +1,16 @@
+# Unified annotation track for GSE179572 Visium brain metastases (no author spot labels deposited; no whole-tissue
+#   scRNA reference on TACC: the matched GSE179373 single-cell data are sorted T cells only).
+# Per spot: score_c = mean log1p(CP10k) of the class's markers; weight_c = min(score_c / q99_c, 1) with q99_c the
+#   class's 99th percentile over all in-tissue spots of the dataset; comp_c = weight_c / sum(weight) = MARKER-SCORE
+#   PROPORTION, not a cell fraction. cell_type = class with the largest comp (dominant marker class).
+# Classes follow the shared coarse ontology (T, B_plasma, Myeloid, Fibroblast, Endothelial) plus Tumour (carcinoma and
+#   melanoma markers pooled, since primaries differ: lung adeno x3, melanoma, clear-cell RCC, breast) and Brain
+#   (glia / neuron parenchyma). TR / IG genes are not used (B1 stays TCR-blind; IG would track BCR capture).
+class	coarse	markers
+T	T	CD3D,CD3E,CD3G,CD2,CD247,CD8A
+B_plasma	B_plasma	MS4A1,CD79A,CD79B,MZB1,JCHAIN
+Myeloid	Myeloid	CD68,CD163,CD14,LYZ,AIF1,C1QA,C1QB,TYROBP
+Fibroblast	Fibroblast	COL1A1,COL1A2,COL3A1,DCN,LUM,PDGFRB
+Endothelial	Endothelial	PECAM1,VWF,CLDN5,CDH5,FLT1
+Tumour	Epithelial	EPCAM,KRT8,KRT18,KRT19,KRT7,CA9,PAX8,MLANA,PMEL,TYR,DCT
+Brain	Brain	GFAP,AQP4,OLIG2,MBP,PLP1,MOG,SNAP25,SYT1

@@ -16,6 +16,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--niches", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--epi-cut", type=float, default=0.5); ap.add_argument("--header", default="")
+    ap.add_argument("--tumour-class", default="Epithelial", help="composition column for the compartment rule (Visium: Tumour)")
     a = ap.parse_args()
     C = pd.read_csv(f"{a.niches}/niche_composition.tsv", sep="\t").set_index("niche")
     G = pd.read_csv(f"{a.niches}/niche_genes.tsv", sep="\t")
@@ -29,12 +30,12 @@ def main():
         genes = ",".join(G[G["niche"] == k]["gene"].head(3))
         share = P.loc[k] / P.loc[k].sum()
         dom = f"; {share.idxmax()} {share.max():.0%}" if share.max() >= 0.5 else ""
-        rows.append(dict(niche=k, name=name, group=fr.index[0], compartment="tumour" if r.get("Epithelial", 0) > a.epi_cut else "non_tumour",
+        rows.append(dict(niche=k, name=name, group=fr.index[0], compartment="tumour" if r.get(a.tumour_class, 0) > a.epi_cut else "non_tumour",
                          evidence=", ".join(f"{t} {v:.2f}" for t, v in main_.items()) + f"; genes {genes}{dom}; n {int(r['n_cells'])}"))
     with open(a.out, "w") as fh:
         if a.header:
             fh.write("".join(f"# {l}\n" for l in a.header.split("\\n")))
-        fh.write("# DRAFT from niche_names_draft.py (compartment: mean Epithelial fraction > %.2f); review before use\n" % a.epi_cut)
+        fh.write("# DRAFT from niche_names_draft.py (compartment: mean %s fraction > %.2f); review before use\n" % (a.tumour_class, a.epi_cut))
         pd.DataFrame(rows).to_csv(fh, sep="\t", index=False)
     print(pd.DataFrame(rows).to_string(index=False))
 

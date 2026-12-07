@@ -87,7 +87,8 @@ def load(a):
         B = pd.read_parquet(bp).set_index("unit_key")
         eo = ad.read_h5ad(os.path.join(a.standard, s, "expression.h5ad"), backed="r").obs
         keep = [c for c in ["patient", "total_counts", "cell_type_fine", "cell_type_coarse", "cell_type_coarse_l2", "author_structure",
-                            "author_PCAcluster", "author_TLScluster", "unit_T_transcripts", "unit_TR_transcripts"] if c in eo]
+                            "author_PCAcluster", "author_TLScluster", "unit_T_transcripts", "unit_TR_transcripts", "ref_T",
+                            "primary_tumour"] if c in eo]
         U = B.join(eo[keep], how="left").join(CF.drop(columns=["section", "niche", "patient"], errors="ignore"), how="left")
         U["section"] = s
         xy = U[["x_um", "y_um"]].to_numpy(float)
@@ -148,12 +149,16 @@ def features(D, K, thr):
         F["epi_frac"] = D["frac_Epithelial"]; fam["epi_frac"] = "sensitivity"
         for t in thr:
             F[f"epi_frac_ge_{t:g}"] = (D["frac_Epithelial"] >= t).astype(float); fam[f"epi_frac_ge_{t:g}"] = "sensitivity"
+    if "frac_Tumour" in D:   # Visium marker-score proportion of the pooled tumour class
+        F["tumour_frac"] = D["frac_Tumour"]; fam["tumour_frac"] = "sensitivity"
+        for t in thr:
+            F[f"tumour_frac_ge_{t:g}"] = (D["frac_Tumour"] >= t).astype(float); fam[f"tumour_frac_ge_{t:g}"] = "sensitivity"
     F["neighbour_other_niche_frac"] = D["neighbour_other_niche_frac"]; fam["neighbour_other_niche_frac"] = "sensitivity"
     return pd.DataFrame(F, index=D.index), fam
 
 
 def units_test(a, D, O, tier, chain, rng, K):
-    T = D[D["cell_type"] == a.ref_label].copy()
+    T = (D[D[a.ref_col].astype(bool)] if a.ref_col else D[D["cell_type"] == a.ref_label]).copy()
     o = O[(O["chain"] == chain) & O["tier_T"]]
     clone_of = o.drop_duplicates("unit_key").set_index("unit_key")["clonotype_id"]
     T["clone"] = clone_of.reindex(T.index)
@@ -282,6 +287,8 @@ def main():
     ap.add_argument("--standard", required=True); ap.add_argument("--niches", required=True)
     ap.add_argument("--names", default=None); ap.add_argument("--boundaries", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--ref-label", default="Tcell", help="author label of the reference T units (obs cell_type)")
+    ap.add_argument("--ref-col", default=None, help="boolean obs column defining the reference T units instead of --ref-label "
+                    "(Visium: ref_T = spot with T transcripts; must match the observations' tier_T rule)")
     ap.add_argument("--perms", type=int, default=1000); ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--min-tcr-cells", type=int, default=20); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--thresholds", default="0.3,0.5,0.7")
