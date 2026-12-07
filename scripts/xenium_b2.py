@@ -79,8 +79,9 @@ def main():
         V["has_A"] = (V["shell_physical_focal_key"] != "") & (V["shell_graph_focal_key"] != "")
         V["has_B1"] = V["niche"].notna()
         V["has_B2"] = V["niche_boundary_distance_um"].notna() & V["ts_region"].notna()
-        if "tsi_signed_distance_um" in V:
-            V["has_B2"] &= V["tsi_signed_distance_um"].notna()
+        # tsi_* is not applicable where a section has no tumour region (>= 250 connected tumour-niche
+        # cells); it is reported as has_tsi and does not make an observation incomplete
+        V["has_tsi"] = V["tsi_signed_distance_um"].notna() if "tsi_signed_distance_um" in V else False
         V["complete"] = V["has_A"] & V["has_B1"] & V["has_B2"]
         obs_rows.append(V)
     O = pd.concat(obs_rows, ignore_index=True)
@@ -108,12 +109,13 @@ def main():
     # summary per section
     cells = O.drop_duplicates("unit_key")
     if "tsi_compartment" not in cells:
-        cells = cells.assign(tsi_compartment="", tsi_interface=False, tsi_signed_distance_um=np.nan)
+        cells = cells.assign(tsi_compartment="", tsi_interface=False, tsi_signed_distance_um=np.nan, has_tsi=False)
     S = cells.groupby("section").agg(patient=("patient", "first"), tcr_cells=("unit_key", "size"),
                                      complete=("complete", "sum"), at_niche_boundary=("niche_boundary", "sum"),
                                      inside_tumour_mass=("ts_region", lambda r: int((r == "Inside").sum())),
                                      tumour_compartment=("tsi_compartment", lambda r: int((r == "tumour").sum())),
-                                     at_tsi_interface=("tsi_interface", "sum")).reset_index()
+                                     at_tsi_interface=("tsi_interface", "sum"),
+                                     has_tsi=("has_tsi", "sum")).reset_index()
     S.loc[len(S)] = ["ALL", ""] + [S[c].sum() for c in S.columns[2:]]
     S["frac_complete"] = S["complete"] / S["tcr_cells"]
     S.to_csv(os.path.join(args.out, "b2_summary.tsv"), sep="\t", index=False, float_format="%.4f")
@@ -127,6 +129,25 @@ def main():
     E["group"] = [groups.get(int(i), "") for i in E.index]
     E["TCR_vs_T_ratio"] = E["frac_TCR_cells"] / E["frac_T_cells"].replace(0, np.nan)
     E.index.name = "niche"
+    # per patient (the pooled numbers are dominated by the patients with most TCR cells): niche
+    # distribution of TCR-bearing cells vs all T-cluster cells of the same patient
+    sec2pat = O.drop_duplicates("section").set_index("section")["patient"].astype(str)
+    Ct = C[C["cell_type"] == "T"].assign(patient=lambda d: d["section"].map(sec2pat))
+    rows_p = []
+    for p, cp in cells.groupby(cells["patient"].astype(str)):
+        tp = Ct[Ct["patient"] == p]
+        ft, fc = tp["niche"].value_counts(normalize=True), cp["niche"].value_counts(normalize=True)
+        for k in E.index:
+            rows_p.append(dict(patient=p, niche=k, name=E.loc[k, "name"], n_T_cells=int((tp["niche"] == k).sum()),
+                               n_TCR_cells=int((cp["niche"] == k).sum()), tcr_cells_patient=len(cp),
+                               frac_T=float(ft.get(k, 0)), frac_TCR=float(fc.get(k, 0)),
+                               TCR_vs_T_ratio=float(fc.get(k, 0) / ft[k]) if ft.get(k, 0) > 0 else np.nan))
+    EP = pd.DataFrame(rows_p)
+    EP.to_csv(os.path.join(args.out, "b2_niche_enrichment_by_patient.tsv"), sep="\t", index=False, float_format="%.4f")
+    big = EP[EP["tcr_cells_patient"] >= 20]
+    E["patients_ge20_tcr_cells"] = big["patient"].nunique()
+    E["patients_ratio_gt1"] = big[big["TCR_vs_T_ratio"] > 1].groupby("niche")["patient"].nunique().reindex(E.index).fillna(0).astype(int)
+    E["median_patient_ratio"] = big.groupby("niche")["TCR_vs_T_ratio"].median().reindex(E.index)
     E.to_csv(os.path.join(args.out, "b2_niche_enrichment.tsv"), sep="\t", float_format="%.4f")
 
     # sensitivity: primary (all valid) vs TRB-only vs strict

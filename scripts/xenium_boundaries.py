@@ -23,7 +23,10 @@ B. Niche-niche boundaries, CellCharter (Varrone et al. 2024) graph operations: D
 C. Local tumour-stroma interface (tsi_*, with --groups): A traces the outline of the tumour mass
    (invasive margin); in tumour-dominated sections nearly every cell is Inside, so stroma inside the
    tumour is not resolved. C applies B's graph operations to two compartments, tumour niches vs
-   non-tumour niches (column `compartment` of --groups; niches are TCR-blind): tsi_interface = the
+   non-tumour niches (column `compartment` of --groups; niches are TCR-blind). The tumour compartment
+   is the connected tumour-niche pieces with >= --min-region-cells cells (CellCharter min_cells);
+   smaller pieces are labelled tumour_fragment and count as outside; a section with no such piece is
+   no_tumour_region and gets no tsi distances. tsi_interface = the
    cell has an edge (same Delaunay graph, long links removed) to the other compartment;
    tsi_signed_distance_um = distance to the nearest cell of the other compartment, + in the tumour
    compartment, - in the non-tumour compartment; tsi_signed_hops = the same in Delaunay hops.
@@ -200,7 +203,14 @@ def main():
         # C. local tumour-stroma interface: tumour-niche vs non-tumour-niche compartments
         tsi = {}
         if tumour_niches is not None:
-            tc = np.isin(lab, list(tumour_niches))
+            tn = np.isin(lab, list(tumour_niches))
+            # tumour compartment = connected tumour-niche pieces with >= --min-region-cells cells (same
+            # rule as niche_region); smaller pieces are tumour_fragment and count as the outside
+            et = e[tn[e[:, 0]] & tn[e[:, 1]]]
+            _, tcomp = connected_components(sparse.coo_matrix((np.ones(len(et)), (et[:, 0], et[:, 1])), shape=(n, n)),
+                                            directed=False)
+            tsize = np.bincount(tcomp)
+            tc = tn & (tsize[tcomp] >= args.min_region_cells)
             iface = np.zeros(n, bool)
             x_ = tc[e[:, 0]] != tc[e[:, 1]]
             iface[e[x_].ravel()] = True
@@ -212,7 +222,10 @@ def main():
                 h_to_tum = dijkstra(G, unweighted=True, indices=np.where(tc)[0], min_only=True)
                 sh = np.where(tc, h_to_non, -h_to_tum)
                 sh[~np.isfinite(sh)] = np.nan
-            tsi = {"tsi_compartment": np.where(tc, "tumour", "non_tumour"), "tsi_interface": iface,
+            comp_lab = np.where(tc, "tumour", np.where(tn, "tumour_fragment", "non_tumour")).astype(object)
+            if not tc.any():
+                comp_lab[:] = "no_tumour_region"
+            tsi = {"tsi_compartment": comp_lab, "tsi_interface": iface,
                    "tsi_signed_distance_um": sd, "tsi_signed_hops": sh}
         B = pd.DataFrame({
             "unit_key": o.index, "unit_id": o["unit_id"].to_numpy(), "section": s, "cell_type": ct, "niche": lab,
