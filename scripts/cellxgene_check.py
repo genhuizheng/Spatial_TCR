@@ -13,7 +13,8 @@ Per puck (author table = SCP1348 other/Puck_<puck>_cell_clones.csv, the authors'
   K4 counts       X has only non-negative integer values (every stored value); no raw/ or layers
   K5 metadata     donor_id / disease / tissue as in metadata/scp1348_cellxgene.tsv (one value per file)
   K6 p09 only     CELLxGENE X vs the SCP npz (Puck_220408_09_sparse_matrix.npz + genenames_barcodes.csv) on the same beads:
-                  genes matched by symbol (var feature_name); every count of the shared genes equal; genes only in the npz and
+                  genes matched by the authors' symbol (var `gene`; feature_name has duplicates, reported); every count of the
+                  shared genes equal; genes only in the npz and
                   the counts they carry reported (CELLxGENE drops symbols it cannot map to its gene reference)
 Outputs (--out): cellxgene_check.tsv (puck, check, status, detail), p09_gene_diff.tsv, cellxgene_check.json. Exit 1 on FAIL.
 Reads h5ad with h5py and the npz with allow_pickle=False; no pickles.
