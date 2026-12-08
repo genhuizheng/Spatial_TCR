@@ -473,10 +473,12 @@ def main():
     I = tidy(I[order + comp_cols + other])
     I.to_parquet(os.path.join(out, "atlas_index.parquet"), index=False)
     # unit table: environment columns (everything that is not per-observation)
-    per_obs = set(["obs_id", "env_source_row"] + TCR + TIERS + ["tier_primary"]) - {"n_cdr3_in_unit", "unit_T_transcripts",
-                                                                                     "unit_TR_transcripts", "unit_total_counts",
-                                                                                     "bead_trb_umis", "n_trb_clones_on_bead"}
-    ucols = [c for c in I.columns if c not in per_obs]
+    # environment columns only (declared families + comp_*); TCR, tier and source-specific columns stay per observation
+    env_fam = {"identity", "coordinates", "A_references", "B1", "B2", "annotation", "availability", "provenance"}
+    unit_level = {"n_cdr3_in_unit", "unit_T_transcripts", "unit_TR_transcripts", "unit_total_counts", "bead_trb_umis",
+                  "n_trb_clones_on_bead"}
+    env = {c for f, cs in FAMILY if f in env_fam for c in cs} | unit_level
+    ucols = [c for c in I.columns if (c in env or c.startswith("comp_")) and c not in ("obs_id", "env_source_row", "n_obs_in_unit")]
     U = I.drop_duplicates("unit_key")[ucols].reset_index(drop=True)  # whole first row per unit (check 6 verifies identity)
     agg = I.groupby("unit_key", sort=False).agg(n_observations=("obs_id", "size"), n_clonotypes=("clonotype_id", "nunique"),
                                                 chains=("chain", lambda v: ",".join(sorted(set(map(str, v))))),
