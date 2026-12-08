@@ -286,10 +286,11 @@ def load_group(root, g, plat, spec, flags, comp, log):
     for c in ("composition_source", "composition_method", "composition_unit", "composition_reference", "composition_confidence",
               "niche_interpretation"):
         E[c] = cs[c]
-    # boundaries: present per family
-    for b in ("nni", "tmo", "tni"):
-        bc = [c for c in E.columns if c.startswith(b + "_") and ("distance" in c or "region" in c or "compartment" in c)]
-        E[f"has_boundary_{b}"] = E[bc].notna().any(axis=1) if bc else False
+    # boundaries: available = a distance to that boundary was computed for the unit. The category columns (tni_compartment,
+    # tmo_region, nni_region) are filled even where the section has no such boundary (e.g. "no_tumour_region", "Outside"
+    # without a tumour outline), so they do not count as availability.
+    for b, dcol in (("nni", "nni_boundary_distance_um"), ("tmo", "tmo_signed_distance_um"), ("tni", "tni_signed_distance_um")):
+        E[f"has_boundary_{b}"] = E[dcol].notna().to_numpy() if dcol in E else False
     E["has_unit_label"] = (txt(E["cell_type"]) != "").to_numpy()  # a cell / bin / spot / bead label exists (source: annotation_source)
     # tiers
     rule = P["primary_tier_rule"]

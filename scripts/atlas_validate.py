@@ -49,16 +49,21 @@ def sha256(p):
 
 
 def same(a, b, tol=1e-6):
-    """elementwise equality with NaN == NaN; numbers within tol; everything else as strings."""
+    """elementwise equality with NaN == NaN; numbers within tol; everything else as lower-case strings (vectorised)."""
     a = pd.Series(a).reset_index(drop=True); b = pd.Series(b).reset_index(drop=True)
-    na, nb = a.isna(), b.isna()
-    out = (na & nb).to_numpy()
-    both = (~na & ~nb).to_numpy()
-    an = pd.to_numeric(a.where(~na), errors="coerce"); bn = pd.to_numeric(b.where(~nb), errors="coerce")
-    num = both & an.notna().to_numpy() & bn.notna().to_numpy() & ~a.map(lambda v: isinstance(v, (bool, np.bool_))).to_numpy()
-    out[num] = np.isclose(an[num].astype(float), bn[num].astype(float), rtol=0, atol=tol)
+    na, nb = a.isna().to_numpy(), b.isna().to_numpy()
+    out = na & nb
+    both = ~na & ~nb
+    isb = lambda x: x.dtype == bool or str(x.dtype) == "boolean"
+    if not (isb(a) or isb(b)):
+        an = pd.to_numeric(a, errors="coerce").to_numpy(float); bn = pd.to_numeric(b, errors="coerce").to_numpy(float)
+        num = both & ~np.isnan(an) & ~np.isnan(bn)
+        out[num] = np.abs(an[num] - bn[num]) <= tol
+    else:
+        num = np.zeros(len(a), bool)
     rest = both & ~num
-    out[rest] = (a[rest].astype(str).str.lower() == b[rest].astype(str).str.lower()).to_numpy()
+    if rest.any():
+        out[rest] = (a[rest].astype(str).str.lower().to_numpy() == b[rest].astype(str).str.lower().to_numpy())
     return out
 
 
@@ -97,6 +102,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--atlas", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--root", default="."); ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--no-matrix", action="store_true", help="dry test without the h5ad files: V02-V04 and V11 not run (never for a release)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     root = os.path.abspath(a.root)
@@ -142,7 +148,7 @@ def main():
             d_.setdefault(g, [])
         for d_ in (n2, n3, n4, n11):
             d_[g] = d_.get(g, 0)
-        if not bool(o["has_expression"]):
+        if a.no_matrix or not bool(o["has_expression"]):
             continue
         E = H(o["expression_file"]); r = E.obs_index.get_indexer([o["unit_key"]])[0]
         n2[g] += 1
@@ -283,6 +289,12 @@ def main():
         zero_from_missing = int(((Dr["niche"].isna()) != (pd.isna(nn))).sum())
         if zero_from_missing:
             miss_bad.append(f"niche missing mismatch {zero_from_missing}")
+        for b, dcol in (("nni", "nni_boundary_distance_um"), ("tmo", "tmo_signed_distance_um"), ("tni", "tni_signed_distance_um")):
+            if dcol in Dr and (Dr[f"has_boundary_{b}"].astype(bool).to_numpy() != Dr[dcol].notna().to_numpy()).any():
+                miss_bad.append(f"has_boundary_{b} disagrees with {dcol} availability")
+        for oid in Dr.loc[~Dr["has_boundary_tni"].astype(bool), "obs_id"].head(3):
+            if A.b2(oid).get("tni_signed_distance_um") is not None:
+                miss_bad.append(f"{oid}: b2() returned a tni distance for a unit without one")
         # retrieval on missing-data cases
         for oid in Dr.loc[~Dr["has_niche"].astype(bool), "obs_id"].head(3):
             nd = A.niche(oid)
@@ -331,11 +343,11 @@ def main():
     for grp, D in M.groupby("atlas_group"):
         badc = []
         for c in env_cols:
-            k = D.groupby("unit_key")[c].agg(lambda v: v.astype(str).nunique(dropna=False))
+            k = D[c].astype(str).groupby(D["unit_key"]).nunique()
             if (k > 1).any():
                 badc.append(f"{c}: {int((k > 1).sum())} units with >1 value")
-        Ug = U[U["atlas_group"] == grp].set_index("unit_key")
-        first = D.drop_duplicates("unit_key").set_index("unit_key")
+        Ug = U[U["atlas_group"] == grp].set_index("unit_key", drop=False)
+        first = D.drop_duplicates("unit_key").set_index("unit_key", drop=False)
         for c in env_cols:
             if (~same(Ug.loc[first.index, c], first[c])).any():
                 badc.append(f"atlas_units.{c} differs from the index")

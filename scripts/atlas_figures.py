@@ -75,7 +75,9 @@ def fig_coverage(A, out):
         ax.barh(y + (0.17 if j == 0 else -0.17), f.fillna(0), height=0.32, color=col, label=ch)
         for yy, ff, nn in zip(y, f, R["tcr_observations"]):
             if pd.isna(nn) or nn == 0:
-                ax.text(0.02, yy + (0.17 if j == 0 else -0.17), "no obs", va="center", fontsize=st.FS_MIN, color=st.SUBTLE)
+                ax.text(0.02, yy + (0.17 if j == 0 else -0.17), f"no {ch} obs", va="center", fontsize=st.FS_MIN, color=st.SUBTLE)
+            elif ff == 0:
+                ax.text(0.02, yy + (0.17 if j == 0 else -0.17), f"0 of {int(nn):,} {ch}", va="center", fontsize=st.FS_MIN, color=st.SUBTLE)
     ax.set_xlim(0, 1); ax.set_yticks(y); ax.set_yticklabels([]); ax.set_xlabel("fraction of obs")
     ax.set_title("primary tier", loc="left"); ax.legend(frameon=False, fontsize=st.FS_LEGEND, loc="lower right", handlelength=0.8)
     # availability heatmap (fraction of observations)
@@ -165,7 +167,7 @@ def fig_shells(A, out, seed=3):
 def fig_niches(A, out):
     U = A.units; groups = sorted(U["atlas_group"].unique())
     sh = st.Sheet(7.2, 0.45 + 1.55 * len(groups)); top = sh.H - 0.3
-    cmap = plt.get_cmap("tab20")
+    cmap = plt.get_cmap("tab20"); PALC = [cmap(k) for k in range(20) if k not in (14, 15)]
     for i, g in enumerate(groups):
         D = U[(U["atlas_group"] == g) & U["has_niche"].astype(bool)]
         y0 = top - (i + 1) * 1.55 + 0.35
@@ -177,13 +179,14 @@ def fig_niches(A, out):
         comp = [c for c in D.columns if c.startswith("comp_") and D[c].notna().any()]
         if not len(D) or not comp:
             ax.text(0.5, 0.5, "no niche / composition", transform=ax.transAxes, ha="center", fontsize=st.FS_ANNOT); continue
-        niches = sorted(D["niche"].dropna().unique(), key=lambda x: int(x) if str(x).isdigit() else str(x))
+        D = D.assign(niche=D["niche"].map(lambda v: str(int(float(v))) if re.fullmatch(r"[0-9.]+", str(v)) else str(v)))
+        niches = sorted(D["niche"].dropna().unique(), key=lambda x: (0, int(x)) if x.isdigit() else (1, x))
         M = D.groupby("niche")[comp].mean().reindex(niches)
         keep = list(M.mean().sort_values(ascending=False).index[:9])
         M2 = M[keep].copy(); M2["comp_other"] = (M[comp].sum(axis=1) - M[keep].sum(axis=1)).clip(lower=0)
         x = np.arange(len(niches)); b = np.zeros(len(niches))
         for j, c in enumerate(M2.columns):
-            col = st.NEUTRAL if c == "comp_other" else cmap(j * 2 % 20)
+            col = st.NEUTRAL if c == "comp_other" else PALC[j % len(PALC)]
             ax.bar(x, M2[c].fillna(0), bottom=b, color=col, width=0.78, label=c[5:].replace("_", " ")); b += M2[c].fillna(0).to_numpy()
         nn = D.groupby("niche").size().reindex(niches)
         ax.set_xticks(x); ax.set_xticklabels([f"{n}\n{int(k)}" for n, k in zip(niches, nn)], fontsize=st.FS_MIN, linespacing=1.32)
@@ -208,8 +211,8 @@ def fig_niches(A, out):
 
 def fig_resolution(A, out):
     P = A.table("atlas_platforms"); groups = list(P["atlas_group"])
-    sh = st.Sheet(7.2, 4.4)
-    ax = sh.ax(1.05, 2.6, 2.6, 1.5); st.tidy(ax)
+    sh = st.Sheet(7.2, 4.9)
+    ax = sh.ax(1.05, 3.1, 2.6, 1.5); st.tidy(ax)
     y = np.arange(len(groups))[::-1]
     for yy, (_, r) in zip(y, P.iterrows()):
         w = num(r.get("physical_ring_width_um")); h1 = num(r.get("graph_hop1_median_distance_um")); rm = num(r.get("physical_max_radius_um"))
@@ -227,7 +230,7 @@ def fig_resolution(A, out):
                        Line2D([], [], color=st.PAL["peptide"], lw=2.2, label="hop-1 median distance"),
                        Line2D([], [], marker="o", ls="", mfc="white", mec=st.INK, ms=3, label="outer reach (last ring / hop)")],
               frameon=False, fontsize=st.FS_MIN, loc="upper left", bbox_to_anchor=(1.02, 1.0))
-    ax = sh.ax(5.2, 2.6, 1.85, 1.5); ax.axis("off")
+    ax = sh.ax(5.2, 3.1, 1.85, 1.5); ax.axis("off")
     ax.set_title("measurement unit", loc="left", fontsize=st.FS_TITLE)
     for k, (_, r) in enumerate(P.iterrows()):
         ax.text(0, 1 - k / len(P) - 0.05, f"{r['atlas_group'].replace('SCP1348:', '')}: {r['measurement_unit']}"
@@ -243,7 +246,7 @@ def fig_resolution(A, out):
             continue
         rows.append((f["feature"], f["comparability"], [float(I.loc[I["atlas_group"] == g, cols].notna().any(axis=1).mean()) for g in G]))
     rows = sorted(rows, key=lambda r: ["direct", "conditional", "not_comparable"].index(r[1]) if r[1] in CMP_COL else 3)
-    ax = sh.ax(2.35, 0.3, 3.0, 1.95)
+    ax = sh.ax(2.35, 0.2, 3.0, 2.05)
     M = np.array([r[2] for r in rows])
     ax.imshow(M, cmap="Greys", vmin=0, vmax=1.6, aspect="auto")
     ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows], fontsize=st.FS_MIN)
@@ -253,12 +256,10 @@ def fig_resolution(A, out):
     ax.xaxis.tick_top(); ax.tick_params(length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    for k, r in enumerate(rows):
-        ax.add_patch(plt.Rectangle((-0.95, k - 0.45), 0.35, 0.9, color=CMP_COL.get(r[1], st.NEUTRAL), clip_on=False, lw=0))
-    sh.text(5.55, 2.2, "feature label colour / strip:\n  direct  •  conditional  •  not comparable\n"
+    sh.text(5.55, 2.25, "feature label colour:\n  direct  •  conditional  •  not comparable\n"
             "cell shade: fraction of observations\nwith a value (white = none)\n\nclasses and reasons:\natlas_feature_compatibility.tsv",
             fontsize=st.FS_MIN, color=st.SUBTLE, va="top", linespacing=1.32)
-    sh.panel("a", 0.05, 4.3); sh.panel("b", 5.05, 4.3); sh.panel("c", 0.05, 2.35)
+    sh.panel("a", 0.05, 4.8); sh.panel("b", 5.05, 4.8); sh.panel("c", 0.05, 2.75)
     sh.save(Path(out), "FigA4_resolution_comparability")
 
 

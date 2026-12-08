@@ -160,7 +160,7 @@ class Atlas:
 
     def table(self, name):
         """atlas_coverage / atlas_platforms / atlas_feature_compatibility / atlas_columns / atlas_sources."""
-        return pd.read_csv(os.path.join(self.dir, f"{name}.tsv"), sep="\t")
+        return pd.read_csv(os.path.join(self.dir, f"{name}.tsv"), sep="\t", comment="#")
 
     # ---- observation queries
     def observation(self, obs_id):
