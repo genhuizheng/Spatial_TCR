@@ -1,0 +1,33 @@
+# Spatial TCR Environment Atlas v1: cross-platform comparability of atlas_index features. A shared column name does NOT mean
+# the same biological measurement. comparability: direct = same quantity and unit on every platform; conditional = same
+# quantity only under the stated condition; not_comparable = do not compare across datasets (compare within a dataset only).
+# Copied verbatim into each atlas run as atlas_feature_compatibility.tsv by scripts/atlas_build.py.
+feature	family	atlas_columns	comparability	condition_or_reason
+chain	TCR	chain	direct	TRA / TRB label of one observation; same meaning everywhere
+CDR3 amino-acid sequence	TCR	cdr3_aa	conditional	string identity is comparable, but detection differs: Xenium detects only pre-selected probe CDR3s; Stereo / Visium / SPTCR / Slide-TCR are capture-based with different depth and calling rules; a CDR3 seen in two patients is not one clonotype
+clonotype identifier	TCR	clonotype_id	not_comparable	patient-scoped (dataset:patient:chain:cdr3); never merged across patients or specimens
+observation count / UMI	TCR	count	not_comparable	platform-specific: Xenium probe transcripts per cell; capture-based molecule counts elsewhere, each with its own calling rule; NaN for SCP1348 melanoma (no per-UMI table)
+productive flag	TCR	productive	conditional	defined (no * or _ in CDR3 aa) for GSE238071 and SCP1348; missing elsewhere = not assessed in the source table (never filled)
+primary evidence tier	TCR confidence	tier_primary, tier_primary_rule	conditional	each dataset's B2 primary tier ("on a T reference unit"), but the T reference differs: segmented T cell (Xenium), author Tcell bin (Stereo), CD3/CD2/CD247 UMI spot (Visium, SPTCR), author RCTD T bead (Slide-TCR); compare as "dataset-defined high-confidence subset", not as equal confidence
+E0–E3 evidence tier	TCR confidence	evidence_tier	conditional	defined for GSE238071 and SCP1348 only, with dataset-specific E2 / E3 rules (METHODS §9.4, §9.5.6)
+origin_evidence	TCR confidence	origin_evidence	conditional	same classes on non-Xenium datasets; radii and T-transcript sets are per dataset
+coordinates	space	x_um, y_um	direct	all six groups are in µm (calibration per platform in atlas_platforms.tsv); comparable as distances, not as tissue position
+distance to tissue edge	space	distance_to_tissue_edge_um	conditional	µm everywhere; the tissue outline is an alpha shape of each dataset's units, whose spacing differs (≈10 µm cells/beads vs 100 µm Visium lattice)
+spatial unit	A	measurement_unit, expression_level	not_comparable	segmented cell vs cell bin vs 55 µm spot vs 10 µm bead: shell 0 is one cell only for Xenium
+shell 0 raw counts	A	shell_physical_shell0_key (X)	not_comparable	targeted 407-gene Xenium panel vs whole transcriptome; capture efficiency and unit size differ
+shell lognorm expression	A	layers['lognorm']	conditional	same transform (log1p of counts per 1e4 gene counts) everywhere; comparable within a dataset; across datasets only as within-dataset ranks or signs, on genes present in both panels
+physical shell index	A	shell (physical scheme)	not_comparable	ring width differs (one cell layer ≈10 µm Xenium, median edge Stereo, 10 µm Slide-TCR, 110 µm Visium); use r_inner_um / r_outer_um, not the index
+physical shell radius	A	r_inner_um, r_outer_um	conditional	same unit (µm); comparable as distance bands, but a band holds different numbers of cells / spots per platform
+graph hop	A	shell (graph scheme)	not_comparable	one hop = one Delaunay neighbour, which is ≈10 µm for cells / beads and ≈100 µm for Visium spots
+niche id	B1	niche, niche_uid	not_comparable	K and the composition space are chosen per dataset (pre-declared rule); niche 3 in one dataset has no relation to niche 3 in another; niche_uid carries the dataset namespace
+niche name / group	B1	niche_name, niche_group	conditional	hand-assigned labels from each dataset's composition, author regions and top genes; a shared group word (e.g. Myeloid) is a description, not a matched category
+niche compartment	B1	niche_compartment	conditional	tumour / non_tumour assignment per dataset; the tumour reference differs (labelled tumour cells, author Tumor bins, marker scores, RCTD Tumor weight)
+neighbourhood composition	B1	comp_* columns, composition_source	not_comparable	Xenium labelled-cell fractions, Stereo author cell-bin label fractions, Visium / SPTCR marker-score proportions, Slide-TCR RCTD deconvolution weights: different quantities and class sets (composition_sources.tsv)
+assignment margin	B1	assignment_margin	not_comparable	distance gap in each dataset's own feature space and K
+tumour-mass outline (tmo)	B2	tmo_region, tmo_signed_distance_um	conditional	same alpha-shape method on each dataset's tumour labels; label sources and unit spacing differ, so inside/outside is comparable as a dataset-defined call, not as matched tumour masks
+tumour / non-tumour niche interface (tni)	B2	tni_compartment, tni_signed_distance_um, tni_interface	not_comparable	derived from the dataset's own niche compartments (B1 niche ids are not comparable)
+niche–niche boundary (nni)	B2	nni_boundary, nni_boundary_distance_um	not_comparable	depends on each dataset's K and niche granularity
+author structural annotation	B2	author_structure	not_comparable	author-specific region vocabularies (e.g. GSE328481 Tumor / LA-TLS; SCP1348 melanoma Lobe1 / Lobe2 / Fibrostromal / TLS)
+B2 TCR – T differences	B2	(dataset B2 tables)	conditional	same estimator code for non-Xenium datasets; datasets differ in units, tiers and patients; single-patient groups (SCP1348) are descriptive only; nothing pooled across datasets
+availability flags	QC	has_*	direct	same definitions everywhere (atlas_build.py recomputes them from the files)
+review flags	QC	review_flag, review_detail	direct	open specimen-plausibility flags from metadata/specimen_review_flags.tsv, carried per section
