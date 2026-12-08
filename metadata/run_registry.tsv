@@ -26,5 +26,5 @@ SCP1348	standard_A	outputs/standard/SCP1348/20261207_143753_1200949	valid	yes	DA
 SCP1348	niches_B1	outputs/niches/SCP1348/20261207_145702_1201096/niches	valid	yes	DAB-RCC lung metastasis only (1 patient, 4 pucks)	K = 12; leave-one-section-out stability (not cross-patient); provisional (RCTD reference incomplete)
 SCP1348	environment_B2	outputs/b2/SCP1348/20261207_151826_1201150	valid	yes	DAB-RCC lung metastasis only	descriptive only (one patient); figures in figures_v2 (figures/ SUPERSEDED)
 SCP1348	standard_A	outputs/standard/SCP1348/20261207_160202_1201341	valid	yes	CHY-MEL 7 pucks (melanoma only)	validator 280/280; 6 pucks from CELLxGENE h5ad (cellxgene_check PASS, outputs/qc/20261207_154554_cellxgene_check), p09 from SCP npz; RCC stays in 1200949
-SCP1348	niches_B1	melanoma CHY-MEL (scan 1201435, K run 1201505)	pending	no	CHY-MEL 7 pucks	running
+SCP1348	niches_B1	outputs/niches/SCP1348/20261207_171621_1201505/niches	valid	yes	CHY-MEL metastatic melanoma only (1 patient, 7 pucks)	K = 8 by the pre-declared rule (K scan 1201435: outputs/niches/SCP1348/20261207_165025_1201435, k_decision.txt); leave-one-section-out stability (not cross-patient); provisional (RCTD reference incomplete); names metadata/scp1348_mel_niches_K8_names.tsv
 SCP1348	environment_B2	melanoma CHY-MEL	pending	no	CHY-MEL 7 pucks	after B1

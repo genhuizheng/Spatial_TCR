@@ -15,6 +15,7 @@ FigS4 B1: niche composition; niche share per patient; niche x author structural 
 FigS5 B2 (TRB_T): TCR - T difference per feature and unit with bootstrap 95% CI and the section / clone-block null 95%
 """
 import argparse
+import textwrap
 import json
 import os
 import sys
@@ -266,7 +267,12 @@ def fig_b1(a, NI, out):
     ax = sh.ax(1.45, 0.75, 1.35, 1.9)
     ax.imshow(C[types].to_numpy(), cmap="Greys", vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(range(len(types))); ax.set_xticklabels(types, rotation=45, ha="right")
-    ax.set_yticks(range(len(C))); ax.set_yticklabels([f"{k} {str(names.get(k, ''))[:28]}" for k in C.index])
+    # full niche names: wrapped onto two lines when a row has room for them (>= 0.22 in), else cut with a visible ellipsis
+    two = 1.9 / max(len(C), 1) >= 0.22
+    lab = [f"{k} {names.get(k, '')}".strip() for k in C.index]
+    cut = lambda t, n: t if len(t) <= n else t[:n - 1] + "…"
+    lab = ["\n".join(textwrap.wrap(cut(t, 60), 30)[:2]) if two else cut(t, 30) for t in lab]
+    ax.set_yticks(range(len(C))); ax.set_yticklabels(lab, linespacing=1.32)
     ax.set_title("mean neighbourhood fraction", loc="left")
     ax = sh.ax(3.35, 0.75, 1.5, 1.9); st.tidy(ax)
     sp = P.div(P.sum(1), axis=0)
@@ -298,10 +304,16 @@ def fig_b2(a, out):
     R = pd.read_csv(os.path.join(a.b2, "b2_units.tsv"), sep="\t")
     R = R[(R["tier"] == "TRB_T") & (R["family"] != "sensitivity")]
     subsets = list(dict.fromkeys(R["subset"]))
-    feats = list(dict.fromkeys(R["feature"]))
-    sh = st.Sheet(7.2, 0.9 + 0.19 * len(feats))
-    for j, sub in enumerate(subsets[:2]):
-        ax = sh.ax(1.75 + j * 2.75, 0.45, 2.3, 0.19 * len(feats)); st.tidy(ax)
+    # features with no estimate in this dataset (e.g. author_tumour_interface when the authors drew no Tumor region) are
+    # dropped from the plot and listed in a footnote, instead of leaving an empty row
+    est = R.groupby("feature")["observed"].apply(lambda v: v.notna().any())
+    feats = [f for f in dict.fromkeys(R["feature"]) if est.get(f, False)]
+    gone = [f for f in dict.fromkeys(R["feature"]) if not est.get(f, False)]
+    subsets = subsets[:2]
+    w = 2.3 if len(subsets) > 1 else 4.6   # one subset (one patient): one wide facet, no empty right half
+    sh = st.Sheet(7.2, 0.9 + 0.19 * len(feats) + (0.12 if gone else 0))
+    for j, sub in enumerate(subsets):
+        ax = sh.ax(1.75 + j * 2.75, 0.45 + (0.12 if gone else 0), w, 0.19 * len(feats)); st.tidy(ax)
         for i, f in enumerate(feats):
             for u_i, (u, col) in enumerate(UNIT_COL.items()):
                 r = R[(R["subset"] == sub) & (R["feature"] == f) & (R["unit"] == u)]
@@ -317,6 +329,8 @@ def fig_b2(a, out):
         ax.set_title(f"{sub.replace('_', ' ')} ({n} patient{'s' if n != 1 else ''})", loc="left"); ax.set_xlabel("TCR - T (share)")
         ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4))
     legend_patches(sh, 1.8, sh.H - 0.02, [(u.replace("_", " "), c) for u, c in UNIT_COL.items()] + [("clone-block null 95%", st.GUIDE)], 4, marker="o")
+    if gone:
+        sh.fig.text(1.75 / sh.W, 0.04 / sh.H, "not estimable here: " + ", ".join(gone), fontsize=st.FS_MIN, color=st.SUBTLE)
     sh.save(Path(out), "FigS5_B2_units")
 
 
