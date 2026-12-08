@@ -203,7 +203,8 @@ def main():
                     v4[g].append(f"{o['obs_id']} ring {k}: n_cells {meta['n_cells']} vs re-summed {len(mem)}")
                 elif not np.array_equal(got, expv):
                     v4[g].append(f"{o['obs_id']} ring {k}: counts differ on {int((got != expv).sum())} features")
-                if not (np.isclose(float(meta["r_inner_um"]), (k - 1) * w) and np.isclose(float(meta["r_outer_um"]), k * w)):
+                # radii are stored rounded to 3 decimals in the shell files
+                if not (abs(float(meta["r_inner_um"]) - (k - 1) * w) <= 1e-3 and abs(float(meta["r_outer_um"]) - k * w) <= 1e-3):
                     v4[g].append(f"{o['obs_id']} ring {k}: radii {meta['r_inner_um']}–{meta['r_outer_um']} vs width {w}")
                 if str(meta["focal_key"]) != o["unit_key"] or int(meta["shell"]) != k or str(meta["scheme"]) != "physical":
                     v4[g].append(f"{o['obs_id']} ring {k}: key / shell / scheme mismatch")

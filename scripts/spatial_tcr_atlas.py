@@ -77,6 +77,10 @@ class _H5:
             o = h["obs"]; self.obs_index = pd.Index([_s(x) for x in o[o.attrs.get("_index", "_index")][()]])
             v = h["var"]; self.var_index = np.array([_s(x) for x in v[v.attrs.get("_index", "_index")][()]])
             self.var_name = (np.array([_s(x) for x in self._col(v, "feature_name")]) if "feature_name" in v else self.var_index)
+            # column labels: the feature name, or name|feature_id where a name occurs more than once (e.g. Visium symbols)
+            dup = pd.Series(self.var_name).duplicated(keep=False).to_numpy()
+            self.var_label = np.where(dup, np.char.add(np.char.add(self.var_name.astype(str), "|"), self.var_index.astype(str)),
+                                      self.var_name).astype(object)
             self.feature_class = (np.array([_s(x) for x in self._col(v, "feature_class")]) if "feature_class" in v else
                                   np.array(["gene"] * len(self.var_index)))
             self.layers = list(h["layers"].keys()) if "layers" in h else []
@@ -198,8 +202,10 @@ class Atlas:
         if genes is None:
             cols = np.where(H.feature_class == "gene")[0] if gene_only else np.arange(len(H.var_index))
         else:
-            pos = {n: i for i, n in enumerate(H.var_name)}; pos.update({n: i for i, n in enumerate(H.var_index)})
-            cols = np.array([pos[g] for g in genes if g in pos], dtype=int)
+            pos = {}
+            for i, (n, v, l) in enumerate(zip(H.var_name, H.var_index, H.var_label)):
+                pos.setdefault(n, []).append(i); pos.setdefault(v, []).append(i); pos.setdefault(l, []).append(i)
+            cols = np.array(list(dict.fromkeys(i for g in genes for i in pos.get(g, []))), dtype=int)
         return cols
 
     def _level_notes(self, o):
@@ -217,8 +223,9 @@ class Atlas:
             return None
         H = self._file(o["expression_file"]); r = H.obs_index.get_indexer([o["unit_key"]])
         cols = self._cols(H, genes, gene_only); M = H.rows(r)[:, cols].toarray()
-        names = list(H.var_name[cols]) if genes is None else [g for g in genes if g in set(H.var_name) | set(H.var_index)]
-        missing = [] if genes is None else [g for g in genes if g not in names]
+        names = list(H.var_label[cols])
+        found = set(H.var_name[cols]) | set(H.var_index[cols]) | set(names)
+        missing = [] if genes is None else [g for g in genes if g not in found]
         notes = self._level_notes(o) + ([f"genes not in this panel: {missing}"] if missing else [])
         return Profile(obs_id, "expression", "raw", o["expression_level"],
                        pd.DataFrame(M, index=[o["unit_key"]], columns=names),
@@ -260,10 +267,11 @@ class Atlas:
             raise RuntimeError(f"{obs_id}: shell rows do not belong to unit {o['unit_key']}")
         cols = self._cols(H, genes, gene_only)
         M = H.rows(r, None if layer == "raw" else "lognorm")[:, cols].toarray()
-        names = list(H.var_name[cols])
+        names = list(H.var_label[cols])
         notes = self._level_notes(o)
         if genes is not None:
-            miss = [g for g in genes if g not in names]
+            found = set(H.var_name[cols]) | set(H.var_index[cols]) | set(names)
+            miss = [g for g in genes if g not in found]
             if miss:
                 notes.append(f"genes not in this panel: {miss}")
         if layer == "raw":
