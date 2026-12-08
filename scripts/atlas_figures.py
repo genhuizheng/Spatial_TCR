@@ -140,23 +140,26 @@ def fig_shells(A, out, seed=3):
             ax0.plot([q[0.25], q[0.75]], [j, j], color=GCOL[GENES.index(gene)], lw=st.LW_ERR)
             ax0.plot(q[0.5], j, "o", ms=3, color=GCOL[GENES.index(gene)])
         ax0.set_yticks(range(len(gs))); ax0.set_yticklabels(gs, fontsize=st.FS_MIN, style="italic"); ax0.invert_yaxis()
-        ax0.set_xlabel("lognorm", fontsize=st.FS_TICK)
+        ax0.set_xlabel("lognorm", fontsize=st.FS_TICK); ax0.set_xlim(left=-0.05 * max(1e-9, s0[gs].quantile(0.75).max()) if len(gs) else 0)
+        if s0[gs].quantile(0.75).max() == 0:
+            ax0.set_xlim(-0.05, 1); ax0.text(0.97, 0.02, "all zero at IQR", transform=ax0.transAxes, ha="right", fontsize=st.FS_MIN, color=st.SUBTLE)
         if i == 0:
             ax0.set_title("Shell 0 (unit itself)", loc="left")
-            ax1.set_title("outer physical rings (median, IQR band)", loc="left"); ax2.set_title("units per ring", loc="left")
+            ax1.set_title("outer physical rings by ring index (median, IQR band)", loc="left"); ax2.set_title("units per ring", loc="left")
+        # aggregate by ring index (ring width differs per section on Xenium / Stereo); x = median outer radius of that ring
         O = S[S["shell"] > 0]
-        agg = O.groupby("r_outer_um")
+        agg = O.groupby("shell"); xr = agg["r_outer_um"].median()
         for gene in gs:
             med = agg[gene].median(); lo = agg[gene].quantile(0.25); hi = agg[gene].quantile(0.75)
             c = GCOL[GENES.index(gene)]
-            ax1.plot(med.index, med.values, color=c, lw=st.LW_COMP * 1.6, label=gene)
-            ax1.fill_between(med.index, lo.values, hi.values, color=c, alpha=0.10, lw=0)
+            ax1.plot(xr.values, med.values, color=c, lw=st.LW_COMP * 1.6, label=gene)
+            ax1.fill_between(xr.values, lo.values, hi.values, color=c, alpha=0.10, lw=0)
         ax1.set_xlabel("ring outer radius (µm)", fontsize=st.FS_TICK); ax1.set_ylabel("lognorm", fontsize=st.FS_TICK)
         if i == 0:
             ax1.legend(frameon=False, fontsize=st.FS_MIN, ncol=4, loc="upper right", handlelength=0.9, columnspacing=0.8,
                        bbox_to_anchor=(1.0, 1.42))
         nc = agg["n_cells"].median()
-        ax2.plot(nc.index, nc.values, color=st.INK, lw=st.LW_COMP * 1.6)
+        ax2.plot(xr.values, nc.values, color=st.INK, lw=st.LW_COMP * 1.6)
         ax2.set_xlabel("ring outer radius (µm)", fontsize=st.FS_TICK); ax2.set_ylabel("units (median)", fontsize=st.FS_TICK)
         ax2.set_ylim(0, None)
     sh.text(0.08, 0.12, "Descriptive QC of the shell files: rings of the platform's own width; values are unit-level (spot, bin or "
