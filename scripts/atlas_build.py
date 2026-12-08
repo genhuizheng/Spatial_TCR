@@ -318,6 +318,11 @@ def load_group(root, g, plat, spec, flags, comp, log):
     # identity
     pr = txt(E["probe"]) if "probe" in E else ""
     E["obs_id"] = E["unit_key"].astype(str) + "|" + txt(E["chain"]) + "|" + txt(E["cdr3_aa"]) + "|" + pr
+    # nucleotide-defined clonotypes (e.g. Visium): two CDR3 nt with one CDR3 aa on one unit are two observations
+    dup = E["obs_id"].duplicated(keep=False)
+    if dup.any() and "cdr3_nt" in E:
+        E.loc[dup, "obs_id"] = E.loc[dup, "obs_id"] + "|nt:" + txt(E.loc[dup, "cdr3_nt"])
+        log.append(("obs_id", g["atlas_group"], g["b2"], f"{int(dup.sum())} rows share unit+chain+CDR3 aa; cdr3_nt appended"))
     if E["obs_id"].duplicated().any():
         raise SystemExit(f"{g['atlas_group']}: obs_id not unique ({E['obs_id'].duplicated().sum()})")
     E["env_unit_key"] = E["unit_key"]
