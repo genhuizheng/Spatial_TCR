@@ -11,12 +11,14 @@
 # Reads only canonical runs from metadata/run_registry.tsv; writes outputs/atlas/<time>_<job>/ (never overwrites).
 #   sbatch scripts/atlas.slurm                       all stages
 #   STAGES=build sbatch scripts/atlas.slurm          one stage; ATLAS=<existing atlas run> for later stages
+#   STAGES=validate,examples,figures ATLAS_JOB=<build job> sbatch --dependency=afterok:<build job> scripts/atlas.slurm
 ROOT=${ROOT:-/scratch/10119/ghzheng/spatial_TCR}
 cd "$ROOT" || exit 1
 P=${PY:-/scratch/10119/ghzheng/conda_envs/confidenceot_20261123/bin/python}
 STAGES=${STAGES:-build,validate,examples,figures}
+[ -n "$ATLAS_JOB" ] && ATLAS=$(ls -d outputs/atlas/*_"$ATLAS_JOB" | tail -1)
 OUT=${ATLAS:-outputs/atlas/$(date +%Y%m%d_%H%M%S)_${SLURM_JOB_ID:-local}}
-mkdir -p "$OUT"; git rev-parse HEAD > "$OUT/git_commit.txt"
+mkdir -p "$OUT"; git rev-parse HEAD > "$OUT/git_commit_${SLURM_JOB_ID:-local}.txt"
 echo "$(date) $(hostname) stages $STAGES -> $OUT"
 case ",$STAGES," in *,build,*) "$P" -u -W ignore scripts/atlas_build.py --root . --out "$OUT" || exit 1;; esac
 case ",$STAGES," in *,validate,*) "$P" -u -W ignore scripts/atlas_validate.py --atlas "$OUT" --out "$OUT/validation"; echo "validate exit $?";; esac
