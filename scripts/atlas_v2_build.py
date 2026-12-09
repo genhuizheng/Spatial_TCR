@@ -134,6 +134,14 @@ NICHE_GROUP_VOCAB = {"Tumour": "tumour-rich niche", "Glia_tumour": "tumour-rich 
                      "Interface": "mixed / interface niche", "Brain": "non-tumour brain niche"}
 
 
+def tidy_na(df):
+    """pd.NA inside object columns (v1 string columns after concat) -> None, so AB.tidy keeps them missing, not '<NA>'."""
+    for c in df.columns:
+        if df[c].dtype == object:
+            df[c] = df[c].where(pd.notna(df[c]), None)
+    return AB.tidy(df)
+
+
 def txt(s):
     return s.astype(object).where(s.notna(), "").astype(str)
 
@@ -231,6 +239,9 @@ def main():
     I = pd.concat([I1, En[[c for c in En.columns if c in I1.columns or c in ("env_built_from", "v2_inclusion")]]],
                   ignore_index=True, sort=False)
     I = I[list(I1.columns) + [c for c in I.columns if c not in I1.columns]]
+    for c in I.columns:
+        if isinstance(I[c].dtype, pd.StringDtype):
+            I[c] = I[c].astype(object).where(I[c].notna(), None)
     I["atlas_version"] = ATLAS_VERSION
     I["in_atlas_v1"] = np.r_[np.ones(len(I1), bool), np.zeros(len(I) - len(I1), bool)]
     I["obs_id_v1"] = np.where(I["in_atlas_v1"], I["obs_id"], None)
@@ -249,10 +260,10 @@ def main():
     # T evidence: markers measured, labels inferred
     xm = pd.read_parquet(os.path.join(root, ext, "unit_t_markers.parquet")).set_index("unit_key")
     isx = (ds == "GSE300147").to_numpy()
-    tm = pd.to_numeric(I["unit_T_transcripts"], errors="coerce").to_numpy(float)
+    tm = pd.to_numeric(I["unit_T_transcripts"], errors="coerce").to_numpy(float).copy()   # copy: never write into the v1 column
     tm[isx] = xm["t_marker_umis"].reindex(I.loc[isx, "unit_key"].astype(str)).to_numpy(float)
     I["t_marker_umis"] = tm
-    trc = pd.to_numeric(I["unit_TR_transcripts"], errors="coerce").to_numpy(float)
+    trc = pd.to_numeric(I["unit_TR_transcripts"], errors="coerce").to_numpy(float).copy()
     trc[isx] = xm[["TRAC", "TRBC1", "TRBC2"]].sum(axis=1, min_count=1).reindex(I.loc[isx, "unit_key"].astype(str)).to_numpy(float)
     I["tr_transcripts_umis"] = trc
     I["tr_transcripts_definition"] = np.where(isx, "TRAC + TRBC1 + TRBC2 counts (Xenium panel genes)",
@@ -356,7 +367,7 @@ def main():
         disp[fill] = v[fill].astype(str).to_numpy(); dtr[fill] = name
     I["display_annotation"] = disp.to_numpy(); I["display_annotation_track"] = dtr.to_numpy()
     I["display_annotation_rule"] = "first available of: author niche > author domain > author cell type > project niche > project label"
-    I = AB.tidy(I)
+    I = tidy_na(I)
     I.to_parquet(os.path.join(out, "atlas_index.parquet"), index=False)
     print(f"atlas_index {I.shape} ({time.time() - t0:.0f} s)", flush=True)
     # ---- units: v1 unit columns + v2 unit-level columns
@@ -373,7 +384,7 @@ def main():
                                                 chains=("chain", lambda v: ",".join(sorted(set(map(str, v))))),
                                                 any_tier_primary=("tier_primary", lambda v: bool(v.fillna(False).any())))
     U = U.merge(agg, left_on="unit_key", right_index=True)
-    U = AB.tidy(U)
+    U = tidy_na(U)
     U.to_parquet(os.path.join(out, "atlas_units.parquet"), index=False)
     # ---- annotation tracks (long, unit x track)
     TRK = [  # column, track, annotation_type, source, method, reference, tcr_independent
@@ -423,7 +434,7 @@ def main():
                 annotation_confidence=[None if pd.isna(v) else str(v) for v in conf],
                 annotation_availability=np.where(lab.notna() & (txt(lab) != ""), "available", np.where(lab.notna(), "empty_label", "missing")),
                 annotation_tcr_independent=indep)))
-    TR = AB.tidy(pd.concat(tr_rows, ignore_index=True))
+    TR = tidy_na(pd.concat(tr_rows, ignore_index=True))
     TR.to_parquet(os.path.join(out, "atlas_annotation_tracks.parquet"), index=False)
     # mapping table + sources table
     mp = (TR.groupby(["atlas_group", "track", "annotation_type", "annotation_label_original"], dropna=False)
@@ -460,19 +471,24 @@ def main():
     src["dataset_note"] = src["dataset"].map(note)
     src.to_csv(os.path.join(out, "atlas_annotation_sources.tsv"), sep="\t", index=False)
     # ---- shared genes and feature compatibility
-    gene_sets, dups = {}, {}
+    gene_sets, dups, gene_union = {}, {}, {}
     for g in groups:
         grp = I1.loc[I1["b2_run"] == g["b2"], "atlas_group"].iat[0]
-        s_all = None; dd = set()
+        s_all = None; dd = set(); s_any = set()
         for s in sorted(I1.loc[I1["atlas_group"] == grp, "section"].astype(str).unique()):
             fc, fn, _ = var_info(os.path.join(root, g["standard"], s, "expression.h5ad"))
             gs = pd.Series(fn[fc == "gene"])
             dd |= set(gs[gs.duplicated()])
             s_all = set(gs) if s_all is None else s_all & set(gs)
-        gene_sets[grp] = s_all; dups[grp] = dd
-    shared = sorted(set.intersection(*gene_sets.values()))
-    pd.DataFrame(dict(gene=shared, duplicated_symbol_in=[",".join(k for k, v in dups.items() if x in v) for x in shared],
+            s_any |= set(gs)
+        gene_sets[grp] = s_all; dups[grp] = dd; gene_union[grp] = s_any
+    shared = sorted(set.intersection(*gene_sets.values()))          # in every section of every group (the fixed list)
+    shared_any = sorted(set.intersection(*gene_union.values()))     # in >= 1 section of every group (looser; listed, flagged)
+    pd.DataFrame(dict(gene=shared_any, in_every_section_of_every_group=[x in set(shared) for x in shared_any],
+                      groups_with_sections_missing=[";".join(k for k, v in gene_sets.items() if x not in v) for x in shared_any],
+                      duplicated_symbol_in=[",".join(k for k, v in dups.items() if x in v) for x in shared_any],
                       groups=len(gene_sets))).to_csv(os.path.join(out, "atlas_shared_genes.tsv"), sep="\t", index=False)
+    log.append(("shared_genes_any_section", "ALL", "", f"{len(shared_any)} gene names in >= 1 section of every group"))
     log.append(("shared_genes", "ALL", "", f"{len(shared)} gene names in every section of all {len(gene_sets)} groups; per group "
                 + "; ".join(f"{k} {len(v)}" for k, v in gene_sets.items())))
     with open(os.path.join(root, "metadata/atlas_feature_compatibility.tsv"), encoding="utf-8") as f:
@@ -549,7 +565,8 @@ def main():
                 if "rows_outside_tissue" in tc:
                     r["unlinkable_outside_tissue"] = tc["rows_outside_tissue"]
                 if "raw_geo_rows" in tc:
-                    r["raw_geo_rows_not_in_author_processed_set"] = int(tc["raw_geo_rows"]) - int(tc.get("source_rows", 0))
+                    r["raw_geo_rows"] = int(tc["raw_geo_rows"])   # GEO per-UMI rows (all loci); not comparable row-for-row
+                    r["author_processed_rows"] = int(tc.get("source_rows", 0))  # OSF processed TRB table rows (repeats per spot)
                     r["raw_geo_TRA_TRG_TRD_rows"] = sum(int(v) for k, v in (tc.get("raw_geo_loci") or {}).items() if k != "TRB")
                 if g["dataset"] == "SCP1348":
                     D = I[(I["atlas_group"] == grp) & (I["section"].astype(str) == s)]
@@ -636,7 +653,7 @@ def main():
     groups_v2 = groups + [dict(gx, standard=ext, b2=ext, atlas_group="GSE300147", role="v2 extension rows (shell files + env)")]
     json.dump(dict(atlas_version=ATLAS_VERSION, git_commit=commit, created=time.strftime("%Y-%m-%dT%H:%M:%S"), root=root, v1=a.v1,
                    xenium_ext=ext, groups=groups_v2, n_observations=len(I), n_units=int(U.shape[0]), n_v1_observations=len(I1),
-                   n_added_observations=int(len(En)), shared_genes=len(shared), markers_checked=AB.MARKERS,
+                   n_added_observations=int(len(En)), shared_genes=len(shared), shared_genes_any_section=len(shared_any), markers_checked=AB.MARKERS,
                    v1_index_sha256=AB.sha256(os.path.join(root, a.v1, "atlas_index.parquet"))),
               open(os.path.join(out, "config.json"), "w"), indent=1)
     print(f"atlas v2: index {I.shape}, units {U.shape}, tracks {TR.shape}, shared genes {len(shared)} -> {out} ({time.time() - t0:.0f} s)")
