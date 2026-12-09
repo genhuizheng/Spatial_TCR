@@ -119,7 +119,8 @@ CELL_VOCAB = {
     "epithelial": ["epi", "AT1", "AT2", "ciliated_cells"], "fibroblast": ["fibroblast", "Fibroblast"],
     "mural / smooth muscle": ["Mural", "smooth_muscle"], "endothelial": ["endothelial_cell", "Endothelial"],
     "neural / glial (non-tumour)": ["Neuron", "Oligodendrocyte", "Brain"]}
-CELL_AMBIG = {"Epithelial 1": "epithelial (malignant status not resolved)", "Epithelial 2": "epithelial (malignant status not resolved)"}
+CELL_AMBIG = {"Epithelial 1": "epithelial (malignant status not resolved)", "Epithelial 2": "epithelial (malignant status not resolved)",
+              "Epithelial": "epithelial (project coarse class merges the authors' malignant and non-malignant bins)"}
 CELL_NA = {"exclude", "not clustered", ""}
 DOMAIN_VOCAB = {"Tumor": "tumour region", "LA-TLS": "lymphoid aggregate (TLS)", "TLS": "lymphoid aggregate (TLS)",
                 "LA-PCA": "plasma-cell aggregate", "LA-myloid-aggregate": "myeloid aggregate", "Alveolar": "non-tumour parenchyma",
@@ -147,7 +148,7 @@ def txt(s):
 
 
 def map_label(track_type, lab):
-    if lab is None or (isinstance(lab, float) and np.isnan(lab)):
+    if lab is None or pd.isna(lab):
         return None, "not_available"
     lab = str(lab)
     if track_type in ("author_cell_type", "author_deconvolution", "project_cell_type", "author_cell_state"):
