@@ -18,8 +18,14 @@ observations; and classifies the missing composition.
       <= min_dist (and < min_dist as a variant); label = the first longest member of N(c); per barcode, expression =
       sum over the rows whose CDR3 is in N(c). Neighbourhoods overlap, so one raw UMI can be counted in several rows.
 The port, applied to the GEO CSV, is compared row by row with the OSF spot_TCR (barcode, CDR3_aa, expression).
+
+(C) Duplicated marker symbols. Both Visium marker converters (sptcr_to_standard.py, visium_to_standard.py) map a marker
+symbol to a feature with {symbol: index} over the 10x feature names, so a symbol that names two features (GRCh38-2020-A:
+RGS5 = ENSG00000143248 and ENSG00000232995) uses the LAST one. The scores are recomputed with that rule (must reproduce the
+stored score_ / comp_ columns) and with the canonical feature (CANONICAL), and the change in composition is reported.
 Outputs: sptcr_composition_missing_spots.tsv, sptcr_composition_missing_summary.tsv, sptcr_umi_reconciliation.tsv,
-sptcr_umi_examples.tsv, sptcr_preprocessLD_port_check.tsv, config.json.
+sptcr_umi_examples.tsv, sptcr_preprocessLD_port_check.tsv, visium_duplicate_marker_features.tsv,
+visium_composition_dupfix_impact.tsv, visium_composition_dupfix_spots.tsv.gz, config.json.
 """
 import argparse
 import json
@@ -33,6 +39,7 @@ import anndata as ad
 import numba
 import numpy as np
 import pandas as pd
+from scipy import sparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rds_read import read_rds, to_py  # noqa: E402
@@ -142,12 +149,97 @@ def preprocess_ld(D, cut, strict=False):
     return pd.DataFrame(rows, columns=["barcode", "CDR3_aa", "expression", "n_members", "source_cdr3"])
 
 
+# ---------------------------------------------------------------- (C) duplicated marker symbols (both Visium marker datasets)
+VISIUM_MARKER_RUNS = {"GSE238071": (STD, MARKERS),
+                      "GSE179572": ("outputs/standard/GSE179572/20261207_102458_1200156", "metadata/visium_marker_classes_GSE179572.tsv")}
+CANONICAL = {"RGS5": "ENSG00000143248"}   # HGNC RGS5; the other 10x GRCh38-2020-A feature named RGS5 is ENSG00000232995
+
+
+def _scores(X, tot, cols_per_class):
+    Xc = X.tocsc()
+    S = np.zeros((X.shape[0], len(cols_per_class)))
+    f = 1e4 / np.maximum(tot, 1)
+    for j, idx in enumerate(cols_per_class):
+        if len(idx):
+            M = Xc[:, idx].toarray().astype(np.float64) * f[:, None]
+            S[:, j] = np.log1p(M).mean(axis=1)
+    return S
+
+
+def _comp(S, q99):
+    W = np.minimum(S / q99, 1.0); ws = W.sum(axis=1, keepdims=True)
+    return np.divide(W, ws, out=np.zeros_like(W), where=ws > 0), ws.ravel()
+
+
+def dup_marker_impact(out):
+    """Re-derive the marker scores with the converter's rule (symbol -> last feature of that name) and with the canonical
+    feature for duplicated symbols; report reproduction of the stored scores and the change in composition."""
+    feats, impact, spots = [], [], []
+    for dsn, (run, mfile) in VISIUM_MARKER_RUNS.items():
+        mk = pd.read_csv(mfile, sep="\t", comment="#", dtype=str)
+        classes = list(mk["class"])
+        secs = sorted(d for d in os.listdir(run) if os.path.exists(os.path.join(run, d, "expression.h5ad")))
+        per = {}
+        for sec in secs:
+            A = ad.read_h5ad(os.path.join(run, sec, "expression.h5ad"))
+            X = sparse.csr_matrix(A.X); sym = A.var["feature_name"].astype(str).to_numpy(); fid = A.var["feature_id"].astype(str).to_numpy()
+            tot = A.obs["total_counts"].to_numpy(float)
+            last = {g: i for i, g in enumerate(sym)}
+            dups = sorted(set(pd.Series(sym)[pd.Series(sym).duplicated()]))
+            fixed = dict(last); unresolved = []
+            for g in dups:
+                if g in CANONICAL and CANONICAL[g] in set(fid):
+                    fixed[g] = int(np.where(fid == CANONICAL[g])[0][0])
+                elif any(g in m.split(",") for m in mk["markers"]):
+                    unresolved.append(g)
+            cl_last = [[last[g] for g in m.split(",") if g in last] for m in mk["markers"]]
+            cl_fix = [[fixed[g] for g in m.split(",") if g in fixed] for m in mk["markers"]]
+            per[sec] = dict(S_last=_scores(X, tot, cl_last), S_fix=_scores(X, tot, cl_fix), obs=A.obs, X=X, sym=sym, fid=fid, unresolved=unresolved)
+            for g in dups:
+                if any(g in m.split(",") for m in mk["markers"]):
+                    for i in np.where(sym == g)[0]:
+                        col = X[:, i]
+                        feats.append(dict(dataset=dsn, section=sec, symbol=g, feature_id=fid[i], feature_index=int(i), counts=float(col.sum()),
+                                          spots_with_counts=int(col.getnnz()), used_by_converter=bool(last[g] == i),
+                                          canonical=bool(fixed[g] == i), resolved=g not in unresolved))
+        q_last = np.quantile(np.vstack([v["S_last"] for v in per.values()]), 0.99, axis=0); q_last = np.where(q_last > 0, q_last, 1.0)
+        q_fix = np.quantile(np.vstack([v["S_fix"] for v in per.values()]), 0.99, axis=0); q_fix = np.where(q_fix > 0, q_fix, 1.0)
+        for sec, v in per.items():
+            o = v["obs"]
+            stored_S = o[[f"score_{c}" for c in classes]].to_numpy(float)
+            stored_C = o[[f"comp_{c}" for c in classes]].to_numpy(float)
+            C_last, ws_last = _comp(v["S_last"], q_last); C_fix, ws_fix = _comp(v["S_fix"], q_fix)
+            dom_s = o["cell_type"].astype(str).to_numpy()
+            dom_f = np.where(ws_fix > 0, np.array(classes)[C_fix.argmax(axis=1)], "exclude")
+            d = np.abs(C_fix - stored_C).max(axis=1)
+            impact.append(dict(dataset=dsn, section=sec, spots=len(o), duplicated_marker_symbols=",".join(sorted({f["symbol"] for f in feats if f["dataset"] == dsn})),
+                               unresolved=",".join(v["unresolved"]),
+                               stored_scores_reproduced_maxdiff=float(np.abs(v["S_last"] - stored_S).max()),
+                               stored_comp_reproduced_maxdiff=float(np.abs(C_last - stored_C).max()),
+                               spots_comp_changed=int((d > 1e-6).sum()), max_abs_comp_diff=float(d.max()), mean_abs_comp_diff=float(d.mean()),
+                               spots_dominant_changed=int((dom_s != dom_f).sum()),
+                               spots_gain_composition=int(((dom_s == "exclude") & (dom_f != "exclude")).sum()),
+                               spots_lose_composition=int(((dom_s != "exclude") & (dom_f == "exclude")).sum()),
+                               q99_last=json.dumps(dict(zip(classes, map(float, q_last)))), q99_fixed=json.dumps(dict(zip(classes, map(float, q_fix))))))
+            sel = (d > 1e-6) | (dom_s != dom_f)
+            if sel.any():
+                Sx = pd.DataFrame(C_fix[sel], columns=[f"comp_fixed_{c}" for c in classes])
+                Sx.insert(0, "max_abs_comp_diff", d[sel]); Sx.insert(0, "dominant_fixed", dom_f[sel]); Sx.insert(0, "dominant_stored", dom_s[sel])
+                Sx.insert(0, "unit_key", o.index[sel].astype(str)); Sx.insert(0, "section", sec); Sx.insert(0, "dataset", dsn)
+                spots.append(Sx)
+        print(dsn, "duplicate-marker check done", flush=True)
+    pd.DataFrame(feats).to_csv(os.path.join(out, "visium_duplicate_marker_features.tsv"), sep="\t", index=False)
+    pd.DataFrame(impact).to_csv(os.path.join(out, "visium_composition_dupfix_impact.tsv"), sep="\t", index=False)
+    (pd.concat(spots) if spots else pd.DataFrame()).to_csv(os.path.join(out, "visium_composition_dupfix_spots.tsv.gz"), sep="\t", index=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     ap.add_argument("--atlas", default="outputs/atlas_v2/20261208_202033_1204959")
     ap.add_argument("--out", required=True)
     ap.add_argument("--sections", default="")
+    ap.add_argument("--skip-dupfix", action="store_true")
     a = ap.parse_args()
     os.chdir(a.root); os.makedirs(a.out, exist_ok=True); t0 = time.time()
     S = pd.read_csv(SAMPLES, sep="\t", comment="#", dtype=str).fillna("")
@@ -178,6 +270,7 @@ def main():
         miss = obs.index[obs["cell_type"].astype(str) == "exclude"]
         pos = np.where(obs["cell_type"].astype(str).to_numpy() == "exclude")[0]
         mj = np.where(np.isin(sym, marker_genes))[0]
+        DUP_MARKERS = sorted(set(pd.Series(sym)[pd.Series(sym).duplicated()]) & set(marker_genes))
         Xm = A.X[pos, :] if len(pos) else None
         if Xm is not None:
             Xm = Xm.toarray() if hasattr(Xm, "toarray") else np.asarray(Xm)
@@ -197,6 +290,9 @@ def main():
                 cls = "not measured: no RNA counts on the spot"
             elif mc == 0:
                 cls = "measured but unavailable after processing: all marker genes 0, so the marker-score proportion is 0/0 (undefined)"
+            elif set(sym[mj[row[mj] > 0]]) <= set(DUP_MARKERS):
+                cls = ("processing error: the only marker counts are on a duplicated gene symbol (" + ",".join(sorted(set(sym[mj[row[mj] > 0]])))
+                       + ") whose other feature the converter used (symbol -> last feature)")
             else:
                 cls = "processing error: marker counts > 0 but no weight"
             t = tu.loc[uk] if uk in tu.index else None
@@ -301,6 +397,8 @@ def main():
     pd.DataFrame(rec).to_csv(os.path.join(a.out, "sptcr_umi_reconciliation.tsv"), sep="\t", index=False)
     pd.DataFrame(ex).to_csv(os.path.join(a.out, "sptcr_umi_examples.tsv"), sep="\t", index=False)
     pd.DataFrame(port).to_csv(os.path.join(a.out, "sptcr_preprocessLD_port_check.tsv"), sep="\t", index=False)
+    if not a.skip_dupfix:
+        dup_marker_impact(a.out)
     git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     json.dump(dict(script="scripts/sptcr_reconcile.py", git_commit=git, atlas=a.atlas, standard=STD, niches_run=niches_run, b2_run=b2_run,
                    marker_genes=marker_genes, authors_code="github.com/heilandd/SPTCR_seq_code Functions.R preprocessTCR / preprocessLD (read 2026-12-08)",
