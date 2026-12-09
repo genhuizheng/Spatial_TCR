@@ -112,9 +112,26 @@ def main():
     if not xe.all() or NS.loc[[g for g in NS.index if not g.startswith("GSE300147")], "panel"].any():
         bad.append("panel denominator not exactly the Xenium groups")
     nz = 0
+    import h5py
     for g, D in I.groupby("atlas_group"):
-        s = D.sample(min(3, len(D)), random_state=a.seed)
-        for oid in s["obs_id"]:
+        s = list(D.sample(min(3, len(D)), random_state=a.seed)["obs_id"])
+        # plus up to 3 units with an empty physical shell (targeted, so the NaN rule is exercised)
+        Uk = D.drop_duplicates("unit_key")
+        for f, Df in Uk.groupby("shell_physical_file"):
+            if not isinstance(f, str) or not f:
+                continue
+            with h5py.File(os.path.join(root, f), "r") as h:
+                gc = h["obs"]["gene_counts"][()]; fk = h["obs"]["focal_key"]
+                if isinstance(fk, h5py.Group):
+                    cats = np.array([v.decode() if isinstance(v, bytes) else str(v) for v in fk["categories"][()]], dtype=object)
+                    fk = cats[fk["codes"][()]]
+                else:
+                    fk = np.array([v.decode() if isinstance(v, bytes) else str(v) for v in fk[()]], dtype=object)
+            zk = sorted(set(fk[gc == 0]) & set(Df["unit_key"].astype(str)))[:3]
+            s += list(Df.set_index("unit_key").loc[zk, "obs_id"])
+            if len(zk) >= 3:
+                break
+        for oid in s:
             p = A.shells(oid, which="both", layer="lognorm")
             if not len(p.meta):
                 continue
@@ -281,7 +298,9 @@ def main():
     C.to_csv(os.path.join(a.out, "validation_checks.tsv"), sep="\t", index=False)
     F.to_csv(os.path.join(a.out, "failures.tsv"), sep="\t", index=False)
     with open(os.path.join(a.out, "validation_report.md"), "w") as f:
-        f.write("# Atlas v2.1 patch checks (technical, not biological)\n\n" + C.to_markdown(index=False) + "\n")
+        f.write("# Atlas v2.1 patch checks (technical, not biological)\n\n| " + " | ".join(C.columns) + " |\n|" + "---|" * len(C.columns) + "\n")
+        for r in C.itertuples(index=False):
+            f.write("| " + " | ".join(str(v).replace("|", "/") for v in r) + " |\n")
     print(C[["check_id", "group", "items", "failures", "status"]].to_string(index=False))
     sys.exit(1 if (C["status"] == "FAIL").any() else 0)
 
