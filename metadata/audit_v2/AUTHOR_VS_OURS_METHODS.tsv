@@ -1,0 +1,25 @@
+# Atlas v2 audit: published / author method vs atlas v1 method per dataset component.
+# relation: same | reproduced | ours | adapted | different. Evidence paths are relative to the project; research answers were checked against the cited code.
+dataset	component	published_method	atlas_v1_method	relation	consequence	evidence
+GSE300147	TCR call	patient-specific CDR3 probes; valid if detected in >= 5 T cells and enriched in T (RE(T) = 1)	same rule reproduced on our joint Leiden T cluster	reproduced	validity depends on our T cluster (cluster 6); a different clustering changes the probe set	METHODS §3.1; scripts/xenium_to_standard.py
+GSE300147	TCR-bearing unit	T cell with a valid own probe	same; valid probes in non-T cells (13,901 detections) are excluded from atlas rows	reproduced + our T gate	Xenium is the only platform where a T gate removes rows	outputs/audit_v2/20261208_login_r1/xenium_lineage.tsv
+GSE300147	cell type	author clusters (paper)	our joint Leiden r0.5, 34 clusters, hand labels	ours	labels not identical to the paper	metadata/xenium_joint_labels_r0.5.tsv
+GSE300147	niche	not the atlas B1 (paper niches not deposited)	unified B1: 6-class fractions, r = 24 um, balanced k-means K = 8	ours	atlas niche names are ours	METHODS §6.4
+GSE328481	TCR call	MiXCR read vote per CellBin2 bin	kept as deposited	same		METHODS §9.2
+GSE328481	T restriction	analysis restricted to Tcell bins	all bins kept, tier_T = Tcell flag	author rule as flag	atlas includes 7,018 non-T-bin rows the authors drop	outputs/audit_v2/20261208_login_r1/obs_lineage.tsv
+GSE328481	cell type	TACCO transfer from GSE148071 (anno / anno2)	kept; coarse map to 6 classes	same + coarse map		metadata/celltype_coarse_map_GSE328481.tsv
+GSE328481	niche	bin50 25 um structural annotation (Tumor, Stroma, Alveolar, LA-TLS, LA-PCA, LA-myeloid)	unified B1 K = 8 on 6-class fractions r = 24 um; author_structure kept as a separate column	ours + author kept		METHODS §9.2
+GSE179572	TCR call	Hudson spatialTCR: MiXCR 3.0.13, exact (barcode, UMI) once, off-tissue barcodes included	reproduced; in-tissue only	reproduced + integrity filter	off-tissue TRB exists at 3-37x lower density than in tissue	outputs/audit_v2/20261208_login_r1/spot_tcr_specificity.tsv
+GSE179572	clonotype	nucleotide CDR3 per patient	clonotype_id at nt level	same	only dataset with nt-level ids; 3 aa map to >= 2 nt ids (10 observations)	outputs/audit_v2/20261208_login_r1/clonotype_identity.tsv
+GSE179572	composition	none deposited	marker-score track comp_* (7 classes), not a deconvolution	ours	marker scores are not cell fractions	metadata/visium_marker_classes_GSE179572.tsv
+GSE238071	TCR call	preprocessTCR (TRB, min_UMI 2, CDR3 length 6-49) + preprocessLD (min_dist 3)	kept as processed	same	positive spot = TCR_UMI > 0; no T gate in the paper	METHODS §9.4; /tmp research dns-answer-tcrcall-spatialtcr.md
+GSE238071	T restriction	none	ref_T marker gate as tier_T / tier_primary (14,697 of 228,755)	ours added	tier_primary keeps 3.1% of call spots; depth-dependent	outputs/audit_v2/20261208_login_r1/spot_tcr_specificity.tsv
+GSE238071	composition	GBMap reference with RCTD, CytoSPACE, cell2location (deconvolution, not deposited per spot)	marker-score track comp_* (8 classes)	different	atlas niches are not the authors' deconvolution	METHODS §9.4
+GSE238071	histology	IVY GAP histology (Histology_IVY)	kept as author_ivy; tumour reference for tmo	same		METHODS §9.4
+SCP1348	TCR call	knee + read-share + rescue rules (STAR Methods)	author calls kept; not re-callable (no read counts deposited)	same	source evidence only for RCC	outputs/audit_v2/20261208_login_r1/bead_trb_evidence.tsv
+SCP1348	cell type	RCTD on matched scRNA reference	author RCTD type and weights; comp_* = weights by class / row sum	same	the 8 comp_ classes have no fibroblast or endothelial class; comp_* is an RCTD weight, not a count fraction	METHODS §9.5
+SCP1348	clonotype	CDR3 aa Hamming-1 collapse	clonotype_id by CDR3 aa (nt kept in cdr3_nt)	same level, no Hamming collapse by us	RCC: 2 aa ids carry >= 2 nt (32 observations)	outputs/audit_v2/20261208_login_r1/clonotype_identity.tsv
+published niche methods	Dai et al. 2025 (PMC12597830; Linghua Wang group)	DLBCL, CosMx 1K + CODEX; cutoff 200 px = 24 um, centre included, 19 cell-state counts, k-means loaded from rds, merged to 7 CNs; Spearman over radii 100-2000 px	fractions of 6-8 coarse classes, balanced k-means, centre included, K by stability	adapted (radius only)	the audit brief calls it the HNSCC work: it is DLBCL (METHODS §6.1 now says so); only the 24 um radius is taken from it	github.com/coolgenome code check (research answer /tmp/dns-answer-audit-spatialtcr.md)
+published niche methods	Schürch 2020 CODEX CN	10 nearest neighbours, cell-type counts, MiniBatchKMeans	radius fractions	related		METHODS §6.1
+published niche methods	Seurat BuildNicheAssay	k nearest neighbours, cell-type counts, k-means	radius fractions	related		METHODS §6.1
+published niche methods	CellCharter	graph neighbourhood aggregation of embeddings, GMM, stability over K	stability rule for K (seed ARI, LOPO)	related		METHODS §6.1
