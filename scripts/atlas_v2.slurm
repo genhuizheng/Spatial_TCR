@@ -26,10 +26,10 @@ case ",$STAGES," in *,extend,*)
   "$P" -u -W ignore scripts/xenium_v2_extend.py --out "$EXT" ${SECTIONS:+--sections "$SECTIONS"} || exit 1;;
 esac
 [ -n "$ATLAS_JOB" ] && ATLAS=$(ls -d outputs/atlas_v2/*_"$ATLAS_JOB" | tail -1)
-OUT=${ATLAS:-outputs/atlas_v2/${TS}_${SLURM_JOB_ID:-local}}
+OUT=${ATLAS:-outputs/atlas_v2/${TS}_${SLURM_JOB_ID:-local}${SMOKE:+_smoke}}
 case ",$STAGES," in *,build,*)
   mkdir -p "$OUT"; git rev-parse HEAD > "$OUT/git_commit.txt"
-  "$P" -u -W ignore scripts/atlas_v2_build.py --root . --xenium-ext "$EXT" --out "$OUT" || exit 1;;
+  "$P" -u -W ignore scripts/atlas_v2_build.py --root . --xenium-ext "$EXT" --out "$OUT" ${SMOKE:+--smoke} || exit 1;;
 esac
 case ",$STAGES," in *,validate,*) "$P" -u -W ignore scripts/atlas_v2_validate.py --atlas "$OUT" --out "$OUT/validation"; echo "validate exit $?";; esac
 echo "$(date) done ext=$EXT atlas=$OUT"

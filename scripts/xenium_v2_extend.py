@@ -384,7 +384,7 @@ def main():
     nbad = sum(r["mismatch"] != 0 for r in er)
     rp = pd.DataFrame(rep)
     shell_bad = rp[(rp["mismatch"] != 0) & ~rp["item"].str.startswith("lognorm") & ~rp["item"].str.startswith("edge_qc")]
-    json.dump(dict(script="scripts/xenium_v2_extend.py", git_commit=commit, standard=a.standard, e2=a.e2, b2=b2run, niches=nich,
+    json.dump(dict(script="scripts/xenium_v2_extend.py", git_commit=commit, standard=a.standard, e2=a.e2, b2=b2run, b2_niches=nich,
                    names=names_file, sections=secs, new_observations=int(len(En)), new_units=int(En["unit_key"].nunique()),
                    env_columns_mismatching=int(nbad), shell_check_items_mismatching=int(len(shell_bad)),
                    lognorm_max_abs_diff=float(rp.loc[rp["item"].str.startswith("lognorm"), "mismatch"].max()),

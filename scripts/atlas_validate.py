@@ -83,7 +83,7 @@ def pick(I, rng, n=6):
     """stratified sample per atlas group: primary tier, non-primary (low confidence), multi-observation units,
     missing-data cases, nonproductive."""
     out = []
-    for g, D in I.groupby("atlas_group"):
+    for g, D in I.groupby("vgroup" if "vgroup" in I else "atlas_group"):
         strata = {"tier_primary": D[D["tier_primary"].fillna(False)],
                   "not_primary": D[~D["tier_primary"].fillna(False)],
                   "multi_obs_unit": D[D["n_obs_in_unit"] > 1],
@@ -107,32 +107,43 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     root = os.path.abspath(a.root)
     A = Atlas(a.atlas, root=root); I = A.index.reset_index(drop=True)
+    I["vgroup"] = I["atlas_group"]
     rep = Report(); rng = np.random.default_rng(a.seed)
+    S = checks(A, I, root, rep, rng, a.no_matrix, a.out)
+    write(A, root, a, rep, S)
+
+
+def checks(A, I, root, rep, rng, no_matrix, out, extra_runs=()):
+    """V01-V11 per validation group I["vgroup"] (= atlas_group in v1; v2 splits a group by source partition).
+    extra_runs: runs accepted although not yet canonical registry rows (the v2 extension, before its registry row is added);
+    their B2 config names the standard run the expression rows come from (expression_source_run)."""
     reg = pd.read_csv(os.path.join(root, "metadata/run_registry.tsv"), sep="\t", comment="#", dtype=str).fillna("")
     canon = reg[(reg["use_in_atlas"] == "yes") & reg["status"].isin(["valid", "valid_with_review_flags"])]
+    extra_runs = set(extra_runs)
     # ---------- V01
-    for grp, D in I.groupby("atlas_group"):
+    for grp, D in I.groupby("vgroup"):
         bad = []
         for k, comp in (("standard_run", "standard_A"), ("niches_run", "niches_B1"), ("b2_run", "environment_B2")):
             runs = set(D[k].astype(str))
-            ok = set(canon.loc[canon["component"] == comp, "run"])
+            ok = set(canon.loc[canon["component"] == comp, "run"]) | extra_runs
             bad += [f"{k}={r}" for r in runs - ok]
             if len(runs) != 1:
                 bad.append(f"{k} has {len(runs)} values")
         b2 = D["b2_run"].iat[0]
         cfgp = next(p for p in (os.path.join(root, b2, "b2/b2_config.json"), os.path.join(root, b2, "config.json")) if os.path.exists(p))
         cfg = json.load(open(cfgp))
-        if cfg.get("standard", "").rstrip("/") != D["standard_run"].iat[0]:
-            bad.append(f"B2 config standard {cfg.get('standard')} != {D['standard_run'].iat[0]}")
-        if cfg.get("niches") and cfg["niches"].rstrip("/") != D["niches_run"].iat[0]:
+        exp_std = D["expression_source_run"].iat[0] if D["standard_run"].iat[0] in extra_runs else D["standard_run"].iat[0]
+        if cfg.get("standard", "").rstrip("/") != exp_std:
+            bad.append(f"B2 config standard {cfg.get('standard')} != {exp_std}")
+        if cfg.get("niches") and b2 not in extra_runs and cfg["niches"].rstrip("/") != D["niches_run"].iat[0]:
             bad.append(f"B2 config niches {cfg['niches']} != {D['niches_run'].iat[0]}")
         rep.add("V01", "rows map to canonical runs", grp, "all", len(D), bad,
                 f"standard {D['standard_run'].iat[0]}; niches {D['niches_run'].iat[0]}; B2 {b2}" + ("" if cfg.get("niches") else
                                                                                                     "; B2 config names no niches run (taken from registry)"))
     # ---------- sample
     S = pick(I, rng)
-    S[["obs_id", "atlas_group", "stratum", "tier_primary", "has_niche", "has_boundary_tni", "n_obs_in_unit"]].to_csv(
-        os.path.join(a.out, "sample.tsv"), sep="\t", index=False)
+    S[["obs_id", "atlas_group", "vgroup", "stratum", "tier_primary", "has_niche", "has_boundary_tni", "n_obs_in_unit"]].to_csv(
+        os.path.join(out, "sample.tsv"), sep="\t", index=False)
     # ---------- V02, V03, V04, V11 on the sample
     cache = {}
 
@@ -143,12 +154,12 @@ def main():
     v2 = {}; v3 = {}; v4 = {}; v11 = {}; n2 = {}; n3 = {}; n4 = {}; n11 = {}
     xy_cache = {}
     for _, o in S.iterrows():
-        g = o["atlas_group"]
+        g = o["vgroup"]
         for d_ in (v2, v3, v4, v11):
             d_.setdefault(g, [])
         for d_ in (n2, n3, n4, n11):
             d_[g] = d_.get(g, 0)
-        if a.no_matrix or not bool(o["has_expression"]):
+        if no_matrix or not bool(o["has_expression"]):
             continue
         E = H(o["expression_file"]); r = E.obs_index.get_indexer([o["unit_key"]])[0]
         n2[g] += 1
@@ -245,7 +256,7 @@ def main():
         rep.add("V11", "retrieval API consistency", g, "sample", n11[g], v11[g])
     # ---------- V05 / V07 / V10 against the source tables (all rows)
     reg_bad = set(reg.loc[reg["status"].isin(["invalid", "superseded"]), "run"])
-    for grp, D in I.groupby("atlas_group"):
+    for grp, D in I.groupby("vgroup"):
         src = pd.read_parquet(os.path.join(root, D["env_source"].iat[0]))
         for c in list(src.columns):
             if c.endswith("_x") and c[:-2] + "_y" in src.columns:
@@ -343,13 +354,13 @@ def main():
     U = A.units.reset_index(drop=True)
     env_cols = [c for c in U.columns if c in I.columns]
     M = I[I["n_obs_in_unit"] > 1]
-    for grp, D in M.groupby("atlas_group"):
+    for grp, D in M.groupby("vgroup"):
         badc = []
         for c in env_cols:
             k = D[c].astype(str).groupby(D["unit_key"]).nunique()
             if (k > 1).any():
                 badc.append(f"{c}: {int((k > 1).sum())} units with >1 value")
-        Ug = U[U["atlas_group"] == grp].set_index("unit_key", drop=False)
+        Ug = U[U["unit_key"].isin(D["unit_key"])].set_index("unit_key", drop=False)
         first = D.drop_duplicates("unit_key").set_index("unit_key", drop=False)
         for c in env_cols:
             if (~same(Ug.loc[first.index, c], first[c])).any():
@@ -357,7 +368,7 @@ def main():
         rep.add("V06", "observations of one unit share one environment", grp, "all", D["unit_key"].nunique(), badc,
                 f"{D['unit_key'].nunique()} units with >1 observation; {len(env_cols)} environment columns")
     # ---------- V08 clonotype scoping
-    for grp, D in I.groupby("atlas_group"):
+    for grp, D in I.groupby("vgroup"):
         pre = D["dataset"].astype(str) + ":" + D["patient"].astype(str) + ":"
         bad = list(D.loc[~pd.Series([c.startswith(p) for c, p in zip(D["clonotype_id"].astype(str), pre)], index=D.index), "obs_id"])
         rep.add("V08", "clonotype id = dataset:patient scoped", grp, "all", len(D), bad)
@@ -366,13 +377,16 @@ def main():
     share = I.groupby(["chain", "cdr3_aa"])["patient"].nunique()
     rep.add("V08", "each clonotype id in one patient and one group", "ALL", "all", len(per), multi,
             f"{int((share > 1).sum())} (chain, CDR3) pairs occur in >1 patient: kept as separate clonotypes, not merged")
-    # ---------- write
+    return S
+
+
+def write(A, root, a, rep, S, title="# Atlas integration validation"):
     R = pd.DataFrame(rep.rows)
     R.to_csv(os.path.join(a.out, "validation_checks.tsv"), sep="\t", index=False)
     pd.DataFrame(rep.fail, columns=["check_id", "atlas_group", "item"]).to_csv(os.path.join(a.out, "failures.tsv"), sep="\t", index=False)
     nf = int((R["status"] == "FAIL").sum())
-    lines = ["# Atlas integration validation", "", f"Atlas: `{os.path.relpath(A.dir, root)}`; seed {a.seed}; sample {len(S)} observations "
-             f"({', '.join(f'{g} {n}' for g, n in S.groupby('atlas_group').size().items())}).", "",
+    lines = [title, "", f"Atlas: `{os.path.relpath(A.dir, root)}`; seed {a.seed}; sample {len(S)} observations "
+             f"({', '.join(f'{g} {n}' for g, n in S.groupby('vgroup').size().items())}).", "",
              f"{len(R)} check rows, {nf} FAIL.", "", "| check | group | scope | tested | failed | status | detail |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {r.check_id} {r.check} | {r.atlas_group} | {r.scope} | {r.n_tested} | {r.n_failed} | {r.status} | {r.detail} |" for r in R.itertuples()]
     if rep.fail:
@@ -380,6 +394,8 @@ def main():
     open(os.path.join(a.out, "validation_report.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print(R.groupby(["check_id", "status"]).size().unstack(fill_value=0).to_string())
     print(f"{nf} FAIL rows -> {a.out}")
+    if getattr(a, "no_exit", False):
+        return nf
     sys.exit(1 if nf else 0)
 
 

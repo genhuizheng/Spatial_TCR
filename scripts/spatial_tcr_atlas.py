@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Retrieval interface for the Spatial TCR Environment Atlas v1 (outputs/atlas/<run>/, built by scripts/atlas_build.py).
+"""Retrieval interface for the Spatial TCR Environment Atlas, v1 (outputs/atlas/<run>/, scripts/atlas_build.py) and v2
+(outputs/atlas_v2/<run>/, scripts/atlas_v2_build.py). The same calls work on both; v2-only parts return None with a note on v1.
 
     TCR observation -> spatial unit -> Shell 0 RNA -> outer-shell RNA -> niche features -> B2 spatial attributes
 
@@ -16,6 +17,8 @@
     A.unit_expression(o.obs_id)                            # the unit's raw counts from expression.h5ad (source row)
     A.niche(o.obs_id); A.b2(o.obs_id); A.provenance(o.obs_id)
     A.environment(o.obs_id)                                # the whole chain in one dict
+    A.evidence(o.obs_id)                                   # v2: sequence / T-cell / spatial-assignment / clonotype evidence, kept apart
+    A.annotations(o.obs_id)                                # v2: every annotation track of the unit (author first), with provenance
 
 Rules the interface enforces:
 - Matrices are read from the source runs' h5ad files (rows by key, h5py); nothing is copied or recomputed.
@@ -25,6 +28,9 @@ Rules the interface enforces:
   spot or bead level elsewhere, with a note that the expression is not single-cell.
 - Missing values stay missing: a unit without a shell file, niche or boundary returns None / NaN with the reason, never 0.
 - Niche ids are dataset-specific (niche_uid = <atlas_group>:K<K>:<niche>); compatibility in atlas_feature_compatibility.tsv.
+- lognorm denominators differ by platform: Xenium = gene-class panel features (CDR3 probes and controls excluded); every other
+  platform = all features of the matrix, TR genes included. Each profile states its denominator (source["normalisation"]).
+- Shell 0 of a spot / bead / bin is one measurement unit, not a cell.
 """
 import json
 import os
@@ -148,6 +154,8 @@ class Atlas:
         self.root = os.path.abspath(root) if root else os.path.abspath(os.path.join(self.dir, "..", "..", ".."))
         self._index = None; self._units = None; self._h5 = {}
         self.config = json.load(open(os.path.join(self.dir, "config.json")))
+        self.version = self.config.get("atlas_version", "v1")
+        self._tracks = None
 
     # ---- tables
     @property
@@ -163,7 +171,9 @@ class Atlas:
         return self._units
 
     def table(self, name):
-        """atlas_coverage / atlas_platforms / atlas_feature_compatibility / atlas_columns / atlas_sources."""
+        """atlas_coverage / atlas_platforms / atlas_feature_compatibility / atlas_columns / atlas_sources; v2 adds
+        atlas_annotation_sources / atlas_annotation_mapping / atlas_scale_availability / atlas_v1_v2_reconciliation /
+        atlas_tcr_inclusion / atlas_shared_genes."""
         return pd.read_csv(os.path.join(self.dir, f"{name}.tsv"), sep="\t", comment="#")
 
     # ---- observation queries
@@ -254,8 +264,14 @@ class Atlas:
         keys = [f"{o['unit_key']}:{scheme}:{s}" for s in want]
         r = H.obs_index.get_indexer(keys)
         keys = [k for k, i in zip(keys, r) if i >= 0]; r = r[r >= 0]
-        meta = H.obs_cols(r, ["focal_key", "shell", "scheme", "r_inner_um", "r_outer_um", "n_cells", "n_cells_with_counts",
-                              "coverage", "dist_median_um", "dist_max_um", "gene_counts", "n_tcr_cells"])
+        meta = H.obs_cols(r, ["focal_key", "shell", "scheme", "r_inner_um", "r_outer_um", "area_um2", "n_cells", "n_cells_with_counts",
+                              "coverage", "dist_median_um", "dist_max_um", "gene_counts", "n_tcr_cells", "n_same_probe_cells"])
+        # n_cells counts measurement units (cells, cell bins, spots or beads, see unit_type); empty = no unit in the shell;
+        # partial = the ring's mid-circle is not fully covered by tissue (coverage < 1; physical rings only)
+        meta["n_units"] = meta["n_cells"]
+        meta["empty_shell"] = meta["n_cells"].astype(int) == 0
+        meta["partial_shell"] = (meta["coverage"].astype(float) < 1.0) if scheme == "physical" else pd.Series(pd.NA, index=meta.index, dtype="boolean")
+        meta["unit_type"] = o["unit_type"]
         if scheme == "physical" and max_radius_um is not None:
             keep = (meta["shell"].astype(int) == 0) | (meta["r_outer_um"].astype(float) <= max_radius_um + 1e-9)
         elif scheme == "graph" and max_hop is not None:
@@ -284,7 +300,16 @@ class Atlas:
                        dict(file=o[f"shell_{scheme}_file"], keys=list(meta.index), width_um=sd.get("width_um"),
                             max_radius_um=sd.get("max_radius_um"), max_hops=sd.get("max_hops"), edge_filter=sd.get("edge_filter"),
                             normalisation="raw = summed integer counts" if layer == "raw" else
-                            "lognorm = log1p(raw / gene total x 1e4), gene total over gene features of the shell"), notes)
+                            "lognorm = log1p(raw / total x 1e4), total over " + self._denominator(o)), notes)
+
+    @staticmethod
+    def _denominator(o):
+        d = o.get("lognorm_denominator") if hasattr(o, "get") else None
+        if d is not None and not (isinstance(d, float) and np.isnan(d)) and d is not pd.NA:
+            return str(d)
+        if str(o["dataset"]) == "GSE300147":
+            return "gene-class features of the panel (CDR3 probes and control probes excluded)"
+        return "all features of the expression matrix (whole transcriptome, TR genes included)"
 
     # ---- B1 / B2 / provenance
     def niche(self, obs_id):
@@ -311,6 +336,75 @@ class Atlas:
         d["observations_in_unit"] = int(o["n_obs_in_unit"])
         return d
 
+    EVIDENCE = dict(
+        sequence=["chain", "cdr3_aa", "cdr3_nt", "v_gene", "d_gene", "j_gene", "c_gene", "seq_productive", "seq_productive_assessed",
+                  "seq_support_value", "seq_support_unit", "author_call_status", "author_call_method", "call_rule", "probe",
+                  "probe_owner", "probe_valid", "v2_inclusion_rule"],
+        t_cell=["t_marker_umis", "t_marker_genes", "t_marker_measured", "tr_transcripts_umis", "tr_transcripts_definition",
+                "t_label_author", "t_label_author_is_T", "t_label_ours", "t_label_ours_is_T", "t_label_source", "t_label_uncertainty",
+                "annotation_source", "in_t_cluster", "ref_T"],
+        spatial_assignment=["platform", "unit_type", "unit_key", "x_um", "y_um", "coordinate_unit", "coordinate_calibration",
+                            "spatial_assignment_method", "spatial_unit_mixed", "background_control", "section_background_metric",
+                            "section_background_value", "expression_level"],
+        clonotype=["clonotype_id", "clonotype_id_aa", "clonotype_id_nt", "clonotype_level_v1", "clonotype_definition_author",
+                   "clonotype_author_differs", "aa_with_multiple_nt", "clonotype_units_v2", "mixcr_clone_ids"],
+        legacy=["tier_primary", "tier_primary_status", "in_atlas_v1", "obs_id_v1"])
+
+    def evidence(self, obs_id):
+        """TCR evidence kept in separate groups (no single confidence score). Missing = not measured / not deposited, never negative."""
+        o = self.observation(obs_id)
+        d = {k: {c: _clean(o[c]) for c in cols if c in o.index} for k, cols in self.EVIDENCE.items()}
+        d["notes"] = ["missing values mean not measured or not deposited, never a negative result",
+                      "labels (t_label_*) are inferred annotations; t_marker_umis are measured counts"]
+        if self.version == "v1":
+            d["notes"].append("v1 atlas: v2 evidence columns are absent; use a v2 release for the full evidence fields")
+        return d
+
+    @property
+    def tracks(self):
+        if self._tracks is None:
+            p = os.path.join(self.dir, "atlas_annotation_tracks.parquet")
+            self._tracks = pd.read_parquet(p) if os.path.exists(p) else None
+        return self._tracks
+
+    def annotations(self, obs_id):
+        """every annotation track of the observation's unit (author tracks first), original labels, provenance, standardised
+        concept, availability and TCR independence; plus the display annotation and its rule."""
+        o = self.observation(obs_id)
+        T = self.tracks
+        if T is None:
+            cols = [c for c in ("cell_type", "cell_type_fine", "author_structure", "author_ivy", "author_cell_type", "niche_name",
+                                "annotation_source") if c in o.index]
+            return dict(tracks=None, unit_columns={c: _clean(o[c]) for c in cols},
+                        notes=["v1 atlas: no annotation-track table; unit columns returned as stored"])
+        t = T[T["unit_key"] == o["unit_key"]].copy()
+        t["_order"] = (~t["annotation_source"].eq("author")).astype(int)
+        t = t.sort_values(["_order", "track"]).drop(columns="_order")
+        return dict(tracks=t.reset_index(drop=True), display_annotation=_clean(o.get("display_annotation")),
+                    display_annotation_track=_clean(o.get("display_annotation_track")),
+                    display_annotation_rule=_clean(o.get("display_annotation_rule")),
+                    author_niche_status=_clean(o.get("author_niche_status")),
+                    notes=["tracks with annotation_tcr_independent = no are TCR-derived and are not environment annotations"])
+
+    def limits(self, obs_id):
+        """known limits of this observation's environment (platform, unit, annotation, replication)."""
+        o = self.observation(obs_id)
+        L = self._level_notes(o)
+        if o.get("spatial_unit_mixed") is not None and str(o.get("spatial_unit_mixed")).startswith("yes"):
+            L.append(f"spatial unit mixes cells: {o['spatial_unit_mixed']}")
+        if str(o.get("background_control", "")).startswith("none"):
+            L.append("no negative-control background is available for this platform")
+        if o.get("patients_in_group") is not None and _clean(o.get("patients_in_group")) == 1:
+            L.append("one patient in this atlas group: no between-patient replication")
+        if not bool(o["has_niche"]):
+            L.append("no B1 niche for this unit")
+        for b in ("nni", "tmo", "tni"):
+            if not bool(o[f"has_boundary_{b}"]):
+                L.append(f"no {b} boundary distance for this unit (missing, not zero)")
+        if o.get("in_atlas_v1") is not None and _clean(o.get("in_atlas_v1")) is False:
+            L.append("added in v2 (own-patient valid probe outside our T cluster); not part of any v1 B2 analysis")
+        return L
+
     def environment(self, obs_id, scheme="physical", layer="lognorm", genes=None, max_radius_um=None, max_hop=None):
         """TCR observation -> unit -> Shell 0 -> outer shells -> niche -> B2, with provenance and uncertainty."""
         o = self.observation(obs_id)
@@ -322,4 +416,5 @@ class Atlas:
                                                     "x_um", "y_um", "cell_type", "annotation_source", "n_obs_in_unit")},
                     shell0=prof.shell0() if len(prof.matrix) else None, outer_shells=prof.outer() if len(prof.matrix) else None,
                     shell_meta=prof.meta, shell_notes=prof.notes, shell_source=prof.source, niche=self.niche(obs_id),
-                    b2=self.b2(obs_id), provenance=self.provenance(obs_id))
+                    b2=self.b2(obs_id), provenance=self.provenance(obs_id), evidence=self.evidence(obs_id),
+                    annotations=self.annotations(obs_id), limits=self.limits(obs_id), atlas_version=self.version)
