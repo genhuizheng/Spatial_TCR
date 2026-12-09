@@ -442,7 +442,7 @@ def main():
     BD = []
     pitch = pd.read_csv(os.path.join(base, "atlas_platforms.tsv"), sep="\t", comment="#").set_index("atlas_group")
     for grp, D in I.groupby("atlas_group"):
-        d0 = D["dataset"].iat[0]; res = float(pitch.loc[grp, "graph_hop1_median_distance_um"]) if grp in pitch.index else np.nan
+        d0 = D["dataset"].iat[0]; res = str(pitch.loc[grp, "graph_hop1_median_distance_um"]) if grp in pitch.index else ""
         b2cfg = {}
         for p in (os.path.join(root, srcs[(grp, "b2")], "b2", "b2_config.json"), os.path.join(root, srcs[(grp, "b2")], "config.json")):
             if os.path.exists(p):
