@@ -229,6 +229,12 @@ def shell_coverage(root, I, U):
 
 
 # ------------------------------------------------------------------ niche provenance
+def read_tsv(path, cols):
+    if os.path.getsize(path) < 5:
+        return pd.DataFrame(columns=cols)
+    return pd.read_csv(path, sep="	")
+
+
 def niche_provenance(root, I, srcs, std_of, author_cols):
     rows = []
     for grp, D in I.groupby("atlas_group"):
