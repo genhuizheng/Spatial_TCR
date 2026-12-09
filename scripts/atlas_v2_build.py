@@ -151,6 +151,8 @@ def map_label(track_type, lab):
     if lab is None or pd.isna(lab):
         return None, "not_available"
     lab = str(lab)
+    if not lab.strip():  # the author left the label empty: no label for this unit, not an unmapped label
+        return None, "not_available"
     if track_type in ("author_cell_type", "author_deconvolution", "project_cell_type", "author_cell_state"):
         if lab in CELL_NA:
             return None, "not_available"
