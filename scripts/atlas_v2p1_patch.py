@@ -232,7 +232,7 @@ def shell_coverage(root, I, U):
 def read_tsv(path, cols):
     if os.path.getsize(path) < 5:
         return pd.DataFrame(columns=cols)
-    return pd.read_csv(path, sep="	")
+    return pd.read_csv(path, sep="\t")
 
 
 def niche_provenance(root, I, srcs, std_of, author_cols):
@@ -243,8 +243,8 @@ def niche_provenance(root, I, srcs, std_of, author_cols):
         ks = pd.read_csv(os.path.join(nd, "k_scan.tsv"), sep="\t")
         kr = ks[ks["K"] == K].iloc[0] if (ks["K"] == K).any() else None
         nbp = pd.read_csv(os.path.join(nd, "niche_by_patient.tsv"), sep="\t").set_index("niche")
-        coh = pd.read_csv(os.path.join(nd, "coherence.tsv"), sep="\t")
-        rep = pd.read_csv(os.path.join(nd, "niche_gene_reproducibility.tsv"), sep="\t")
+        coh = read_tsv(os.path.join(nd, "coherence.tsv"), ["niche", "mean_same_niche_neighbours"])
+        rep = read_tsv(os.path.join(nd, "niche_gene_reproducibility.tsv"), ["niche", "pearson_vs_other_patients"])  # empty with one patient
         NI = pd.read_csv(os.path.join(nd, "niches.tsv.gz"), sep="\t")
         # author labels over all units of the niche (not only TCR units)
         lab = {}
