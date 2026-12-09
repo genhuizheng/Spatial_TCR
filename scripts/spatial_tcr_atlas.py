@@ -19,6 +19,8 @@
     A.environment(o.obs_id)                                # the whole chain in one dict
     A.evidence(o.obs_id)                                   # v2: sequence / T-cell / spatial-assignment / clonotype evidence, kept apart
     A.annotations(o.obs_id)                                # v2: every annotation track of the unit (author first), with provenance
+    A.annotations(o.obs_id)["fields"]                      # v2.1: author_niche / author_spatial_domain / author_histology /
+                                                           #   author_cell_type / author_deconvolution / derived_niche kept apart
 
 Rules the interface enforces:
 - Matrices are read from the source runs' h5ad files (rows by key, h5py); nothing is copied or recomputed.
@@ -31,6 +33,8 @@ Rules the interface enforces:
 - lognorm denominators differ by platform: Xenium = gene-class panel features (CDR3 probes and controls excluded); every other
   platform = all features of the matrix, TR genes included. Each profile states its denominator (source["normalisation"]).
 - Shell 0 of a spot / bead / bin is one measurement unit, not a cell.
+- v2.1: lognorm rows whose denominator total is 0 (empty shells) are returned as NaN (undefined), not 0; raw stays 0.
+- v2.1: author_niche is never filled from a domain, histology or cell-type track; a missing author niche comes with its reason.
 """
 import json
 import os
@@ -292,6 +296,11 @@ class Atlas:
                 notes.append(f"genes not in this panel: {miss}")
         if layer == "raw":
             M = M.astype(np.int64)
+        else:
+            zt = (pd.to_numeric(meta["gene_counts"], errors="coerce").to_numpy() == 0)
+            if zt.any():
+                M = M.astype(np.float64); M[zt, :] = np.nan
+                notes.append(f"{int(zt.sum())} shell row(s) with denominator total 0 (empty shell): lognorm undefined, returned as NaN")
         try:
             sd = json.loads(H.uns.get("shell_definition") or "{}")
         except json.JSONDecodeError:
@@ -300,7 +309,28 @@ class Atlas:
                        dict(file=o[f"shell_{scheme}_file"], keys=list(meta.index), width_um=sd.get("width_um"),
                             max_radius_um=sd.get("max_radius_um"), max_hops=sd.get("max_hops"), edge_filter=sd.get("edge_filter"),
                             normalisation="raw = summed integer counts" if layer == "raw" else
-                            "lognorm = log1p(raw / total x 1e4), total over " + self._denominator(o)), notes)
+                            "lognorm = log1p(raw / total x 1e4), total over " + self._denominator(o),
+                            normalisation_verified=self._norm_verified(o)), notes)
+
+    def _norm_verified(self, o):
+        p = os.path.join(self.dir, "atlas_normalisation_summary.tsv")
+        if not os.path.exists(p):
+            return None
+        S = pd.read_csv(p, sep="\t").set_index("atlas_group")
+        g = str(o["atlas_group"])
+        if g not in S.index:
+            return None
+        r = S.loc[g]
+        return dict(definition=r["corrected_definition"], verified_on_rows=int(r["rows"]), all_sections_match=bool(r["all_match"]),
+                    zero_total=r["zero_total_behaviour"], v1_text=r.get("v1_atlas_platforms_text"), v1_text_correct=bool(r.get("v1_text_correct")))
+
+    def _tsv(self, name):
+        if not hasattr(self, "_tsvs"):
+            self._tsvs = {}
+        if name not in self._tsvs:
+            p = os.path.join(self.dir, f"{name}.tsv")
+            self._tsvs[name] = pd.read_csv(p, sep="\t", comment="#") if os.path.exists(p) else None
+        return self._tsvs[name]
 
     @staticmethod
     def _denominator(o):
@@ -320,6 +350,13 @@ class Atlas:
         if not d["available"]:
             d["missing_reason"] = "unit has no B1 niche in the niches run (e.g. outside the neighbourhood rule or excluded)"
         d["comparability"] = "niche ids and composition are dataset-specific; see atlas_feature_compatibility.tsv"
+        if not d["composition_available"] and o.get("composition_missing_reason") is not None:
+            d["composition_missing_reason"] = _clean(o.get("composition_missing_reason"))
+        NP = self._tsv("atlas_niche_provenance")
+        if NP is not None and d["available"]:
+            r = NP[NP["niche_uid"] == o["niche_uid"]]
+            d["provenance"] = {k: _clean(v) for k, v in r.iloc[0].items()} if len(r) else None
+            d["note"] = "derived (project) niche; stability is leave-one-patient-out or, for SCP1348, leave-one-section-out within one patient; not patient-level validation"
         return d
 
     def b2(self, obs_id):
@@ -327,6 +364,10 @@ class Atlas:
         d = {c: _clean(o[c]) for c in B2_COLS if c in o.index}
         for b in ("nni", "tmo", "tni"):
             d[f"has_boundary_{b}"] = bool(o[f"has_boundary_{b}"])
+        BD = self._tsv("atlas_boundary_definitions")
+        if BD is not None:
+            d["boundary_definitions"] = BD[BD["atlas_group"] == o["atlas_group"]].drop(columns=["atlas_group"]).to_dict("records")
+            d["note"] = "computed boundaries are inferred (project); none is histology-verified; B2 here is descriptive"
         return d
 
     def provenance(self, obs_id):
@@ -348,7 +389,9 @@ class Atlas:
                             "section_background_value", "expression_level"],
         clonotype=["clonotype_id", "clonotype_id_aa", "clonotype_id_nt", "clonotype_level_v1", "clonotype_definition_author",
                    "clonotype_author_differs", "aa_with_multiple_nt", "clonotype_units_v2", "mixcr_clone_ids"],
-        legacy=["tier_primary", "tier_primary_status", "in_atlas_v1", "obs_id_v1"])
+        legacy=["tier_primary", "tier_primary_status", "tier_primary_scope", "tier_primary_estimand", "tier_primary_purpose",
+                "in_atlas_v1", "obs_id_v1"],
+        notes_count=["count_definition_note"])
 
     def evidence(self, obs_id):
         """TCR evidence kept in separate groups (no single confidence score). Missing = not measured / not deposited, never negative."""
@@ -378,13 +421,32 @@ class Atlas:
             return dict(tracks=None, unit_columns={c: _clean(o[c]) for c in cols},
                         notes=["v1 atlas: no annotation-track table; unit columns returned as stored"])
         t = T[T["unit_key"] == o["unit_key"]].copy()
+        fields = None
+        if "author_spatial_domain" in o.index:   # v2.1: explicit author-first fields, never merged
+            def f(col, src=None, status=None):
+                return dict(value=_clean(o.get(col)), source=_clean(o.get(src)) if src else None, status=_clean(o.get(status)) if status else None)
+            fields = dict(author_niche=f("author_niche", status="author_niche_status"),
+                          author_spatial_domain=f("author_spatial_domain", "author_spatial_domain_source"),
+                          author_histology=f("author_histology", "author_histology_source"),
+                          author_cell_type=f("author_cell_type_label", "author_cell_type_label_source"),
+                          author_cell_state=f("author_cell_state"),
+                          author_deconvolution=dict(value=_clean(o.get("author_deconvolution")), weight=_clean(o.get("author_deconvolution_weight")),
+                                                    source=_clean(o.get("author_deconvolution_source"))),
+                          author_specimen=f("author_specimen_annotation", "author_specimen_annotation_source"),
+                          derived_niche=dict(value=_clean(o.get("derived_niche")), uid=_clean(o.get("derived_niche_uid")),
+                                             source=_clean(o.get("derived_niche_source")), provisional=_clean(o.get("niche_provisional")),
+                                             provisional_reason=_clean(o.get("niche_provisional_reason"))),
+                          project_histology_group=f("project_histology_group", "project_histology_group_source"),
+                          project_cell_type=f("project_cell_type"))
         t["_order"] = (~t["annotation_source"].eq("author")).astype(int)
         t = t.sort_values(["_order", "track"]).drop(columns="_order")
-        return dict(tracks=t.reset_index(drop=True), display_annotation=_clean(o.get("display_annotation")),
+        return dict(tracks=t.reset_index(drop=True), fields=fields, display_annotation=_clean(o.get("display_annotation")),
                     display_annotation_track=_clean(o.get("display_annotation_track")),
                     display_annotation_rule=_clean(o.get("display_annotation_rule")),
                     author_niche_status=_clean(o.get("author_niche_status")),
-                    notes=["tracks with annotation_tcr_independent = no are TCR-derived and are not environment annotations"])
+                    notes=["tracks with annotation_tcr_independent = no are TCR-derived and are not environment annotations",
+                           "standardised concepts (atlas_annotation_mapping.tsv) are a project interpretation of the original labels",
+                           "display_annotation is for display only; it never fills author_niche"])
 
     def limits(self, obs_id):
         """known limits of this observation's environment (platform, unit, annotation, replication)."""
@@ -398,6 +460,12 @@ class Atlas:
             L.append("one patient in this atlas group: no between-patient replication")
         if not bool(o["has_niche"]):
             L.append("no B1 niche for this unit")
+        elif _clean(o.get("niche_provisional")):
+            L.append(f"derived niche is provisional: {_clean(o.get('niche_provisional_reason'))}")
+        if not bool(o["has_composition"]) and o.get("composition_missing_reason") is not None:
+            L.append(f"no composition: {_clean(o.get('composition_missing_reason'))}")
+        if o.get("count_definition_note") is not None and _clean(o.get("count_definition_note")):
+            L.append(_clean(o.get("count_definition_note")))
         for b in ("nni", "tmo", "tni"):
             if not bool(o[f"has_boundary_{b}"]):
                 L.append(f"no {b} boundary distance for this unit (missing, not zero)")

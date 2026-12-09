@@ -224,7 +224,7 @@ def main():
         Tg = T[T["atlas_group"] == grp]
         colmap = {"author_structure": "author_structure", "author_ivy": "author_ivy", "project_niche": "niche_name",
                   "author_anno": "cell_type", "author_anno2": "cell_type_fine", "author_rctd_top_type": "author_cell_type",
-                  "author_tcr_class": "author_tcr_class"}
+                  "author_tcr_class": "author_tcr_class", "project_histology_group": "author_structure"}
         Ui = UU.set_index("unit_key")
         for trk, c in colmap.items():
             t = Tg[Tg["track"] == trk]
@@ -308,7 +308,7 @@ def main():
             nb = int((~same(Br[c], Ds[c])).sum())
             if nb:
                 bad.append(f"{s} {c}: {nb} new rows differ from boundaries.parquet")
-    order = ["author_niche", "author_domain", "author_cell_type_track", "project_niche", "project_cell_type"]
+    order = cfg.get("display_annotation_order") or ["author_niche", "author_domain", "author_cell_type_track", "project_niche", "project_cell_type"]
     first = pd.Series([None] * len(I), dtype=object)
     for c in order:
         v = I[c]; m_ = first.isna() & v.notna() & (AB.txt(v) != "")
