@@ -240,7 +240,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--sections", default="")
     ap.add_argument("--skip-dupfix", action="store_true")
+    ap.add_argument("--standard", default=STD, help="GSE238071 standard run (default: the v1 / v2 canonical run)")
     a = ap.parse_args()
+    globals()["STD"] = a.standard
+    VISIUM_MARKER_RUNS["GSE238071"] = (a.standard, MARKERS)
     os.chdir(a.root); os.makedirs(a.out, exist_ok=True); t0 = time.time()
     S = pd.read_csv(SAMPLES, sep="\t", comment="#", dtype=str).fillna("")
     if a.sections:

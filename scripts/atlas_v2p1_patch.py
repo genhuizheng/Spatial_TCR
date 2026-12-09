@@ -283,7 +283,8 @@ def niche_provenance(root, I, srcs, std_of, author_cols):
                      gene_reproducibility_median=float(rep.loc[rep["niche"] == n, "pearson_vs_other_patients"].median()) if (rep["niche"] == n).any() else np.nan,
                      niche_name=str(m["niche_name"]) if m is not None else "", niche_group=str(m["niche_group"]) if m is not None else "",
                      niche_compartment=str(m["niche_compartment"]) if m is not None else "",
-                     name_source="hand-assigned from composition centroid, top genes and author regions (names file); no pathology review",
+                     name_source=("draft from the composition centroid (niche_names_carry.py); not reviewed" if "draft" in str(m["niche_name"] if m is not None else "")
+                                  else "hand-assigned from composition centroid, top genes and author regions (names file; carried by unit overlap after a re-run where noted); no pathology review"),
                      provisional=prov, provisional_reason="; ".join([w for w in why if w]))
             for c, L in lab.items():
                 u = NI.loc[NI["niche"] == n, "unit_key"].astype(str)
@@ -302,6 +303,8 @@ def main():
     ap.add_argument("--root", default="."); ap.add_argument("--base", default=BASE)
     ap.add_argument("--sptcr-qc", required=True, help="folder written by scripts/sptcr_reconcile.py")
     ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--version", default="v2.1")
+    ap.add_argument("--k-rule", action="append", help="<atlas_group>=<rule text> (overrides K_RULE, e.g. after a re-run)")
     a = ap.parse_args()
     root = os.path.abspath(a.root); base = os.path.join(root, a.base); out = os.path.join(root, a.out) if not os.path.isabs(a.out) else a.out
     os.makedirs(out, exist_ok=True); t0 = time.time(); rng = np.random.default_rng(a.seed); log = []
@@ -317,7 +320,9 @@ def main():
     srcs = {(r.atlas_group, r.component): r.run for r in src.itertuples() if r.atlas_group != "ALL"}
     std_of = {g: srcs[(g, "standard")] for g in I["atlas_group"].unique()}
     ds = I["dataset"].astype(str)
-    I["atlas_version"] = "v2.1"
+    I["atlas_version"] = a.version
+    for kv in (a.k_rule or []):
+        g_, txt_ = kv.split("=", 1); K_RULE[g_] = (txt_, K_RULE[g_][1])
 
     # ---------------- legacy tier
     LT = []
@@ -664,7 +669,7 @@ def main():
     bad = sorted(set(changed) - set(ALLOWED_CHANGES))
     if bad:
         raise SystemExit(f"base columns changed outside the allowed list: {bad}")
-    cfg2 = dict(cfg); cfg2.update(atlas_version="v2.1", base_release=a.base, sptcr_qc=a.sptcr_qc, script="scripts/atlas_v2p1_patch.py",
+    cfg2 = dict(cfg); cfg2.update(atlas_version=a.version, k_rule=K_RULE, base_release=a.base, sptcr_qc=a.sptcr_qc, script="scripts/atlas_v2p1_patch.py",
                                   git_commit=git(root), display_annotation_order=DISPLAY_ORDER, columns_changed=changed, columns_changed_allowed=ALLOWED_CHANGES, columns_added=newc,
                                   created=time.strftime("%Y-%m-%dT%H:%M:%S"), seconds=round(time.time() - t0, 1))
     json.dump(cfg2, open(os.path.join(out, "config.json"), "w"), indent=1, default=str)

@@ -24,13 +24,13 @@ mkdir -p "$OUT"
 echo "$(date) $(hostname) stages $STAGES commit $(git rev-parse HEAD) out $OUT"
 git rev-parse HEAD > "$OUT/git_commit.txt"
 case ",$STAGES," in *,sptcr,*)
-  NUMBA_NUM_THREADS=${NUMBA_NUM_THREADS:-64} "$P" -u -W ignore scripts/sptcr_reconcile.py --out "$OUT/sptcr" ${SECTIONS:+--sections "$SECTIONS"} || exit 1;;
+  NUMBA_NUM_THREADS=${NUMBA_NUM_THREADS:-64} "$P" -u -W ignore scripts/sptcr_reconcile.py --out "$OUT/sptcr" ${SECTIONS:+--sections "$SECTIONS"} ${STD_RUN:+--standard "$STD_RUN"} ${ATLAS:+--atlas "$ATLAS"} || exit 1;;
 esac
 case ",$STAGES," in *,patch,*)
   QC=${SPTCR_QC:-$OUT/sptcr}
   REL=${REL:-outputs/atlas_v2/${TS}_${SLURM_JOB_ID:-local}_v2p1}
   echo "patch: sptcr_qc $QC release $REL"
-  "$P" -u -W ignore scripts/atlas_v2p1_patch.py --sptcr-qc "$QC" --out "$REL" || exit 1
+  "$P" -u -W ignore scripts/atlas_v2p1_patch.py --sptcr-qc "$QC" --out "$REL" ${BASE:+--base "$BASE"} || exit 1
   "$P" -u -W ignore scripts/atlas_v2_validate.py --atlas "$REL" --out "$REL/validation"; echo "atlas_v2_validate exit $?"
   "$P" -u -W ignore scripts/atlas_v2p1_validate.py --atlas "$REL" --out "$REL/validation_v2p1"; echo "atlas_v2p1_validate exit $?";;
 esac
