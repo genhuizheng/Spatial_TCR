@@ -58,6 +58,32 @@ TR_VJ = re.compile(r"^TR[AB][VJ]\d")
 SPOT_UM = 55.0
 
 
+# A symbol that names two 10x features (GRCh38-2020-A: RGS5 = ENSG00000143248 HGNC gene and ENSG00000232995) must not
+# silently resolve to whichever feature comes last (Atlas v2.1 finding, METHODS §14.2): marker symbols map to the
+# declared canonical gene id; a duplicated marker symbol without a declaration stops the converter.
+CANONICAL_GENE_IDS = {"RGS5": "ENSG00000143248"}
+
+
+def marker_positions(sym, gid, marker_genes):
+    """symbol -> feature index for the marker genes; duplicated symbols resolved by CANONICAL_GENE_IDS.
+    Returns (pos, resolution) with resolution = {symbol: {"used": id, "ignored": [ids]}} for every duplicated marker."""
+    pos, res = {}, {}
+    sym = np.asarray(sym); gid = np.asarray(gid)
+    for g in marker_genes:
+        idx = np.where(sym == g)[0]
+        if len(idx) == 0:
+            continue
+        if len(idx) == 1:
+            pos[g] = int(idx[0]); continue
+        want = CANONICAL_GENE_IDS.get(g)
+        hit = [int(i) for i in idx if gid[i] == want]
+        if not hit:
+            sys.exit(f"marker symbol {g} names {len(idx)} features ({', '.join(gid[idx])}) and has no canonical id in CANONICAL_GENE_IDS")
+        pos[g] = hit[0]
+        res[g] = dict(used=str(gid[hit[0]]), ignored=[str(gid[i]) for i in idx if i != hit[0]])
+    return pos, res
+
+
 def read_spatial(tar_path):
     with tarfile.open(tar_path, "r:gz") as tf:
         names = {os.path.basename(m.name): m for m in tf.getmembers() if m.isfile()}
@@ -123,7 +149,7 @@ def main():
         X = X.astype(np.int32)
         tot = np.asarray(X.sum(axis=1)).ravel()
         L = X.astype(np.float32).multiply(1e4 / np.maximum(tot, 1)[:, None]).tocsr(); L.data = np.log1p(L.data)
-        pos = {g: i for i, g in enumerate(sym)}
+        pos, dup_res = marker_positions(sym, gid, {g for m in mk['markers'] for g in m.split(',')})
         S = np.zeros((X.shape[0], len(classes)), np.float32)
         used = {}
         for j, (c, genes) in enumerate(zip(mk["class"], mk["markers"])):
@@ -319,7 +345,7 @@ def main():
                                     lattice_pairs=n_pairs, spot_diameter_fullres=float(sf["spot_diameter_fullres"]),
                                     spot_diameter_fullres_um_at_lattice_scale=diam_um,
                                     median_nn_um=float(np.median(nn))),
-                   author_annotation="none deposited", marker_classes=used, marker_q99=dict(zip(classes, map(float, q99))),
+                   author_annotation="none deposited", marker_classes=used, marker_duplicates_resolved=dup_res, marker_q99=dict(zip(classes, map(float, q99))),
                    tcr=dict(call_rule="spatial TRB-seq UMIs per spot barcode", n_observations=int(len(O)), n_tcr_bearing_cells=int(O["unit_key"].nunique()),
                             n_units_TRB=int(O["unit_key"].nunique()), n_units_TRB_T=int(O.loc[O["tier_T"], "unit_key"].nunique()),
                             trb_rows_outside_tissue=n_out, umis_in_tissue=int(O["count"].sum()), sc_linked_observations=int(O["sc_linked"].sum()),

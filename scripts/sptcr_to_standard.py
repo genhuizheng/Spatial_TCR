@@ -52,7 +52,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rds_read import read_rds, to_py  # noqa: E402
 from stereo_xcr_to_standard import colsum, file_info  # noqa: E402
-from visium_to_standard import SPOT_UM, T_GENES, TR_CONST, TR_VJ, lattice_um_per_px  # noqa: E402
+from visium_to_standard import SPOT_UM, T_GENES, TR_CONST, TR_VJ, lattice_um_per_px, marker_positions  # noqa: E402
 from xenium_shells import build, coverage, delaunay_adjacency, graph_members, physical_members  # noqa: E402
 
 DATASET = "GSE238071"
@@ -158,7 +158,7 @@ def main():
         X = X.astype(np.int32)
         tot = np.asarray(X.sum(axis=1)).ravel()
         L = X.astype(np.float32).multiply(1e4 / np.maximum(tot, 1)[:, None]).tocsr(); L.data = np.log1p(L.data)
-        pos = {g: i for i, g in enumerate(sym)}
+        pos, dup_res = marker_positions(sym, gid, {g for m in mk['markers'] for g in m.split(',')})
         S = np.zeros((X.shape[0], len(classes)), np.float32); used = {}
         for j, (c, genes) in enumerate(zip(mk["class"], mk["markers"])):
             idx = [pos[g] for g in genes.split(",") if g in pos]
@@ -387,7 +387,7 @@ def main():
                    author_annotation=dict(ivy=obs["author_ivy"].value_counts().to_dict(), structure=obs["author_structure"].value_counts().to_dict(),
                                           tcr_class=obs["author_tcr_class"].value_counts().to_dict(),
                                           programs=[c for c in obs.columns if c.startswith("author_program_")]),
-                   marker_classes=used, marker_q99=dict(zip(classes, map(float, q99))),
+                   marker_classes=used, marker_duplicates_resolved=dup_res, marker_q99=dict(zip(classes, map(float, q99))),
                    tcr=dict(call_rule="authors' processed TRB per spot; count = max over repeated rows per (spot, CDR3 aa)",
                             n_observations=int(len(O)), n_tcr_bearing_cells=int(O["unit_key"].nunique()), n_units_TRB=int(O["unit_key"].nunique()),
                             n_units_TRB_T=int(O.loc[O["tier_T"], "unit_key"].nunique()), productive_obs=int(O["productive"].sum()),
